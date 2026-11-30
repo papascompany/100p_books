@@ -2,7 +2,12 @@
 
 > 새 세션 첫 메시지로 아래 **■ 붙여넣기 블록**을 그대로 붙여넣으세요.
 >
-> 갱신 **2026-11-17** · main `0843b2d` · 운영 코드 기준 **PR #55**(`92639c5` 책등 제목 입력칸, STATUS §0-39) — 그 아래 PR #54(`219d404` 책등 세로쓰기, §0-39) · PR #53(`48da471` 안내 문구 인쇄 결함, §0-38) · PR #51(`6d4b458` 오픈 사전 점검 반영, §0-37) · PR #50(`16b2ac7` D1~D6, §0-36) · PR #48·#49(Dependabot, §0-34) · PR #47·#44·#43(UI/UX, §0-31~§0-33). 마이그레이션 변화 없음.
+> 갱신 **2026-11-30** · main `36ad781`(docs) · 운영 코드 기준 **PR #58**(`4a16c26` Dependabot 14종, STATUS §0-40) — 그 아래 PR #57(`753487b` @types/node 26)·PR #56(`3a4338f` **Node 26 LTS 전환**). 마이그레이션 변화 없음.
+>   CI 3잡 green · Vercel prod success. **열린 PR 1**(#59 Dependabot minor/patch 10종 — 11-24 이후 생성, 미검토) · 원격 브랜치 main + dependabot 1 · 로컬 브랜치 main 하나 · worktree 0 · 열린 Dependabot 경고 0.
+>   ⚠️ 11-18 GO/NO-GO 결과·11-20 오픈 여부는 저장소에 기록이 없다 — 사용자에게 확인할 것(§0-A).
+>
+> ── 아래는 2026-11-17 기록(참고용) ──
+> 갱신 2026-11-17 · main `0843b2d` · 운영 코드 기준 **PR #55**(`92639c5` 책등 제목 입력칸, STATUS §0-39) — 그 아래 PR #54(`219d404` 책등 세로쓰기, §0-39) · PR #53(`48da471` 안내 문구 인쇄 결함, §0-38) · PR #51(`6d4b458` 오픈 사전 점검 반영, §0-37) · PR #50(`16b2ac7` D1~D6, §0-36) · PR #48·#49(Dependabot, §0-34) · PR #47·#44·#43(UI/UX, §0-31~§0-33). 마이그레이션 변화 없음.
 >   CI 3잡 green · Vercel prod success. **열린 PR 1**(#52 Dependabot minor/patch 7종 — 오픈 주간이라 미처리, 오픈 후 검토) · 원격 브랜치 main + dependabot 1 · 로컬 미병합 브랜치 0(11-17 정리).
 > 🚀 **서비스 오픈 2026-11-20(금)** · 11-18(수) GO/NO-GO · 11-16 코드 프리즈 이후는 **버그 수정만**(STATUS §0-35, 런북 "서비스 오픈 계획"). 11-17 기준 개발 D1~D6·D9~D11 완료, D7(카카오 왕복, O6 대기)·D8(iOS 실기기) 남음. 오너 항목 O1(토스 라이브 키)·O2(실물 인쇄)·21×21 책등 값 미완 — 런북이 정본.
 >
@@ -32,15 +37,21 @@
 Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 개발/CTO다.
 모든 사고과정과 대화는 한글로.
 
-### 0-A. 최신 상태 (2026-11-17) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
+### 0-A. 최신 상태 (2026-11-30) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
 
-- **오픈 주간이다.** 2026-11-20(금) 오픈, 11-18(수) GO/NO-GO. 11-16 코드 프리즈 이후는 **버그 수정만** 한다.
-  기능 추가·리팩터·의존성 변경은 사용자가 명시적으로 지시할 때만(오픈 후로 미루는 것이 기본).
-- `main` = `origin/main` = `0843b2d`(docs). 운영 코드는 PR #55 `92639c5`. 열린 PR 은 Dependabot #52 하나(오픈 후 검토, 프리즈 중 병합 금지).
-  로컬 미병합 브랜치 0. 기본 저장소 `/Users/yohan/Developer/claude/100p_books` 의 main 도 `0843b2d` 로 맞춰 둠.
-- 기준선(11-17, darwin): typecheck 0 · lint 0/0 · vitest **108 파일 1,709 passed / 1 skip** · test:pdf 5 · build 성공 · PR·main CI 3잡 통과.
+- **오픈 일정(11-20 오픈, 11-18 GO/NO-GO)의 실제 결과는 저장소에 기록이 없다.** 첫 보고 때 사용자에게 오픈 여부를 확인하고, 답을 받으면
+  `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획" 절과 STATUS 에 기록할 것. 기능 추가·리팩터·의존성 변경은 여전히 **사용자가 명시적으로 지시할 때만** 한다.
+- `main` = `origin/main` = `36ad781`(docs, STATUS §0-40). 운영 코드는 PR #58 `4a16c26`(11-24 배포 Ready, `/`·`/api/health` 200).
+  로컬 브랜치 main 하나 · worktree 0(11-24 `.claude/worktrees/cloud-session-migration-status-12a101` 삭제) · 원격 main + Dependabot 1.
+  열린 PR 은 **Dependabot #59(minor/patch 10종)** 하나 — 아직 검토하지 않았다. 사용자가 시키면 CI·base SHA 확인 후 병합.
+- **런타임은 Node 26.x 다**(11-23, PR #56·#57 — `engines.node` `26.x` · `.nvmrc` 26 · CI 26 · `@types/node` ^26.6.6). Node 26 = Active LTS(EOL 2029-04-30).
+  Vercel 은 `engines.node` 를 따른다(빌드 로그 "Node.js Version 26.x will be used"). **대시보드 Node 설정은 24.x 로 남아** 빌드마다 경고만 낸다(오너가 바꾸면 사라짐).
+- 기준선(11-24, darwin·Node 26.13.1, main `4a16c26`): typecheck 0 · lint 0/0 · vitest **108 파일 1,709 passed / 1 skip** · test:pdf·e2e·a11y·build 는 main CI 3잡 통과
+  (`45366241445`, docs 커밋 `36ad781` 도 `45372200073` 통과). `pnpm audit` 0 · 열린 Dependabot 경고 0(#111 minimatch 는 #58 lockfile 로 해소).
   (루트 `CLAUDE.md` 의 "89파일 1,495" 는 옛 값이다.)
-- 최근 반영(재작업 금지):
+- **미검증**: #58 로 `@supabase/supabase-js` 2.119.2·`resend` 6.39 가 바뀌었는데 결제·서버 PDF 생성·메일 발송은 실제 호출로 확인하지 않았다.
+  문제 시 Vercel 직전 배포 `100pbooks-5r41mzoo1`(Node 26 + #57)로 롤백, Node 24 로 돌리려면 그보다 앞 배포.
+- 11-17 이전 반영(재작업 금지):
   · §0-38 PR #53 — 텍스트 안내 문구(placeholder)가 인쇄물에 찍히던 결함. 저장 규약은 `text: ""` + `placeholder`, 편집기는 흐린 색으로만 표시,
     PDF 는 `text` 만 그린다. 옛 문서는 `normalizePlaceholderText`(`lib/layout/text-placeholder.ts`)가 고친다.
   · §0-39 PR #54·#55 — 책등 제목은 **세로쓰기 기본**, 고객이 입력한 제목만 인쇄하고 비우면 인쇄하지 않는다(11-17 오너 결정).
@@ -442,7 +453,8 @@ PLAYWRIGHT_BASE_URL=https://100pbooks.vercel.app pnpm e2e:auth
 --- 아래는 2026-11-05 클라우드 세션에서 확인한 함정이다 ---
 
 38. **클라우드 컨테이너는 Node 22 · Playwright 브라우저 불일치로 시작한다**(STATUS §0-29). 설치물은 컨테이너 한정이라 세션마다 다시 해야 하고, 로컬 Mac 과 동기화되지 않는다(레포 변경만 git 으로 오간다).
-    ① Node: nodejs.org 의 최신 v24 tar.xz 를 SHASUMS256 확인 후 `/opt/node24` 에 풀고 `export PATH=/opt/node24/bin:$PATH`(pnpm 은 `packageManager` 로 9.0.0 이 잡힌다).
+    ① Node: nodejs.org 의 최신 **v26** tar.xz 를 SHASUMS256 확인 후 `/opt/node26` 에 풀고 `export PATH=/opt/node26/bin:$PATH`(pnpm 은 `packageManager` 로 9.0.0 이 잡힌다).
+       (11-05 당시는 v24·`/opt/node24` 였다 — 11-23 Node 26 전환 후 `docs/CLOUD-SESSION-PROMPT.md` 와 같이 26 을 쓴다.)
     ② e2e·a11y: `playwright install chromium` 다운로드가 막힌다(`code=1`). Playwright 가 요구하는 리비전(1.64.1 = chromium 1248·ffmpeg 1013)으로
     `/opt/pw-browsers` 의 사전 설치본을 scratch 에 심볼릭 링크하고 `PLAYWRIGHT_BROWSERS_PATH` 로 지정한다(ffmpeg 도 필요 — `video: retain-on-failure`). 레포는 고치지 말 것.
     ③ `gh` 는 `GH_TOKEN` 무효로 실패한다 — PR·CI 조회·병합은 GitHub MCP 도구로.
@@ -461,9 +473,20 @@ PLAYWRIGHT_BASE_URL=https://100pbooks.vercel.app pnpm e2e:auth
 42. **GitHub runner 의 apt 미러 DNS 장애로 e2e/a11y 잡이 앱과 무관하게 실패할 수 있다**(§0-37, PR #51 에서 4회). 로그가 `apt-get`·DNS 오류면
     코드 수정 없이 해당 잡만 재실행하고, 재실행 시도 번호를 기록할 것.
 
+--- 아래는 2026-11-18~24 로컬 세션에서 확인한 함정이다 ---
+
+43. **Node 버전은 `package.json` `engines.node`·`.nvmrc`·`ci.yml` 3곳(+ `docs/CLOUD-SESSION-PROMPT.md`)을 한 PR 로 같이 바꾼다**(§0-40).
+    Vercel 은 `engines.node` 가 대시보드 설정보다 우선하므로 engines 만 바꿔 main 에 올리면 CI(옛 버전)·운영(새 버전)이 갈린다. `@types/node` 메이저는
+    `dependabot.yml` ignore 대상이라 런타임을 올릴 때 손으로 맞춘다.
+44. **Dependabot PR 을 병합·pull 한 뒤에는 `pnpm install --frozen-lockfile` 부터 한다**(§0-40). 안 하면 로컬 `node_modules` 가 옛 버전 그대로라
+    테스트·빌드가 lockfile 과 다른 코드로 돈다(11-24 실측 — next 16.4.5 가 남아 있었다). 버전 확인은 `node -p "require('<pkg>/package.json').version"`.
+45. **로컬 `pnpm lint`(= `eslint .`)가 수만 건 실패하면 `.claude/worktrees/` 를 먼저 본다**(§0-40). git 은 무시하지만 eslint 는 워크트리 안 소스·`.next` 를
+    검사한다(11-24 44,058건). 워크트리를 지우거나 `--ignore-pattern '.claude/worktrees/**'`. 지우기 전 `git log main..<branch>`·`git status`·gitignored 산출물을 확인.
+46. **최근 병합은 `gh pr merge <n> --squash` 로 했다**(#56~#58). 여러 커밋 PR 의 이력을 남기려면 `--rebase`(§0-39 이전 관례) — PR 마다 사용자 지시를 따른다.
+
 ### 4. 남은 운영 액션 — 정본은 LAUNCH-RUNBOOK.md
 
-> **11-17 기준은 위 §0-A 와 런북 "서비스 오픈 계획" 절**이다(O1 토스 라이브 키·O2 실물 인쇄·21×21 책등 값이 크리티컬, D7·D8 남음).
+> **최신 기준은 위 §0-A 와 런북 "서비스 오픈 계획" 절**이다(11-17 시점: O1 토스 라이브 키·O2 실물 인쇄·21×21 책등 값이 크리티컬, D7·D8 남음 — 이후 해소 여부는 미기록).
 > 아래 문단은 11-07 시점 기록이다.
 
 **런치 차단 항목 없음**(`/admin` 런치 체크 "차단 항목 없음 — 서비스 가능", 2026-10-05 확인). 서비스 경로
@@ -528,9 +551,10 @@ PDF 측정 x64 확정(collage-6 17p·48MP 원본).
 - **CI 결과 확인은 한 번씩 조회한다**(폴링·대기 루프 금지). 연속 push 로 앞 커밋의 CI 가 `cancelled` 되면 그 위 커밋의 CI 통과로 함께 검증된 것이다.
 
 **첫 작업**: ① `git status -sb && git log --oneline -5 && git fetch` 로 실제 상태와 GitHub 연결을 확인하고
-(main HEAD 가 `0843b2d` 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — #52 Dependabot 외에 있으면 보고), ② `ListAgents` 로 자기 세션 이름을 확인해 Storige·북모아 세션에
-교대 통지(위 "세션 교대" 규칙)를 보낸 뒤, ③ 이 문서 §0-A, `STATUS.md`(§0-39 → §0-35 순), `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획" 절을 읽어 현재 상태를
-한 문단으로 보고한다. **추천 목록을 만들지 말고**, 사용자가 시킨 작업을 바로 진행한다.
+(main HEAD 가 `36ad781` 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — #59 Dependabot 외에 있으면 보고), `pnpm install --frozen-lockfile`(함정 44),
+② `ListAgents` 로 자기 세션 이름을 확인해 Storige·북모아 세션에 교대 통지(위 "세션 교대" 규칙)를 보낸 뒤,
+③ 이 문서 §0-A, `STATUS.md`(§0-40 → §0-35 순), `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획" 절을 읽어 현재 상태를
+한 문단으로 보고한다(오픈 결과가 기록돼 있지 않으면 사용자에게 묻는다). **추천 목록을 만들지 말고**, 사용자가 시킨 작업을 바로 진행한다.
 운영 액션이 궁금하면 [LAUNCH-RUNBOOK.md](LAUNCH-RUNBOOK.md) 를 가리키는 것으로 끝.
 
 ## ─────────────────────────────── (붙여넣기 블록 끝)
