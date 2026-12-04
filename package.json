@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen-icons": "npx tsx scripts/gen-icons.ts",
+    "gen-og": "pnpm exec tsx scripts/build-og-image.ts",
     "verify:pdf": "NODE_OPTIONS=\"--require ./scripts/_server-only-stub.cjs\" pnpm exec tsx scripts/verify-pdf.ts",
     "test:pdf": "NODE_OPTIONS=\"--require ./scripts/_server-only-stub.cjs\" pnpm exec tsx scripts/pdf-regression.ts",
     "test:pdf:update": "NODE_OPTIONS=\"--require ./scripts/_server-only-stub.cjs\" pnpm exec tsx scripts/pdf-regression.ts --update",
