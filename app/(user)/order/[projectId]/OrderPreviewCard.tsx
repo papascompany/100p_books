@@ -153,6 +153,7 @@ export default function OrderPreviewCard({
             <figure>
               <div className="bg-muted" style={{ height: THUMB_H }}>
                 <PagePreview
+                  printView
                   doc={p.doc}
                   photoUrls={photoUrls}
                   cardWidthPx={thumbWidthPx(p.doc.widthMm, p.doc.heightMm, THUMB_H)}
