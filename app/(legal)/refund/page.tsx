@@ -8,8 +8,8 @@ import { CUSTOMER_CENTER_TEL, CUSTOMER_CENTER_TEL_HREF } from "@/lib/orders/cust
 import { BUSINESS_INFO as LEGAL_BUSINESS_INFO } from "@/lib/legal/business-info";
 import { LegalArticle } from "../_components/LegalArticle";
 
-// NOTE: 법적 문서 — 2026-11-20 오픈 전 법률 검토를 권장한다.
-// 개정 이력: 2026-05-05 초판 → 2026-11-20 개정(접수 경로를 고객센터 전화로 정정, 이메일 제거).
+// NOTE: 법적 문서 — 2026-12-10 오픈 전 법률 검토를 권장한다.
+// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(접수 경로를 고객센터 전화로 정정, 이메일 제거).
 
 export const metadata: Metadata = {
   title: "교환·환불 정책",
@@ -24,7 +24,7 @@ export const revalidate = false;
 
 export default function RefundPage() {
   return (
-    <LegalArticle title="교환·환불 정책" updatedAt="2026-11-20" effectiveAt="2026-11-20">
+    <LegalArticle title="교환·환불 정책" updatedAt="2026-12-10" effectiveAt="2026-12-10">
       <p>
         100p Books의 포토북은 이용자가 직접 디자인하여 주문하시는{" "}
         <strong>주문 제작 인쇄물</strong>입니다. 「전자상거래 등에서의

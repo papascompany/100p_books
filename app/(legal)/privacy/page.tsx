@@ -5,8 +5,8 @@ import { CUSTOMER_CENTER_TEL } from "@/lib/orders/customer-center";
 import { BUSINESS_INFO as LEGAL_BUSINESS_INFO } from "@/lib/legal/business-info";
 import { LegalArticle } from "../_components/LegalArticle";
 
-// NOTE: 법적 문서 — 2026-11-20 오픈 전 법률 검토(개인정보 처리방침·국외 이전 고지 포함)를 권장한다.
-// 개정 이력: 2026-05-05 초판 → 2026-11-20 개정(회사 정의, 수탁자·국외 이전·파기·선물 수신자 정보 추가).
+// NOTE: 법적 문서 — 2026-12-10 오픈 전 법률 검토(개인정보 처리방침·국외 이전 고지 포함)를 권장한다.
+// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(회사 정의, 수탁자·국외 이전·파기·선물 수신자 정보 추가).
 // 수탁자·리전 표기는 코드/STATUS.md 기준이며, 계약상 사실과 다르면 수정해야 한다.
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export const revalidate = false;
 
 export default function PrivacyPage() {
   return (
-    <LegalArticle title="개인정보 처리방침" updatedAt="2026-11-20" effectiveAt="2026-11-20">
+    <LegalArticle title="개인정보 처리방침" updatedAt="2026-12-10" effectiveAt="2026-12-10">
       <p>
         {LEGAL_BUSINESS_INFO.name}(서비스명 {LEGAL_BUSINESS_INFO.serviceName},
         이하 &ldquo;회사&rdquo;)는 「개인정보 보호법」 및 「정보통신망
@@ -337,7 +337,7 @@ export default function PrivacyPage() {
       <h2 id="section-11">11. 처리방침의 변경</h2>
       <p>
         본 처리방침은 시행일자 이전에 변경 사항이 있는 경우 홈페이지를 통해
-        사전 공지합니다. 본 방침은 2026년 11월 20일부터 시행합니다.
+        사전 공지합니다. 본 방침은 2026년 12월 10일부터 시행합니다.
       </p>
     </LegalArticle>
   );

@@ -439,6 +439,9 @@ async function drawClipart(
 }
 
 function drawRect(cx: SKRSContext2D, obj: RectObject, dpi: number): void {
+  // 빈 사진 자리는 편집 화면에서만 보이는 안내다 — 인쇄하지 않는다(안내 문구와 같은 규약, STATUS §0-38).
+  // 예전에는 점선 테두리만 그려, 편집기(회색 채움)와도 달랐고 인쇄물에 점선이 찍혔다.
+  if (obj.placeholderSlot) return;
   const xPx = mmToPx(obj.leftMm, dpi);
   const yPx = mmToPx(obj.topMm, dpi);
   const wPx = mmToPx(obj.widthMm, dpi);
@@ -455,16 +458,8 @@ function drawRect(cx: SKRSContext2D, obj: RectObject, dpi: number): void {
   if (radiusPx > 0) pathRoundRect(cx, -wPx / 2, -hPx / 2, wPx, hPx, radiusPx);
   else cx.rect(-wPx / 2, -hPx / 2, wPx, hPx);
 
-  if (obj.placeholderSlot) {
-    // 빈 슬롯: 채우지 않고 점선 테두리만
-    cx.strokeStyle = "rgba(0,0,0,0.25)";
-    cx.lineWidth = mmToPx(0.3, dpi);
-    cx.setLineDash([mmToPx(2, dpi), mmToPx(1.4, dpi)]);
-    cx.stroke();
-  } else {
-    cx.fillStyle = obj.fill || "#ffffff";
-    cx.fill();
-  }
+  cx.fillStyle = obj.fill || "#ffffff";
+  cx.fill();
 
   cx.restore();
 }

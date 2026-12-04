@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isLoginRequiredPath, loginRedirectTarget } from "@/lib/auth/protected-paths";
 import type { Database } from "@/lib/db/types";
 
 /**
@@ -145,6 +146,14 @@ export async function proxy(req: NextRequest) {
     const {
       data: { session },
     } = await supabase.auth.getSession();
+
+    // 로그인 필요 페이지 — 세션이 없으면 렌더 전에 /login 으로(스트리밍 중 리다이렉트로 빈 화면이 보이던 문제).
+    // `session` 존재 여부만 본다(user 프로퍼티 접근 없음 — 위 경고 주석).
+    if (!session && isLoginRequiredPath(pathname)) {
+      return NextResponse.redirect(
+        new URL(loginRedirectTarget(pathname, req.nextUrl.search), req.url),
+      );
+    }
 
     // 친구 추천 코드 — 비로그인 사용자에 한해 쿠키 set.
     if (refParam && !session?.user) {

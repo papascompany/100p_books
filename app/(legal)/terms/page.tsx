@@ -5,8 +5,8 @@ import { CUSTOMER_CENTER_TEL } from "@/lib/orders/customer-center";
 import { BUSINESS_INFO as LEGAL_BUSINESS_INFO } from "@/lib/legal/business-info";
 import { LegalArticle } from "../_components/LegalArticle";
 
-// NOTE: 법적 문서 — 2026-11-20 오픈 전 법률 검토(변호사/전자상거래 자문)를 권장한다.
-// 개정 이력: 2026-05-05 초판 → 2026-11-20 개정(사업자 정보·결제/환불 절차·가입 방식 정정).
+// NOTE: 법적 문서 — 2026-12-10 오픈 전 법률 검토(변호사/전자상거래 자문)를 권장한다.
+// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(사업자 정보·결제/환불 절차·가입 방식 정정).
 
 export const metadata: Metadata = {
   title: "서비스 이용약관",
@@ -21,7 +21,7 @@ export const revalidate = false;
 
 export default function TermsPage() {
   return (
-    <LegalArticle title="서비스 이용약관" updatedAt="2026-11-20" effectiveAt="2026-11-20">
+    <LegalArticle title="서비스 이용약관" updatedAt="2026-12-10" effectiveAt="2026-12-10">
       <h2 id="article-1">제1조 (목적)</h2>
       <p>
         본 약관은 {LEGAL_BUSINESS_INFO.name}(서비스명 {LEGAL_BUSINESS_INFO.serviceName},
@@ -214,7 +214,7 @@ export default function TermsPage() {
 
       <h2 id="annex">부칙</h2>
       <ol>
-        <li>본 약관은 2026년 11월 20일부터 시행합니다.</li>
+        <li>본 약관은 2026년 12월 10일부터 시행합니다.</li>
         <li>
           사업자 정보: 상호 {LEGAL_BUSINESS_INFO.name} · 대표자{" "}
           {LEGAL_BUSINESS_INFO.ceo} · 사업자등록번호{" "}

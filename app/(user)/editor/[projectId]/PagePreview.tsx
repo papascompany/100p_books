@@ -20,6 +20,11 @@ export interface PagePreviewProps {
   cardWidthPx: number;
   /** 안전선(bleed 경계) 점선 표시. */
   showSafeLine?: boolean;
+  /**
+   * 인쇄 결과로 보여 준다 — 비어 있는 텍스트의 안내 문구와 빈 사진 자리를 그리지 않는다
+   * (PDF 렌더러와 같은 규약). 주문서 "인쇄 전 확인"·선물 미리보기용. 편집 그리드는 false.
+   */
+  printView?: boolean;
 }
 
 /**
@@ -36,6 +41,7 @@ export default function PagePreview({
   photoUrls,
   cardWidthPx,
   showSafeLine = false,
+  printView = false,
 }: PagePreviewProps) {
   // 예전 형식(90° 회전) 책등 텍스트는 세로쓰기로 보여 준다.
   const doc = normalizeCoverSpineText(rawDoc);
@@ -53,7 +59,7 @@ export default function PagePreview({
         backgroundColor: doc.backgroundColor,
       }}
     >
-      {doc.objects.map((obj) => renderObject(obj, scale, photoUrls))}
+      {doc.objects.map((obj) => renderObject(obj, scale, photoUrls, printView))}
 
       {showSafeLine ? (
         <div
@@ -73,10 +79,12 @@ function renderObject(
   obj: LayoutObject,
   scale: number,
   photoUrls: Record<string, string>,
+  printView: boolean,
 ) {
   if (obj.type === "photo") return renderPhoto(obj, scale, photoUrls);
-  if (obj.type === "text") return renderText(obj, scale);
+  if (obj.type === "text") return renderText(obj, scale, printView);
   if (obj.type === "clipart") return renderClipart(obj, scale);
+  if (printView && obj.placeholderSlot) return null;
   return renderRect(obj, scale);
 }
 
@@ -133,10 +141,12 @@ function renderPhoto(
   );
 }
 
-function renderText(raw: TextObject, scale: number) {
+function renderText(raw: TextObject, scale: number, printView: boolean) {
   // 예전 편집기가 안내 문구를 실제 텍스트로 저장한 문서도 "비어 있음"으로 보여 준다.
   const obj = normalizePlaceholderText(raw);
   const isEmpty = obj.text.trim().length === 0;
+  // 인쇄 결과에는 빈 텍스트가 찍히지 않는다 — 안내 문구를 보여 주면 인쇄되는 것처럼 보인다.
+  if (isEmpty && printView) return null;
   const display = isEmpty ? obj.placeholder ?? "" : obj.text;
   const style: CSSProperties = {
     ...baseBoxStyle(obj, scale),

@@ -18,6 +18,10 @@ import { createIdleTracker } from "@/lib/editor/async-gates";
 import { attachGestures } from "@/lib/fabric/gestures";
 import { applyPhotoSlot } from "@/lib/fabric/photo-slot";
 import {
+  pickPlaceholderSlot,
+  placeholderSlotGeometry,
+} from "@/lib/fabric/placeholder-slot";
+import {
   connectCanvasHistory,
   HistoryRecorder,
   HistoryStack,
@@ -686,21 +690,39 @@ const FabricStage = forwardRef<FabricStageHandle, FabricStageProps>(
         const img = await fabric.FabricImage.fromURL(url, {
           crossOrigin: "anonymous",
         });
-        // 캔버스 중앙 (bleed + trim/2)
-        const cx = mmToPx(bleedMm + widthMm / 2, dpi);
-        const cy = mmToPx(bleedMm + heightMm / 2, dpi);
-        // 기본 사이즈 — trim 폭의 50%
-        // 기본 슬롯 — trim 폭의 50%, 사진 원본 비율 유지(잘라내지 않는다).
-        const iw = img.width ?? 1;
-        const ih = img.height ?? 1;
-        const slotWidthMm = widthMm * 0.5;
-        const slotHeightMm = slotWidthMm * (ih / iw);
-        img.set({
-          left: cx,
-          top: cy,
-          originX: "center",
-          originY: "center",
-        });
+        // 빈 사진 자리(템플릿·콜라주의 placeholderSlot)가 있으면 그 자리를 채운다 —
+        // 선택된 빈 자리 우선, 없으면 첫 빈 자리. 사진 로드(await) 뒤에 고른다.
+        const slot = pickPlaceholderSlot(
+          canvas.getObjects() as TaggedFabricObject[],
+          canvas.getActiveObject() as TaggedFabricObject | null,
+        );
+        const geom = slot ? placeholderSlotGeometry(slot, dpi) : null;
+        let slotWidthMm: number;
+        let slotHeightMm: number;
+        if (geom) {
+          slotWidthMm = geom.slotWidthMm;
+          slotHeightMm = geom.slotHeightMm;
+          img.set({
+            left: geom.centerX,
+            top: geom.centerY,
+            originX: "center",
+            originY: "center",
+            angle: geom.angle,
+          });
+        } else {
+          // 빈 자리가 없으면 캔버스 중앙 (bleed + trim/2),
+          // 기본 슬롯 — trim 폭의 50%, 사진 원본 비율 유지(잘라내지 않는다).
+          const iw = img.width ?? 1;
+          const ih = img.height ?? 1;
+          slotWidthMm = widthMm * 0.5;
+          slotHeightMm = slotWidthMm * (ih / iw);
+          img.set({
+            left: mmToPx(bleedMm + widthMm / 2, dpi),
+            top: mmToPx(bleedMm + heightMm / 2, dpi),
+            originX: "center",
+            originY: "center",
+          });
+        }
         photoUrlsRef.current = { ...photoUrlsRef.current, [photoId]: url };
         const tagged = img as TaggedFabricObject;
         tagged.objectId = nanoid(12);
@@ -708,14 +730,23 @@ const FabricStage = forwardRef<FabricStageHandle, FabricStageProps>(
         tagged.photoId = photoId;
         tagged.originalWidthMm = slotWidthMm;
         tagged.originalHeightMm = slotHeightMm;
+        if (geom?.borderRadiusMm) tagged.borderRadiusMm = geom.borderRadiusMm;
         // 슬롯 = 화면에 보이는 박스. 직렬화는 이 값을 그대로 저장한다.
         applyPhotoSlot(img, {
           slotWidthMm,
           slotHeightMm,
           cropMode: "cover",
+          borderRadiusMm: geom?.borderRadiusMm,
           dpi,
         });
-        canvas.add(img);
+        if (slot) {
+          // 빈 자리와 같은 쌓임 순서에 넣어 위에 있던 제목·클립아트를 가리지 않는다.
+          const index = canvas.getObjects().indexOf(slot);
+          canvas.remove(slot);
+          canvas.insertAt(Math.max(0, index), img);
+        } else {
+          canvas.add(img);
+        }
         canvas.setActiveObject(img);
         canvas.requestRenderAll();
       },
