@@ -64,7 +64,7 @@
 | D13 | ✅ 12-04 PR #60 — "사진 추가"가 빈 사진 자리(선택 우선, 없으면 첫 자리)를 채움 · 빈 자리는 PDF 비인쇄. **표지 편집기 실제 클릭 확인은 오너 로그인 후 남음** — 편집기 백로그 ① 표지 "사진 추가"가 앞표지 사진 자리를 채우지 않음 + 빈 사진 자리 편집기 회색 ↔ **PDF 점선 테두리 인쇄** 불일치(인쇄물 영향) | 중간 | 12/04 |
 | D14 | ✅ 12-04 PR #60 — 주문서 미리보기 printView(빈 안내 문구·빈 자리 숨김) · 로그인 필요 7개 경로 proxy 307(운영 `/projects` → `/login?next=/projects` 확인) — 편집기 백로그 ⑤ 주문서 "인쇄 전 확인"에 빈 캡션 안내 문구 표시 · ⑥ 로그아웃 `/projects` 빈 화면 → 로그인 안내 | 작음 | 12/04 |
 | D15 | ✅ 12-04 PR #59 `6f39410` 병합(현 main 위 로컬 재검증 후, main CI·운영 Ready) — Dependabot #59(10종) 병합 여부 — `@types/react` 19.3.3 이 `pnpm.overrides` 19.3.0 고정과 겹치는지 확인. 프리즈 전 병합 또는 오픈 후로 | 작음 | 12/04 |
-| D16 | OG 공유 이미지(현재 없음 — `summary_large_image` 만 지정) | 작음 | 12/05 |
+| D16 | ✅ 12-05 PR #61 `97fb3f5` 병합(main CI·운영 Ready, 운영 `/terms` 에 og:image·twitter:image 절대 URL 확인) — OG 공유 이미지: `app/opengraph-image.png`·`twitter-image.png` 1200×630 + alt, 재생성 `pnpm gen-og`. 카카오톡 실제 미리보기는 미확인(캐시 시 카카오 공유 디버거로 초기화) | 작음 | 12/05 |
 | D7 | 카카오 OAuth 실제 왕복 1회(O6 후, O6 생략 시 제외) | 확인 | 12/08 |
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
 | D17 | 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
@@ -181,7 +181,7 @@
 | 로그인 전 가격 노출 | 지금은 주문서에서만 가격이 보인다 — 토스 카드사 심사 기준을 심사 담당자에게 확인 |
 | 리소스 버킷 제한 | `docs/sql/resources-bucket-limits.sql`(미적용) 적용 후 폰트 업로드 1회 확인 |
 | 리소스 고아 정리 첫 실행 | 운영 첫 실행은 `GET /api/cron/orphan-photos?dryRun=1` 로 대상 확인 후 정식 실행 |
-| OG 이미지 | 없음(`summary_large_image` 지정) — 공유 미리보기용 이미지 준비 |
+| OG 이미지 | ✅ PR #61 — `app/opengraph-image.png`·`twitter-image.png`(재생성 `pnpm gen-og`) |
 
 **NO-GO 조건**: 라이브 키 미반영 · 실결제/환불 리허설 실패 · 실물 인쇄 품질 불합격 · 런치 체크 차단 항목 존재.
 **오픈 후(11/23~)**: UX P8(환불 신청·배송 타임라인) · P13(업로드 큐 상향) · P11 · P14 · 인쇄 자동 발주 1단계 · 에러 추적(오너 보류 중) · staging Supabase → `e2e:auth` CI 편입 · Tailwind 4 · canvas 1.1(O2 결과).
