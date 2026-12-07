@@ -67,7 +67,7 @@
 | D16 | ✅ 12-05 PR #61 `97fb3f5` 병합(main CI·운영 Ready, 운영 `/terms` 에 og:image·twitter:image 절대 URL 확인) — OG 공유 이미지: `app/opengraph-image.png`·`twitter-image.png` 1200×630 + alt, 재생성 `pnpm gen-og`. 카카오톡 실제 미리보기는 미확인(캐시 시 카카오 공유 디버거로 초기화) | 작음 | 12/05 |
 | D7 | 카카오 OAuth 실제 왕복 1회(O6 후, O6 생략 시 제외) | 확인 | 12/08 |
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
-| D17 | 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
+| D17 | ✅ 12-07 main `2c25303`(운영 배포본) 전 항목 통과 — §8 "최신 실행" 참조. 로컬 Playwright 1.65.1 브라우저 미설치로 첫 실행 전부 실패 → `pnpm exec playwright install chromium` 후 통과(코드 무관) — 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
 | — | 리소스 버킷 제한 SQL 적용 후 폰트 업로드 1회 · 고아 정리 cron dryRun 첫 실행 확인 | 확인 | 12/08 |
 
 **오픈 주간**
@@ -365,7 +365,10 @@ pnpm test:a11y
 pnpm e2e:auth
 ```
 
-**최신 실행 2026-11-07** (`main` = `c001e86`, 운영 배포본): typecheck 0 · lint 0/0 · vitest 91파일 1,537 / 1 skip · test:pdf 5 · 운영 e2e 12 · a11y 25(+1 skip) ·
+**최신 실행 2026-12-07** (`main` = `2c25303`, 운영 배포본, Node 26.13.1 — D17): typecheck 0 · lint 0/0 · vitest 111파일 1,738 / 1 skip · test:pdf 5 · 운영 e2e 12 · a11y 25(+1 skip, 로컬 dev 대상) · build 성공 · `e2e:auth` **5 passed**(운영 URL, 1.8분 — 정리: 프로젝트 2건·스토리지 12개 삭제).
+Playwright 버전이 바뀐 뒤에는 `pnpm exec playwright install chromium` 을 먼저 실행한다(미설치 시 전 테스트가 `Executable doesn't exist` 로 실패).
+
+**이전 실행 2026-11-07** (`main` = `c001e86`, 운영 배포본): typecheck 0 · lint 0/0 · vitest 91파일 1,537 / 1 skip · test:pdf 5 · 운영 e2e 12 · a11y 25(+1 skip) ·
 build 성공 · `e2e:auth` **5 passed**(STATUS §0-30).
 
 **2026-09-21 기준선** (`main` = `4346c0b`, Next 16 전환 후): typecheck 0 ·
