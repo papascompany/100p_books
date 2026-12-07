@@ -8,14 +8,14 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-11-24
+> 최종 업데이트: 2026-12-07 — **오픈 목표 2026-12-10(목)**, 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
-> 운영 URL `pnpm e2e:auth` 5 passed (골든 플로우 + 편집 무결성 QA-1/4/2) —
+> 운영 URL `pnpm e2e:auth` 5 passed (골든 플로우 + 편집 무결성 QA-1/4/2) — **최신 2026-12-07 main `2c25303` 운영 배포본(D17, §0-41)**, 이전
 > `bacadc1`·`34a5897`·`4346c0b`·0032 적용 후(09-28) 배포본, **그리고 10-05 변경분이 들어간 운영 배포본(2026-10-12, §0-22)** 에서 실측.
 > 단 e2e:auth 는 결제 직전에서 멈추므로 결제 수렴 도구·PDF 축소 디코드 경로는 이 테스트 범위 밖 — 유닛·CI·PDF 회귀(darwin+linux)로 검증.
 > 다음 세션 인계: [docs/NEXT-SESSION-PROMPT.md](docs/NEXT-SESSION-PROMPT.md) (붙여넣기 블록 그대로 사용)
@@ -25,7 +25,22 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 11-24)
+## 🆕 최근 작업 (2026-09-17 ~ 12-07)
+
+### 0-41. 12-10 오픈 재계획 + 오픈 준비 D12~D17 (2026-12-03~07) — PR #60 `6676692`·#59 `6f39410`·#61 `97fb3f5` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `47243204121`·`47243633526`·`47477020620` success, 운영 배포 Ready) · 마이그레이션 없음
+
+- **오픈일 재설정(12-03)**: 11-20 오픈이 오너 항목(O1 토스 라이브 키·O2 실물 인쇄·21×21 책등 값) 대기로 지나가 **2026-12-10(목)** 으로 재수립. 계획·담당·일정·NO-GO 조건 정본은 런북 "🚀 서비스 오픈 계획 — 2026-12-10(목)"(옛 11-20 계획은 기록용으로 남김). 일정: 12/07 프리즈 + 전체 회귀 · 12/08 라이브 결제·환불 리허설(오너 직접) · 12/09 GO/NO-GO · 12/10 오픈.
+- **PR #60(D12~D14)**:
+  - D12 법적 문서 시행일 `2026-11-20` → `2026-12-10`(terms·privacy·refund). **법률 확인 값이 다르면 이 날짜만 교체**.
+  - D13 표지 "사진 추가"가 빈 사진 자리(`placeholderSlot`)를 채움 — 선택된 자리 우선, 없으면 쌓임 순서 첫 자리(`lib/fabric/placeholder-slot.ts`, `FabricStage.addPhoto`). 빈 사진 자리는 PDF 에 인쇄하지 않음(`render-page.ts` `drawRect` — 기존 점선 테두리 인쇄 제거). **표지 편집기 실제 클릭 확인은 오너 로그인 후 남음.**
+  - D14 주문서 "인쇄 전 확인" 미리보기에 `printView`(빈 텍스트·빈 사진 자리 숨김, 선물 페이지는 그대로). 로그인 필요 7개 경로(`/projects`·`/mypage`·`/attendance`·`/upload`·`/editor`·`/cover`·`/order`)는 세션 쿠키가 없으면 `proxy.ts` 에서 307 → `/login?next=…`(`lib/auth/protected-paths.ts`). 원인: `loading.tsx` 가 있는 페이지는 200 스트림을 먼저 보내 서버 `redirect()` 가 스트림 안에서만 일어나 빈 화면이 됐다. 운영 `/projects` 307 확인.
+  - GitHub 장애(API 502)로 PR CI 가 안 떠 `gh workflow run` 으로 수동 실행 → 지연된 pull_request 실행과 둘 다 통과.
+- **Dependabot #59(D15, 10종 패치)**: @upstash/ratelimit 2.2.3 · @upstash/redis 1.41.1 · @vercel/functions 3.11.4 · lucide-react 1.81 · resend 6.40.1 · @axe-core/playwright 4.14.1 · @types/node 26.6.11 · **@types/react 19.3.3(`pnpm.overrides` 고정값도 함께 이동)** · vite 8.4.0 · vitest 5.1.2.
+- **PR #61(D16) OG 공유 이미지**: `app/opengraph-image.png`·`twitter-image.png`(1200×630) + `*.alt.txt` — 파일 규약으로 og:image·twitter:image 가 `metadataBase` 기준 절대 URL 로 삽입(운영 `/terms` 확인). 재생성 `pnpm gen-og`(`scripts/build-og-image.ts`, @napi-rs/canvas + 저장소 폰트 — next/og(Satori)는 woff2 미지원). 카카오톡 실제 미리보기는 미확인.
+- **D17 전체 회귀(12-07, main `2c25303` = 운영 배포본, Node 26.13.1)**: typecheck 0 · lint 0/0 · vitest 111파일 1,738 / 1 skip · test:pdf 5 · 운영 URL e2e 12 · a11y 25(+1 skip) · build 성공 · **`e2e:auth` 5 passed**(운영 URL, 1.8분 — 11-10 이후 첫 실행, 정리: 프로젝트 2건·스토리지 12개 삭제). 결제는 범위 밖(12/08 리허설).
+  - 함정: 로컬 Playwright 1.65.1 용 Chromium(headless shell 1255)이 없어 첫 e2e·a11y 가 전부 `Executable doesn't exist` 로 실패 → `pnpm exec playwright install chromium` 후 통과. 코드 무관, CI 는 매번 설치.
+- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 버킷 제한 SQL·고아 정리 dryRun(12/08) · 표지 "사진 추가" 실제 클릭.
+
 
 ### 0-40. Node 26 LTS 전환 + Dependabot #58 + 저장소 정리 (2026-11-18~24) — PR #56 `3a4338f`·#57 `753487b`·#58 `4a16c26` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `45175029055`·`45366241445` 3잡 success, 운영 배포 Ready) · 마이그레이션 없음
 
@@ -1387,7 +1402,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = 4a16c26 (2026-11-24) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-40)
+운영 빌드:  main = 97fb3f5 (2026-12-05, 코드 기준. 이후 c968135 까지 문서만) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-41)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.4.6 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12). pnpm audit 0건(11-24)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
@@ -1397,7 +1412,7 @@ DB 마이그레이션: 0001 ~ 0033 운영 적용 (0029: 2026-07-31 / 0030: 2026-
 Cron (6종, 전부 활성): process-emails */5 · attendance-reset 0 15 · storige-retention 0 18 ·
                     orphan-photos 0 20 · expire-pending-orders 30 * · reap-pdf-jobs */10 (UTC)
                     전부 Bearer CRON_SECRET 필요(미설정이면 fail-closed)
-정적 라우트:    /terms, /privacy, /refund, /offline, /robots.txt, /sitemap.xml, /_not-found
+정적 라우트:    /terms, /privacy, /refund, /offline, /robots.txt, /sitemap.xml, /_not-found, /opengraph-image.png, /twitter-image.png
 PWA Service Worker: CACHE_NAME v4 (2026-10-05 — `_next/static` 는 2xx·비-HTML 만 캐시, §0-18)
                     공개 페이지 Stale-While-Revalidate · 보호 페이지 network-first (v2→v3 는 Next 16 배포 스큐 대비, §0-12)
 Vercel 방화벽:   Firewall 미설정 · Attack Mode Off · System Mitigations Active(기본 자동 보호) — 변경 불요(§0-18)
@@ -1499,47 +1514,47 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 
 ## 기술 스택 버전 현황
 
-> 버전은 `package.json` 의 선언 범위와 설치된 실제 버전이다(2026-10-05 확인, 2026-10-12 Dependabot 통합 반영 — §0-23, **2026-11-24 main `4a16c26` 기준 갱신 — §0-40**). 비고의 날짜는 각 변경 시점이다.
+> 버전은 `package.json` 의 선언 범위와 설치된 실제 버전이다(2026-10-05 확인, 2026-10-12 Dependabot 통합 반영 — §0-23, **2026-11-24 main `4a16c26` 기준 갱신 — §0-40**, 12-04 Dependabot #59 반영 — §0-41). 비고의 날짜는 각 변경 시점이다.
 
 | 런타임 | 값 | 비고 |
 |---|---|---|
-| Node.js | `engines.node` `26.x` · `.nvmrc` 26 · CI 26 | 2026-11-23 24 → 26(§0-40). `@types/node` `^26.6.6` |
+| Node.js | `engines.node` `26.x` · `.nvmrc` 26 · CI 26 | 2026-11-23 24 → 26(§0-40). `@types/node` `^26.6.11` |
 | pnpm | `packageManager` 9.0.0 | - |
 
 | 패키지 | 선언 | 잠금(실제) | 비고 |
 |---|---|---|---|
 | next | `16.4.6` | 16.4.6 | 16.x 전환 2026-09-21(§0-12), 16.4.6 2026-11-24(§0-40). **`pnpm audit` 0건**(11-24) |
-| react / react-dom | `19.3.1` | 19.3.1 | 고정. `@types/react(-dom)` 19.3.0 도 `pnpm.overrides` 로 고정 |
+| react / react-dom | `19.3.1` | 19.3.1 | 고정. `@types/react` 19.3.3 도 `pnpm.overrides` 로 고정(12-04 #59 에서 19.3.0 → 19.3.3) |
 | eslint | `9.39.5` | 9.39.5 | **flat config**(`eslint.config.mjs`). `eslint-config-next` 16.4.6. `pnpm lint` = `eslint .`(저장소 전체, 0/0) · react-hooks v7 4규칙 error(§0-15) |
 | fabric | `^7.4.0` | **7.4.0** | 2026-09-30 전환(§0-16). 6.9.x·7.x 의 `toJSON()` 은 **인자를 무시한다** — 스냅샷은 `lib/fabric/snapshot.ts`(QA-1). 제스처 판정은 `targetAt()` |
 | @napi-rs/canvas | `1.0.13` | 1.0.13 | 1.0.13 2026-10-27(§0-27, 1.1 보류 §0-34) · 2026-09-28(§0-15) — 그림자가 Chromium 과 일치(인쇄 그림자 짙어짐은 의도) |
 | @supabase/ssr · supabase-js | `0.12.7` · `2.119.2` | 0.12.7 · 2.119.2 | 2026-09-28(§0-15) — 쿠키 `getAll/setAll`, Database 타입 GenericSchema 화. 카카오 OAuth 실제 왕복 1회 확인은 오너 대기 |
 | pdf-lib | `^1.17.1` | 1.17.1 | 최신 |
-| resend | `^6.39.0` | 6.39.0 | 2026-11-24(§0-40) — 실제 발송 미확인 |
+| resend | `^6.40.1` | 6.40.1 | 2026-12-04(§0-41) — 실제 발송 미확인 |
 | zod | `^4.6.7` | 4.6.7 | 2026-10-12 v4(§0-23). `z.record` 는 키 스키마 필수 · `.uuid()` 는 RFC 엄격 |
 | zustand | `^5.1.0` | 5.1.0 | 2026-10-12 v5. selector 는 참조 안정 값만 반환할 것(새 객체 반환 시 무한 렌더 — `useShallow`) |
 | sharp | `^0.35.5` | **0.35.5** | 2026-09-17 승격(SEC-1). vips 8.18.6 / heif 1.23.2. `next` 가 따로 끌어오지 않는다 |
-| vitest · jsdom | `^5.1.1` · `^31.0.1` | 5.1.1 · 31.0.1 | 2026-10-12 v5·v30(§0-23), 11-24 5.1.1·31.0.1(§0-40). vitest 5 는 clearMocks 기본 true · vite ^6.4\|\|^7\|\|^8 필수 peer. jsdom 30 은 Node ^24.15 |
+| vitest · jsdom | `^5.1.2` · `^31.0.1` | 5.1.2 · 31.0.1 | 2026-10-12 v5·v30(§0-23), 11-24 5.1.1·31.0.1(§0-40), 12-04 vitest 5.1.2·vite 8.4.0(§0-41). vitest 5 는 clearMocks 기본 true · vite ^6.4\|\|^7\|\|^8 필수 peer. jsdom 30 은 Node ^24.15 |
 | typescript | `^6.0.3` | 6.0.3 | 2026-09-28 |
 
 ---
 
 ## 테스트 현황
 
-**기준선 — `main`(`4a16c26`) 에서 2026-11-24 실측** (타입·린트·유닛은 로컬 darwin·Node 26, test:pdf·e2e·a11y·build 는 main CI `45366241445` 통과. 개수가 적힌 나머지 행은 표기된 시점 값)
+**기준선 — `main`(`2c25303`, 운영 배포본) 에서 2026-12-07 로컬 실측(D17, darwin-arm64·Node 26.13.1)** — e2e 는 운영 URL 대상, a11y 는 로컬 dev 대상. 이전 기준선 11-24 `4a16c26`(108파일 / 1,709)
 
 ```
 타입·린트:                pnpm typecheck 0 에러 · pnpm lint(eslint .) 0 error / 0 warning
                           (react-hooks v7 4규칙 error — §0-15)
-유닛 테스트 (Vitest):     108 파일 / 1,709 passed / 1 skipped
-E2E 스모크 (Playwright):  desktop+mobile chromium 12/12 통과
+유닛 테스트 (Vitest):     111 파일 / 1,738 passed / 1 skipped
+E2E 스모크 (Playwright):  desktop+mobile chromium 12/12 통과 (운영 URL)
 접근성 (axe-core):       WCAG 2.1 AA 25 passed / 1 skipped · 위반 0
 PDF 회귀(페이지수+해시): pnpm test:pdf — 5 케이스(photo-downscale 추가, 2026-10-05) / 약 500ms
                           darwin-arm64·linux-x64 해시 모두 baseline 등재(CI 실제 비교)
 PDF 런타임 검증:          pnpm verify:pdf — 1페이지 스모크
 인증 골든 플로우:         pnpm e2e:auth — 5 passed (운영 URL 실측, 1.8m)
                           골든 플로우 2 + 편집 무결성 회귀 3(QA-1/QA-4/QA-2)
-                          bacadc1 · 34a5897 · 4346c0b · 0032 적용 후(09-28) · 10-12(2360f3c, 5aed177) 배포본에서 통과
+                          bacadc1 · 34a5897 · 4346c0b · 0032 적용 후(09-28) · 10-12(2360f3c, 5aed177) · 12-07(2c25303) 배포본에서 통과
 빌드:                     pnpm build 성공 (Turbopack, 라우트 121개 렌더링 모드 변경 0)
 Lighthouse 모바일:        Performance 88 · LCP 3.6s · CLS 0 (2026-08-07, prod 5회 중앙값 — §0-5)
                           ⚠️ Next 16 전환 후 재측정은 미실시 — 빌드가 First Load JS 표를
