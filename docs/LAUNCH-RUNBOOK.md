@@ -68,7 +68,7 @@
 | D7 | 카카오 OAuth 실제 왕복 1회(O6 후, O6 생략 시 제외) | 확인 | 12/08 |
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
 | D17 | ✅ 12-07 main `2c25303`(운영 배포본) 전 항목 통과 — §8 "최신 실행" 참조. 로컬 Playwright 1.65.1 브라우저 미설치로 첫 실행 전부 실패 → `pnpm exec playwright install chromium` 후 통과(코드 무관) — 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
-| — | 리소스 버킷 제한 SQL 적용 후 폰트 업로드 1회 · 고아 정리 cron dryRun 첫 실행 확인 | 확인 | 12/08 |
+| — | 리소스 버킷 제한 SQL 적용 후 폰트 업로드 1회 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0) · **버킷 제한 SQL 은 미적용(적용 결과 대기)** | 확인 | 12/08 |
 
 **오픈 주간**
 
@@ -180,7 +180,7 @@
 | 푸터 표시 항목 · 만 14세 미만 | 전자우편·호스팅 제공자 표기 필요 여부, 만 14세 미만 가입 확인 필요 여부 — 법률 확인 |
 | 로그인 전 가격 노출 | 지금은 주문서에서만 가격이 보인다 — 토스 카드사 심사 기준을 심사 담당자에게 확인 |
 | 리소스 버킷 제한 | `docs/sql/resources-bucket-limits.sql`(미적용) 적용 후 폰트 업로드 1회 확인 |
-| 리소스 고아 정리 첫 실행 | 운영 첫 실행은 `GET /api/cron/orphan-photos?dryRun=1` 로 대상 확인 후 정식 실행 |
+| 리소스 고아 정리 첫 실행 | ✅ 12-08 운영 dryRun — `resources` ok·scanned 1·orphans 0(§12). 정식 삭제는 매일 20:00 UTC 자동 실행에 맡김 |
 | OG 이미지 | ✅ PR #61 — `app/opengraph-image.png`·`twitter-image.png`(재생성 `pnpm gen-og`) |
 
 **NO-GO 조건**: 라이브 키 미반영 · 실결제/환불 리허설 실패 · 실물 인쇄 품질 불합격 · 런치 체크 차단 항목 존재.
@@ -567,6 +567,10 @@ select o.id as order_id, o.status, o.paid_at, o.project_id
 ---
 
 ## §12. 고아 사진 정리 cron 점검 (읽기 전용 dryRun)
+
+> ✅ **2026-12-08 운영 dryRun(오너 실행, `resources` 버킷 회수 추가 후 첫 확인)** — `resources`: `ok=true` · `scanned=1` · `orphans=0` · `wouldDelete=0` ·
+> `truncated=false` · `listCalls=3`. 사진: `scanned=140`(원본 70·썸네일 70) · `orphans=0` · `wouldDelete=0` · `truncated=false` · `listCalls=30` ·
+> `cutoffHours=24` · 2.9s. 지울 고아 없음 — 정식 삭제는 자동 실행(매일 20:00 UTC)에 맡긴다.
 
 > ✅ **2026-09-28 운영 실행** — `scanned=114`(원본 57·썸네일 57) · `orphans=0` · `wouldDelete=0` · `truncated=false` ·
 > `listCalls=22` · 2.6s. 지울 고아 없음, 참조 판정 정상(`photos` 57행과 일치). 다시 볼 필요는 cron 로그에 삭제가 찍힐 때뿐이다.
