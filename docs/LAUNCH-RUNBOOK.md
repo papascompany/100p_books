@@ -69,6 +69,7 @@
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
 | D17 | ✅ 12-07 main `2c25303`(운영 배포본) 전 항목 통과 — §8 "최신 실행" 참조. 로컬 Playwright 1.65.1 브라우저 미설치로 첫 실행 전부 실패 → `pnpm exec playwright install chromium` 후 통과(코드 무관) — 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
 | — | ✅ 12-08 리소스 버킷 제한 SQL 운영 적용(오너, `file_size_limit` 10485760 · MIME 10종 — 적용 전 둘 다 NULL) → 관리자 폰트 업로드(woff2) "업로드 완료" · `text/plain` 서명 PUT 은 415 `invalid_mime_type` 거부 확인 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0). 테스트 폰트 "업로드 확인 테스트 (삭제 예정)"는 확인 후 삭제(등록 리소스 1 = Pretendard 만). 첫 시도에서 finalize 전에 끊겨 남은 미등록 객체 1개는 다음 고아 정리 cron(24h 후)이 회수할 예정 | 확인 | 12/08 |
+| — | ✅ 12-08 판정: **Dependabot 알림 6건·PR #62 는 오픈 후 처리, NO-GO 사유 아님** — 운영에서 도달 가능한 경로 없음(근거·처리 계획은 백로그 "Dependabot 알림 6건"). 프리즈 중 next 16.5 마이너 업그레이드(#62)는 회귀 위험만 늘림 | 판정 | 12/08 |
 
 **오픈 주간**
 
@@ -82,7 +83,7 @@
 | 12/10(목) | **오픈** — 배포 동결, 하루 3회 런치 체크·cron `queued`·Vercel 로그 확인 |
 
 **NO-GO 조건**(11-20 계획과 동일): 라이브 키 미반영 · 실결제/환불 리허설 실패 · 실물 인쇄 품질 불합격 · 런치 체크 차단 항목 존재 · (추가) 21×21 책등 값 미수정.
-**오픈 후**: 아래 11-20 계획 절의 "오픈 후" 목록 + 편집기 백로그 ②~④ · 선물 수신자 이메일 마스킹 cron · Vercel 대시보드 Node 설정 26.x.
+**오픈 후**: 아래 11-20 계획 절의 "오픈 후" 목록 + 편집기 백로그 ②~④ · 선물 수신자 이메일 마스킹 cron · Vercel 대시보드 Node 설정 26.x · **Dependabot 알림 6건 + PR #62**(백로그, 오픈 후 첫 주 — 배포 동결이 풀린 뒤).
 
 ---
 
@@ -659,6 +660,7 @@ read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https:/
 
 | 항목 | 현재 상태(감수 중) |
 |---|---|
+| Dependabot 알림 6건 + PR #62 (2026-12-08 판정 — 오픈 후 처리) | **운영 도달 경로 없음 → 프리즈 유지, 오픈 후 첫 주 처리.** ① cross-spawn 7.0.6(#112 critical·#114·#115 high) — **Windows 전용** 명령·인자 주입, eslint(devDependencies) 경로만. 운영 경로(`@vercel/functions`→execa)는 이미 7.1.2. ② ws 8.22.0(#113 high, pong 메모리 고갈 DoS) — `@vercel/functions` peer·fabric→jsdom 경로. 서버는 `waitUntil` 만 쓰고 WebSocket 서버를 열지 않으며 서버 코드에 jsdom import 없음. ③ glob 7.2.3(#116 moderate, 중괄호 경로에서 `ignore` 무시) — exceljs→archiver, 송장 Excel 은 메모리 `writeBuffer` 만. ④ minimatch 11.0.9(#117 low) — 개발 도구. ⑤ `pnpm audit --prod` 만 보고하는 unzipper 0.10.14(high, GHSA-2756-j7rr-9464) — exceljs 의 xlsx 읽기 경로, 우리는 쓰기만. **처리 계획**: PR #62(12종, CI 3잡 통과 — next 16.5.0·supabase-js 2.120 등, minimatch 만 해소)는 오픈 후 현 main 위 재검증 뒤 병합 → `pnpm.overrides` 로 `ws` ≥8.23.0·`cross-spawn` ≥7.1.1 고정(전체 회귀) → exceljs 경로(glob·unzipper)는 exceljs 갱신 대기 또는 대체 검토. 재판정 조건: 운영 경로에 닿는 새 알림, 또는 WebSocket·xlsx 읽기 기능 추가 시 |
 | `@napi-rs/canvas` 1.1 보류 (2026-11-10) | 1.1.0 에서 PDF 텍스트 획이 얇아짐(잉크 −9%) → `1.0.13` 정확 고정 + dependabot ignore. **오너 실물 테스트 인쇄로 굵기 확인 후** 승인 시 ignore 제거·업데이트·`pnpm test:pdf:update`(STATUS §0-34) |
 | UI/UX 구조 개선 P1~P15 (2026-11-07 전수 점검) | **11-10 오픈 계획: P10·P12·P15 오픈 전(D1~D3), P8·P11·P13·P14 오픈 후.** **P1~P4 ✅ 2026-11-08**(하단 고정 결제바·표지 캔버스 높이 맞춤·터치 44px·표지 규격 사전 판정, STATUS §0-32). **P5~P7 ✅ 2026-11-10**(결제 전 확인 카드·업로드 직후 자동 생성·에디터 전용 레이아웃, STATUS §0-33). **P9 ✅ 2026-11-10 오너 결정: 사본 공유 유지** — "포토북 사본 보내기"로 명칭 정리·수령 페이지 표지 미리보기·막다른 길 해소·받기 링크 404 수정(STATUS §0-33). 즉시 수정 대상(높음 9건 포함 50+건)은 PR #43(`de81b63`, 11-08 운영 반영)에서 처리. 남은 구조 개선 15건(모바일 하단 결제바·표지 캔버스 높이 맞춤·결제 전 확인 단계·업로드 직후 자동 생성·에디터 전용 레이아웃·환불 신청·선물 의미 결정 등)은 `docs/reports/ux-audit-2026-11-07.html` §3·§4 가 정본(STATUS §0-31) |
 | ~~결제 키가 남은 오래된 pending 주문~~ | ✅ 2026-10-05 — 주문 상세 "결제 상태 확인·수렴"(위 운영 규칙, STATUS §0-19). 후속 후보: confirm 의 cancelled 분기에 키 없는 pending 재클레임(적대 리뷰 권고 c) |
