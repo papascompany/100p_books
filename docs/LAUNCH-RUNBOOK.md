@@ -68,7 +68,7 @@
 | D7 | 카카오 OAuth 실제 왕복 1회(O6 후, O6 생략 시 제외) | 확인 | 12/08 |
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
 | D17 | ✅ 12-07 main `2c25303`(운영 배포본) 전 항목 통과 — §8 "최신 실행" 참조. 로컬 Playwright 1.65.1 브라우저 미설치로 첫 실행 전부 실패 → `pnpm exec playwright install chromium` 후 통과(코드 무관) — 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
-| — | ✅ 12-08 리소스 버킷 제한 SQL 운영 적용(오너, `file_size_limit` 10485760 · MIME 10종 — 적용 전 둘 다 NULL) → 관리자 폰트 업로드(woff2) "업로드 완료" · `text/plain` 서명 PUT 은 415 `invalid_mime_type` 거부 확인 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0). 테스트 폰트 "업로드 확인 테스트 (삭제 예정)"는 비활성 상태로 남김 | 확인 | 12/08 |
+| — | ✅ 12-08 리소스 버킷 제한 SQL 운영 적용(오너, `file_size_limit` 10485760 · MIME 10종 — 적용 전 둘 다 NULL) → 관리자 폰트 업로드(woff2) "업로드 완료" · `text/plain` 서명 PUT 은 415 `invalid_mime_type` 거부 확인 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0). 테스트 폰트 "업로드 확인 테스트 (삭제 예정)"는 확인 후 삭제(등록 리소스 1 = Pretendard 만). 첫 시도에서 finalize 전에 끊겨 남은 미등록 객체 1개는 다음 고아 정리 cron(24h 후)이 회수할 예정 | 확인 | 12/08 |
 
 **오픈 주간**
 
