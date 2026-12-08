@@ -8,7 +8,7 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-07 — **오픈 목표 2026-12-10(목)**, 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-08 — **오픈 목표 2026-12-10(목)**, 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
 > 운영 빌드: `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
@@ -25,9 +25,9 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-07)
+## 🆕 최근 작업 (2026-09-17 ~ 12-08)
 
-### 0-41. 12-10 오픈 재계획 + 오픈 준비 D12~D17 (2026-12-03~07) — PR #60 `6676692`·#59 `6f39410`·#61 `97fb3f5` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `47243204121`·`47243633526`·`47477020620` success, 운영 배포 Ready) · 마이그레이션 없음
+### 0-41. 12-10 오픈 재계획 + 오픈 준비 D12~D17 + 12-08 운영 점검 (2026-12-03~08) — PR #60 `6676692`·#59 `6f39410`·#61 `97fb3f5` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `47243204121`·`47243633526`·`47477020620` success, 운영 배포 Ready) · 마이그레이션 없음
 
 - **오픈일 재설정(12-03)**: 11-20 오픈이 오너 항목(O1 토스 라이브 키·O2 실물 인쇄·21×21 책등 값) 대기로 지나가 **2026-12-10(목)** 으로 재수립. 계획·담당·일정·NO-GO 조건 정본은 런북 "🚀 서비스 오픈 계획 — 2026-12-10(목)"(옛 11-20 계획은 기록용으로 남김). 일정: 12/07 프리즈 + 전체 회귀 · 12/08 라이브 결제·환불 리허설(오너 직접) · 12/09 GO/NO-GO · 12/10 오픈.
 - **PR #60(D12~D14)**:
@@ -39,7 +39,11 @@
 - **PR #61(D16) OG 공유 이미지**: `app/opengraph-image.png`·`twitter-image.png`(1200×630) + `*.alt.txt` — 파일 규약으로 og:image·twitter:image 가 `metadataBase` 기준 절대 URL 로 삽입(운영 `/terms` 확인). 재생성 `pnpm gen-og`(`scripts/build-og-image.ts`, @napi-rs/canvas + 저장소 폰트 — next/og(Satori)는 woff2 미지원). 카카오톡 실제 미리보기는 미확인.
 - **D17 전체 회귀(12-07, main `2c25303` = 운영 배포본, Node 26.13.1)**: typecheck 0 · lint 0/0 · vitest 111파일 1,738 / 1 skip · test:pdf 5 · 운영 URL e2e 12 · a11y 25(+1 skip) · build 성공 · **`e2e:auth` 5 passed**(운영 URL, 1.8분 — 11-10 이후 첫 실행, 정리: 프로젝트 2건·스토리지 12개 삭제). 결제는 범위 밖(12/08 리허설).
   - 함정: 로컬 Playwright 1.65.1 용 Chromium(headless shell 1255)이 없어 첫 e2e·a11y 가 전부 `Executable doesn't exist` 로 실패 → `pnpm exec playwright install chromium` 후 통과. 코드 무관, CI 는 매번 설치.
-- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 버킷 제한 SQL·고아 정리 dryRun(12/08) · 표지 "사진 추가" 실제 클릭.
+- **12-08 운영 점검(코드 변경 없음, 런북 `5547ce8`·`cbd04f1`·`ebeaf3c`)**:
+  - 고아 정리 cron 운영 **dryRun**(오너가 `CRON_SECRET` 으로 직접 호출): resources 버킷 스캔 1·고아 0, 사진 원본·썸네일 각 70·고아 0 — 삭제 대상 없음.
+  - **resources 버킷 제한 SQL**(`docs/sql/resources-bucket-limits.sql`) 오너가 SQL Editor 로 운영 적용 — `file_size_limit` 10485760(10MB)·`allowed_mime_types` 10종(`RESOURCE_CONSTRAINTS` 와 일치). UPDATE 는 "Success. No rows returned" 로 표시되니 적용 확인은 뒤의 SELECT 로 한다.
+  - 적용 확인: 관리자 폰트 화면에서 woff2 업로드 성공, 같은 서명 URL 에 `text/plain` PUT 은 **415 invalid_mime_type** 거부. 확인용 테스트 폰트는 삭제(목록은 Pretendard 1건). 첫 업로드 시도가 등록 전에 끊겨 **미등록 객체 1개**가 남았고, 24시간 경과 후 다음 orphan cron(빨라야 12-09 05:00 KST)이 회수 예정 — 회수 여부는 미확인.
+- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 미등록 객체 cron 회수 · 12/09 GO/NO-GO.
 
 
 ### 0-40. Node 26 LTS 전환 + Dependabot #58 + 저장소 정리 (2026-11-18~24) — PR #56 `3a4338f`·#57 `753487b`·#58 `4a16c26` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `45175029055`·`45366241445` 3잡 success, 운영 배포 Ready) · 마이그레이션 없음
@@ -1402,7 +1406,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = 97fb3f5 (2026-12-05, 코드 기준. 이후 c968135 까지 문서만) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-41)
+운영 빌드:  main = 97fb3f5 (2026-12-05, 코드 기준. 이후 문서 커밋만) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-41)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.4.6 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12). pnpm audit 0건(11-24)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
