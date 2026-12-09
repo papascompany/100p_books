@@ -46,8 +46,7 @@ Next 16 전환 경위는 STATUS.md §0-12.
   렌더 변경이 **의도된** 경우에만 `pnpm test:pdf:update` 로 갱신하고 diff 를 리뷰에 포함한다.
 - `e2e:auth` 를 제외한 위 전부는 `.github/workflows/ci.yml`(3잡: verify / e2e / a11y)에서
   **main push 와 PR 마다** 자동 실행된다. 피처 브랜치 단독 push 로는 돌지 않는다.
-- 현재 기준선(main `5aed177`, 2026-10-12 — next 16.4·zod 4·zustand 5·vitest 5·jsdom 30): typecheck 0 · lint **0 error / 0 warning** — react-hooks v7 4규칙(set-state-in-effect·immutability·refs·purity)은 **error**(사유 적은 억제 3건 + `assignFabricProps` 의도적 우회 1건) ·
-  vitest 89파일 1,495 pass / 1 skip(10-13 `0804742`) · test:pdf 5 · e2e 12 · a11y 25(+1 의도된 skip) · build 성공 · `pnpm audit --prod` 0(10-12 `tailwindcss-animate` devDependencies 이동으로 해소, STATUS §0-23).
+- 현재 기준선(검증 수치)은 [STATUS.md](STATUS.md) '테스트 현황' 절이 정본이다. lint 는 **0 error / 0 warning** 을 유지하고, react-hooks v7 4규칙(set-state-in-effect·immutability·refs·purity)은 **error** 다.
 - fabric 7(2026-09-30 전환): 기본 origin 이 center(우리는 원래 전부 center 명시) · `findTarget` 은 `{target,…}`
   정보 객체를 반환하고 이벤트 밖에서는 좌표가 어긋난다 → 판정은 `lib/fabric/gestures.ts` 의 `targetAt()` 방식 ·
   `enlivenObjects` 는 실패 객체를 빼고 resolve 하므로 `snapshot.ts` 가 개수 불일치를 reject 한다.
@@ -55,6 +54,6 @@ Next 16 전환 경위는 STATUS.md §0-12.
   **인자를 무시**하므로 `toJSON(props)` 로 커스텀 속성을 담을 수 없다(QA-1 원인).
 
 ## 금지 사항
-- `.env`, 서비스 키 커밋 금지
+- `.env`, 서비스 키 커밋 금지 (클라우드 세션에는 사용자 전역 지침이 없을 수 있어 여기 둔다)
 - 클라이언트에서 Supabase `service_role` 키 사용 금지
-- Fabric.js를 서버에서 직접 import 금지 (node-canvas 래퍼 사용)
+- Fabric.js를 서버에서 직접 import 금지 (서버 렌더는 `lib/pdf/` 의 `@napi-rs/canvas` 경로 — `fabric>canvas` 는 pnpm override 로 제거됨)
