@@ -43,7 +43,8 @@
   - 고아 정리 cron 운영 **dryRun**(오너가 `CRON_SECRET` 으로 직접 호출): resources 버킷 스캔 1·고아 0, 사진 원본·썸네일 각 70·고아 0 — 삭제 대상 없음.
   - **resources 버킷 제한 SQL**(`docs/sql/resources-bucket-limits.sql`) 오너가 SQL Editor 로 운영 적용 — `file_size_limit` 10485760(10MB)·`allowed_mime_types` 10종(`RESOURCE_CONSTRAINTS` 와 일치). UPDATE 는 "Success. No rows returned" 로 표시되니 적용 확인은 뒤의 SELECT 로 한다.
   - 적용 확인: 관리자 폰트 화면에서 woff2 업로드 성공, 같은 서명 URL 에 `text/plain` PUT 은 **415 invalid_mime_type** 거부. 확인용 테스트 폰트는 삭제(목록은 Pretendard 1건). 첫 업로드 시도가 등록 전에 끊겨 **미등록 객체 1개**가 남았고, 24시간 경과 후 다음 orphan cron(빨라야 12-09 05:00 KST)이 회수 예정 — 회수 여부는 미확인.
-- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 미등록 객체 cron 회수 · 12/09 GO/NO-GO.
+  - **Dependabot 알림 6건 판정 — 오픈 후 처리, NO-GO 사유 아님**(런북 `1249b83`, 백로그 "Dependabot 알림 6건"): cross-spawn 7.0.6(critical 1·high 2, **Windows 전용**, eslint 개발 경로만 — 운영 경로는 이미 7.1.2) · ws 8.22.0(high, WebSocket 서버 미사용 — `@vercel/functions` 는 `waitUntil` 만) · glob 7.2.3(moderate)·unzipper 0.10.14(high, `pnpm audit --prod` 만 보고) — exceljs 경로, 송장 Excel 은 `writeBuffer` 쓰기만 · minimatch 11.0.9(low, 개발). `pnpm audit --prod` 3건(high 2·moderate 1) — 11-24 기록한 "0건"은 이후 새로 공개된 권고로 깨졌다. **Dependabot PR #62**(12종, CI 3잡 통과, next 16.5.0 포함 — 해소는 minimatch 뿐)는 프리즈 중 회귀 위험만 늘려 열어 둠. 오픈 후 첫 주: #62 재검증 병합 → `pnpm.overrides` 로 ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로는 갱신 대기·대체 검토.
+- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 미등록 객체 cron 회수 · 12/09 GO/NO-GO · (오픈 후) Dependabot 6건 + PR #62.
 
 
 ### 0-40. Node 26 LTS 전환 + Dependabot #58 + 저장소 정리 (2026-11-18~24) — PR #56 `3a4338f`·#57 `753487b`·#58 `4a16c26` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `45175029055`·`45366241445` 3잡 success, 운영 배포 Ready) · 마이그레이션 없음
@@ -1408,7 +1409,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ```
 운영 빌드:  main = 97fb3f5 (2026-12-05, 코드 기준. 이후 문서 커밋만) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-41)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
-Next.js:  16.4.6 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12). pnpm audit 0건(11-24)
+Next.js:  16.4.6 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12). pnpm audit --prod 3건(12-08, 운영 도달 경로 없음 — 오픈 후 처리, §0-41)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
 Supabase: vprifnztvlduhpuwgdau (Seoul / papascompany org)
 Vercel:   yohans-projects-de3234df / icn1 리전
