@@ -8,7 +8,7 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-08 — **오픈 목표 2026-12-10(목)**, 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-09 — **오픈 목표 2026-12-10(목)**, 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
 > 운영 빌드: `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
@@ -25,7 +25,7 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-08)
+## 🆕 최근 작업 (2026-09-17 ~ 12-09)
 
 ### 0-41. 12-10 오픈 재계획 + 오픈 준비 D12~D17 + 12-08 운영 점검 (2026-12-03~08) — PR #60 `6676692`·#59 `6f39410`·#61 `97fb3f5` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `47243204121`·`47243633526`·`47477020620` success, 운영 배포 Ready) · 마이그레이션 없음
 
@@ -42,7 +42,7 @@
 - **12-08 운영 점검(코드 변경 없음, 런북 `5547ce8`·`cbd04f1`·`ebeaf3c`)**:
   - 고아 정리 cron 운영 **dryRun**(오너가 `CRON_SECRET` 으로 직접 호출): resources 버킷 스캔 1·고아 0, 사진 원본·썸네일 각 70·고아 0 — 삭제 대상 없음.
   - **resources 버킷 제한 SQL**(`docs/sql/resources-bucket-limits.sql`) 오너가 SQL Editor 로 운영 적용 — `file_size_limit` 10485760(10MB)·`allowed_mime_types` 10종(`RESOURCE_CONSTRAINTS` 와 일치). UPDATE 는 "Success. No rows returned" 로 표시되니 적용 확인은 뒤의 SELECT 로 한다.
-  - 적용 확인: 관리자 폰트 화면에서 woff2 업로드 성공, 같은 서명 URL 에 `text/plain` PUT 은 **415 invalid_mime_type** 거부. 확인용 테스트 폰트는 삭제(목록은 Pretendard 1건). 첫 업로드 시도가 등록 전에 끊겨 **미등록 객체 1개**가 남았고, 24시간 경과 후 다음 orphan cron(빨라야 12-09 05:00 KST)이 회수 예정 — 회수 여부는 미확인.
+  - 적용 확인: 관리자 폰트 화면에서 woff2 업로드 성공, 같은 서명 URL 에 `text/plain` PUT 은 **415 invalid_mime_type** 거부. 확인용 테스트 폰트는 삭제(목록은 Pretendard 1건). 첫 업로드 시도가 등록 전에 끊겨 **미등록 객체 1개**가 남았고, 24시간 경과 후 orphan cron 이 회수 예정. **12-09 05:00 KST 자동 실행은 `resources=0/0 scanned=1`** — `scanned` 는 cutoff(24h) 넘긴 후보 수(1 = Pretendard)이고 이 객체는 12-08 낮 업로드라 아직 후보가 아니었다. **12-10 05:00 KST 실행 로그 `resources=1/1` 로 회수 확인 예정**(런북 §12, `51c611d`).
   - **Dependabot 알림 6건 판정 — 오픈 후 처리, NO-GO 사유 아님**(런북 `1249b83`, 백로그 "Dependabot 알림 6건"): cross-spawn 7.0.6(critical 1·high 2, **Windows 전용**, eslint 개발 경로만 — 운영 경로는 이미 7.1.2) · ws 8.22.0(high, WebSocket 서버 미사용 — `@vercel/functions` 는 `waitUntil` 만) · glob 7.2.3(moderate)·unzipper 0.10.14(high, `pnpm audit --prod` 만 보고) — exceljs 경로, 송장 Excel 은 `writeBuffer` 쓰기만 · minimatch 11.0.9(low, 개발). `pnpm audit --prod` 3건(high 2·moderate 1) — 11-24 기록한 "0건"은 이후 새로 공개된 권고로 깨졌다. **Dependabot PR #62**(12종, CI 3잡 통과, next 16.5.0 포함 — 해소는 minimatch 뿐)는 프리즈 중 회귀 위험만 늘려 열어 둠. 오픈 후 첫 주: #62 재검증 병합 → `pnpm.overrides` 로 ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로는 갱신 대기·대체 검토.
 - **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 미등록 객체 cron 회수 · 12/09 GO/NO-GO · (오픈 후) Dependabot 6건 + PR #62.
 
