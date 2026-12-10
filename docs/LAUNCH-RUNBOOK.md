@@ -68,7 +68,7 @@
 | D7 | 카카오 OAuth 실제 왕복 1회(O6 후, O6 생략 시 제외) | 확인 | 12/08 |
 | D8 | iOS Safari 실기기 핀치·더블탭·결제창 CSP | 확인 | 12/09 |
 | D17 | ✅ 12-07 main `2c25303`(운영 배포본) 전 항목 통과 — §8 "최신 실행" 참조. 로컬 Playwright 1.65.1 브라우저 미설치로 첫 실행 전부 실패 → `pnpm exec playwright install chromium` 후 통과(코드 무관) — 전체 회귀(§8) + `e2e:auth` — 마지막 실행 11-10(PR #50), 이후 PR #51~#58·Node 26 반영분 미실행 | 확인 | 12/07 |
-| — | ✅ 12-08 리소스 버킷 제한 SQL 운영 적용(오너, `file_size_limit` 10485760 · MIME 10종 — 적용 전 둘 다 NULL) → 관리자 폰트 업로드(woff2) "업로드 완료" · `text/plain` 서명 PUT 은 415 `invalid_mime_type` 거부 확인 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0). 테스트 폰트 "업로드 확인 테스트 (삭제 예정)"는 확인 후 삭제(등록 리소스 1 = Pretendard 만). 첫 시도에서 finalize 전에 끊겨 남은 미등록 객체 1개는 다음 고아 정리 cron(24h 후)이 회수할 예정 — 12-09 05:00 KST 자동 실행은 `resources=0/0 scanned=1`(업로드 24h 미경과로 후보 아님, §12), **12-10 05:00 KST 실행에서 `resources=1/1` 확인 필요** | 확인 | 12/08 |
+| — | ✅ 12-08 리소스 버킷 제한 SQL 운영 적용(오너, `file_size_limit` 10485760 · MIME 10종 — 적용 전 둘 다 NULL) → 관리자 폰트 업로드(woff2) "업로드 완료" · `text/plain` 서명 PUT 은 415 `invalid_mime_type` 거부 확인 · ✅ 고아 정리 cron dryRun 12-08 확인(§12 — resources 포함 고아 0). 테스트 폰트 "업로드 확인 테스트 (삭제 예정)"는 확인 후 삭제(등록 리소스 1 = Pretendard 만). 첫 시도에서 finalize 전에 끊겨 남은 미등록 객체 1개는 ✅ **12-10 05:00 KST 자동 실행에서 회수 확인**(`resources=1/1 scanned=2`, §12) — 12-09 05:00 실행은 `resources=0/0 scanned=1`(업로드 24h 미경과로 후보 아님) | 확인 | 12/08 |
 | — | ✅ 12-08 판정: **Dependabot 알림 6건·PR #62 는 오픈 후 처리, NO-GO 사유 아님** — 운영에서 도달 가능한 경로 없음(근거·처리 계획은 백로그 "Dependabot 알림 6건"). 프리즈 중 next 16.5 마이너 업그레이드(#62)는 회귀 위험만 늘림 | 판정 | 12/08 |
 
 **오픈 주간**
@@ -569,7 +569,10 @@ select o.id as order_id, o.status, o.paid_at, o.project_id
 
 ## §12. 고아 사진 정리 cron 점검 (읽기 전용 dryRun)
 
-> ⏳ **2026-12-09 05:00 KST(12-08 20:00 UTC) 자동 실행 로그** — `삭제 resources=0/0 scanned=1 truncated=false` · `photo-originals=0/0 photo-thumbs=0/0 scanned=140`.
+> ✅ **2026-12-10 05:00 KST(12-09 20:00 UTC) 자동 실행 로그 — 미등록 객체 회수 완료** — `삭제 resources=1/1 scanned=2 truncated=false` ·
+> `photo-originals=0/0 photo-thumbs=0/0 scanned=140 truncated=false`(배포 `dpl_8rvvTiuY9RX7ewL44wTTxygp1dE1`). 후보 2 = Pretendard + 12-08 미등록 객체, 그중 미참조 1개 삭제.
+
+> **2026-12-09 05:00 KST(12-08 20:00 UTC) 자동 실행 로그** — `삭제 resources=0/0 scanned=1 truncated=false` · `photo-originals=0/0 photo-thumbs=0/0 scanned=140`.
 > `scanned` 는 버킷 전체가 아니라 **cutoff(24h)를 넘긴 후보 수**다(`lib/admin/resource-orphans.ts`) — 1 = 등록된 Pretendard. 12-08 버킷 제한 확인 때 남은 미등록 객체는
 > 12-08 낮(KST) 업로드라 아직 후보가 아니었다. **12-10 05:00 KST 실행 로그에 `resources=1/1` 이 찍히면 회수 완료** — Vercel 런타임 로그에서 `cron/orphan-photos` 검색.
 
