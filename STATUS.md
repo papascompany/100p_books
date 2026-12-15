@@ -27,7 +27,7 @@
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-09)
 
-### 0-42. Dependabot #63 병합 + ws·cross-spawn overrides(PR #64) — 프리즈 해제 후 첫 의존성 정리 (2026-12-15) — PR #63 `8bf5071`·#64 `aed83f5` squash 병합(PR CI 3잡·Vercel 통과, main CI `49485843037` 3잡 success, 운영 배포 `dpl_HyK6Z2fxowJ4nothn7SAmQyEgFbj` Ready — `/`·`/terms`·`/login`·`/api/health` 200) · 마이그레이션 없음
+### 0-42. Dependabot #63 병합 + ws·cross-spawn overrides(PR #64) — 프리즈 해제 후 첫 의존성 정리 (2026-12-15) — PR #63 `8bf5071`·#64 `aed83f5` squash 병합(PR CI 3잡·Vercel 통과, main CI `49485843037`(#63)·`49489179591`(#64 포함) 3잡 success, 운영 배포 `dpl_HyK6Z2fxowJ4nothn7SAmQyEgFbj` Ready — `/`·`/terms`·`/login`·`/api/health` 200) · 마이그레이션 없음
 
 - **경위**: 12-08 판정대로 오픈 후 처리. #62(12종)는 12-14 Dependabot 이 닫고 #63(18종)으로 다시 열었다. 사용자 지시로 프리즈를 풀고 #63 부터 착수.
 - **변경(package.json·lockfile 만)**: next·eslint-config-next 16.4.6 → **16.5.1** · @supabase/supabase-js 2.119.2 → 2.120.0 · @vercel/functions 3.11.4 → 3.13.0 · resend 6.40.1 → 6.43.2 · sharp 0.35.5 → 0.35.6 · radix 4종(dialog 1.3.4 · dropdown-menu 2.2.4 · slot 1.5.3 · toast 1.3.4) · @upstash/ratelimit 2.2.4 · lucide-react 1.89 · @playwright/test 1.66.0 · @types/node 26.6.12 · autoprefixer 10.7.1 · jsdom 31.1.0 · postcss 8.5.34 · vite 8.4.2.
@@ -35,7 +35,7 @@
   - 함정: Playwright 1.66.0 은 Chromium headless shell **1259** 가 필요 — `pnpm exec playwright install chromium` 선행(1.65.1 때와 같은 유형).
   - 미검증: `e2e:auth`(운영 Supabase 에 임시 계정 생성 — 이번엔 미실행) · 결제·PDF 서버 렌더·메일 실발송 실호출(실결제 0건, Resend 키 미설정).
 - **보안 경고**: #63 은 경고를 해소하지 않는다(`pnpm audit --prod` 3건 그대로 — ws·glob·unzipper). #63 시점 Dependabot 알림은 7건 — 12-08 의 6건 + **#119 unzipper high**(12-13, Zip Slip, 패치 0.12.5 — exceljs xlsx *읽기* 경로, 우리는 `writeBuffer` 쓰기만이라 같은 판정). 다음 단계는 런북 백로그 "Dependabot 알림" 행: `pnpm.overrides` ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로 검토.
-- **PR #64 `aed83f5` — overrides(런북 백로그 2단계)**: `ws` override `^8.21.0` → `^8.23.0`(8.23.2) · `cross-spawn@7` → `^7.1.1`(7.1.2). override 만으로는 lock 의 `@vercel/functions@3.13.0(ws@8.22.0)` peer 고정이 남아 **`pnpm dedupe`** 로 해제(부수: 개발 도구 중복 구버전 `@eslint-community/regexpp`·`@types/estree`·`is-core-module` 제거). 로컬 재검증 #63 과 동일 항목 전부 통과, PR CI 5건 통과. main CI `49488678110` 은 기록 시점 진행 중.
+- **PR #64 `aed83f5` — overrides(런북 백로그 2단계)**: `ws` override `^8.21.0` → `^8.23.0`(8.23.2) · `cross-spawn@7` → `^7.1.1`(7.1.2). override 만으로는 lock 의 `@vercel/functions@3.13.0(ws@8.22.0)` peer 고정이 남아 **`pnpm dedupe`** 로 해제(부수: 개발 도구 중복 구버전 `@eslint-community/regexpp`·`@types/estree`·`is-core-module` 제거). 로컬 재검증 #63 과 동일 항목 전부 통과, PR CI 5건 통과. main CI 는 `aed83f5`(`49488678110`)·`b5df5d3`(`49488864751`)가 연속 docs push 로 cancelled → **`de1175e` CI `49489179591` 3잡 success 가 함께 검증**, 운영 배포 `dpl_78cdsWux2rPWUUW7hGEME4uPHnB6`(`de1175e`) Ready — `/`·`/terms`·`/login`·`/api/health` 200.
   - 병합 직후 Dependabot 이 glob·unzipper 보안 업데이트를 시도해 `Dependabot Updates` 실행이 실패로 뜬다 — 상위 exceljs 가 버전을 묶어 올릴 수 없는 것이며 우리 CI 실패가 아니다.
   - **결과: Dependabot #112~#115 fixed(12-15), #117 은 #63 으로 fixed — 열린 알림 2건(#116 glob moderate · #119 unzipper high, 둘 다 exceljs 경로)**. `pnpm audit` 3 → 2.
   - 함정: Next 16.5 의 `next dev` 가 저장소 루트에 `AGENTS.md` 를 생성한다(e2e webServer 실행 시) — 커밋하지 않음, untracked.
