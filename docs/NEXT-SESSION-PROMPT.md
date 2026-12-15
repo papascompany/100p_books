@@ -2,6 +2,12 @@
 
 > 새 세션 첫 메시지로 아래 **■ 붙여넣기 블록**을 그대로 붙여넣으세요.
 >
+> 갱신 **2026-12-15** · main `b5df5d3`(docs, STATUS §0-42 PR #64 기록) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #64**(`aed83f5` ws·cross-spawn overrides) — 그 아래 Dependabot #63(`8bf5071` 18종, **next 16.5.1**) · PR #61(`97fb3f5` OG D16). 마이그레이션 변화 없음.
+>   PR CI green · #63 main CI `49485843037` success · 운영 `8bf5071` 배포 Ready(200 확인). `aed83f5` main CI 는 연속 push 로 cancelled → `b5df5d3` CI `49488864751` 가 함께 검증(이 문서 갱신 시점 진행 중 — 결과 확인할 것).
+>   **열린 PR 0** · 원격 브랜치 main 만 · 로컬 브랜치 main 하나 · worktree 0. 열린 Dependabot 알림 **2건**(#116 glob·#119 unzipper — exceljs 경로).
+>   **12-15 사용자 지시로 코드 프리즈 해제**(의존성 정리부터 착수). 12/10 오픈 여부·12/08 리허설·12/09 GO/NO-GO 결과는 여전히 저장소에 기록 없음 — 사용자에게 확인.
+>
+> ── 아래는 2026-12-10 기록(참고용) ──
 > 갱신 **2026-12-10** · main `b11a513`(docs, 고아 cron 미등록 객체 회수 확인) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #61**(`97fb3f5` OG 공유 이미지 D16) — 그 아래 Dependabot #59(`6f39410` 10종 D15) · PR #60(`6676692` 오픈 준비 D12~D14). 마이그레이션 변화 없음.
 >   CI 3잡 green · Vercel prod Ready. **열린 PR 1 — Dependabot #62(오픈 후 처리로 판정, 병합·닫기 금지)** · 원격 브랜치 main 만 · 로컬 브랜치 main 하나 · worktree 0.
 >   🚀 **오픈 목표 2026-12-10(목)** · 12/07 코드 프리즈(이후 버그 수정만) · 12/08 라이브 결제·환불 리허설(사용자 직접) · 12/09 GO/NO-GO — 정본은 런북 "서비스 오픈 계획 — 2026-12-10(목)". D12~D17 완료 · 12-08 버킷 제한 SQL·고아 dryRun 완료 · 미등록 객체 12-10 cron 회수 확인(§0-A).
@@ -43,18 +49,23 @@
 Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 개발/CTO다.
 모든 사고과정과 대화는 한글로.
 
-### 0-A. 최신 상태 (2026-12-10) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
+### 0-A. 최신 상태 (2026-12-15) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
 
 - **오픈 목표는 2026-12-10(목)이다**(12-03 사용자 결정 — 11-20 오픈은 오너 항목 대기로 지나갔다). 일정: 12/07(월) 코드 프리즈 + 전체 회귀 ·
   12/08 라이브 결제·환불 리허설(**사용자가 직접** — 12-10 문서 갱신 시점까지 결과 기록 없음, 사용자에게 확인) · 12/09 실물 인쇄 수령·iOS 실기기·GO/NO-GO(결과 기록 없음) · 12/10 오픈.
-  계획·담당·NO-GO 조건 정본은 `docs/LAUNCH-RUNBOOK.md` "🚀 서비스 오픈 계획 — 2026-12-10(목)". **프리즈 이후는 버그 수정만**, 기능·리팩터·의존성 변경은 사용자가 명시할 때만.
+  계획·담당·NO-GO 조건 정본은 `docs/LAUNCH-RUNBOOK.md` "🚀 서비스 오픈 계획 — 2026-12-10(목)". ~~프리즈 이후는 버그 수정만~~ → **12-15 사용자 지시로 프리즈 해제**(의존성 #63·#64 병합). 다만 오픈 여부가 기록돼 있지 않으니 기능·리팩터 착수는 여전히 사용자가 명시할 때만.
   NO-GO 의 핵심: O1 토스 라이브 키(12/07 반영 마감) · O2 실물 인쇄 · 21×21 책등 값. GO/NO-GO 결과·오픈 여부를 들으면 런북과 STATUS 에 기록할 것.
-- `main` = 이 문서 갱신 커밋(`b11a513` 위 — `b241be3` 이후 docs 5건: NSP·런북·STATUS 고아 cron 기록, 루트 `CLAUDE.md` 낡은 사실 교정 `ddd966c`). 운영 코드는 PR #61 `97fb3f5`(12-05 배포 Ready) — 이후 커밋은 전부 문서. 열린 PR 은 Dependabot #62 하나 · 원격 main 만 · worktree 0.
+- `main` = 이 문서 갱신 커밋(`b5df5d3` 위). 운영 코드는 PR #64 `aed83f5` — 그 아래 #63 `8bf5071`(12-15 배포 Ready). 열린 PR 0 · 원격 main 만 · worktree 0.
+- **12-15 의존성 정리(STATUS §0-42 · 런북 백로그 "Dependabot 알림" — 재작업 금지)**:
+  · Dependabot #63(18종 — next·eslint-config-next 16.5.1 · supabase-js 2.120.0 · @vercel/functions 3.13.0 · resend 6.43.2 · sharp 0.35.6 · Playwright 1.66.0 등) — #62 를 Dependabot 이 12-14 닫고 다시 연 것. 로컬 전체 회귀(typecheck·lint·vitest 1,738·build·pdf 5·e2e 12·a11y 25) 후 squash 병합.
+  · PR #64 — `ws` override ^8.23.0(8.23.2)·`cross-spawn@7` ^7.1.1(7.1.2) + `pnpm dedupe`(함정 54). Dependabot #112~#115 fixed, #117 은 #63 으로 fixed.
+  · **남은 알림 2건 = #116 glob(moderate)·#119 unzipper(high, 12-13 신규, Zip Slip)** — 둘 다 exceljs 경로, 송장 Excel 은 `writeBuffer` 쓰기만이라 도달 경로 없음. 다음 단계는 exceljs 갱신 대기 또는 대체 검토(사용자 지시 시). `pnpm audit` 2건은 이 판정의 대상 — 다시 조사하지 말 것.
+  · 미검증: `e2e:auth`(운영 Supabase 임시 계정) · 결제·서버 PDF·메일 실호출 — 12-09 이후 `/api/payments` 요청 0, `RESEND_API_KEY` 미설정(12-15 로그, O3 미완).
 - **12-08 운영 점검(코드 변경 없음, STATUS §0-41 · 런북 12/08 행)**:
   · 고아 정리 cron 운영 dryRun(사용자가 `CRON_SECRET` 으로 직접 호출) — resources·사진 원본·썸네일 모두 고아 0.
   · resources 버킷 제한 SQL 운영 적용(사용자) — 10MB·MIME 10종. 폰트 업로드 성공, `text/plain` 서명 PUT 415 거부 확인. 확인용 테스트 폰트는 삭제(Pretendard 1건).
     첫 업로드 시도에서 남은 **미등록 객체 1개**는 ✅ **12-10 05:00 KST orphan cron 이 회수**(`resources=1/1 scanned=2`, 런북 §12 · `b11a513`). 12-09 05:00 실행은 24h 미경과로 `resources=0/0` — 다시 확인할 필요 없음.
-  · **Dependabot 알림 6건(critical 1·high 3·moderate 1·low 1) + PR #62 는 오픈 후 첫 주 처리로 판정, NO-GO 사유 아님**(런북 백로그 "Dependabot 알림 6건").
+  · **Dependabot 알림 6건(critical 1·high 3·moderate 1·low 1) + PR #62 는 오픈 후 첫 주 처리로 판정, NO-GO 사유 아님** → 12-15 처리(위 절).
     전부 운영 도달 경로 없음(cross-spawn 은 Windows 전용·eslint 경로, ws 는 WebSocket 서버 미사용, glob·unzipper 는 exceljs 쓰기만). `pnpm audit --prod` 3건은 이 판정의 대상이다 — 다시 조사하지 말 것.
     #62(next 16.5.0 포함)는 프리즈 중 병합하지 않는다. 오픈 후 순서: #62 재검증 병합 → `pnpm.overrides` ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로 검토.
 - **12-03~07 반영(재작업 금지, STATUS §0-41)**:
@@ -517,10 +528,13 @@ PLAYWRIGHT_BASE_URL=https://100pbooks.vercel.app pnpm e2e:auth
 53. **Aside 브라우저로 관리자 업로드를 검증할 때**(12-08): 원샷 실행마다 세션·탭이 닫히고 `fs` 는 세션 디렉터리로 샌드박스된다. `setInputFiles`(객체 payload)·`page.on('response')` 는 실패하므로
     파일은 `page.evaluate` 안에서 DataTransfer 로 input 에 넣고 change 이벤트를 쏜다. 삭제 확인창은 페이지의 `window.confirm` 을 **대상 항목명이 들어간 경우에만** true 로 덮는다.
     대기는 전역 `sleep()`(`page.waitForTimeout` 은 안 기다렸다). 업로드가 finalize 전에 끊기면 미등록 객체가 남는다 → orphan cron 이 24h 뒤 회수.
+54. **`pnpm.overrides` 로 peer 의존성 버전을 올려도 lock 의 peer 고정은 안 바뀐다**(12-15 #64) — `@vercel/functions@3.13.0(ws@8.22.0)` 가 남아 `unmet peer` 경고. `pnpm dedupe` 로 해제한다(부수적으로 다른 중복 구버전도 정리되니 diff 확인).
+55. **Next 16.5 의 `next dev` 는 저장소 루트에 `AGENTS.md` 를 만든다**(12-15, e2e webServer 가 dev 를 띄울 때) — 커밋하지 않는다(untracked 로 둠, `.gitignore` 추가는 사용자 결정 대기).
+56. **보안 패치 PR 병합 직후 Actions 의 `Dependabot Updates` 실패는 우리 CI 실패가 아니다**(12-15) — exceljs 가 묶은 glob·unzipper 를 Dependabot 이 못 올린 것. Playwright 1.66.0 은 headless shell 1259(함정 50).
 
 ### 4. 남은 운영 액션 — 정본은 LAUNCH-RUNBOOK.md
 
-> **최신 기준은 위 §0-A 와 런북 "서비스 오픈 계획 — 2026-12-10(목)" 절**이다(12-10 시점: O1 토스 라이브 키·결제·환불 리허설 결과·O2 실물 인쇄·21×21 책등 값이 크리티컬, D7·D8 남음 · 버킷 SQL·고아 dryRun 은 12-08 완료, 미등록 객체 12-10 회수).
+> **최신 기준은 위 §0-A 와 런북 "서비스 오픈 계획 — 2026-12-10(목)" 절**이다(12-15 시점: 의존성 #63·#64 병합, 열린 알림 2건(exceljs) · O1 토스 라이브 키·결제·환불 리허설 결과·O2 실물 인쇄·21×21 책등 값이 크리티컬, D7·D8 남음 · 버킷 SQL·고아 dryRun 은 12-08 완료, 미등록 객체 12-10 회수).
 > 아래 문단은 11-07 시점 기록이다.
 
 **런치 차단 항목 없음**(`/admin` 런치 체크 "차단 항목 없음 — 서비스 가능", 2026-10-05 확인). 서비스 경로
@@ -585,9 +599,9 @@ PDF 측정 x64 확정(collage-6 17p·48MP 원본).
 - **CI 결과 확인은 한 번씩 조회한다**(폴링·대기 루프 금지). 연속 push 로 앞 커밋의 CI 가 `cancelled` 되면 그 위 커밋의 CI 통과로 함께 검증된 것이다.
 
 **첫 작업**: ① `git status -sb && git log --oneline -5 && git fetch` 로 실제 상태와 GitHub 연결을 확인하고
-(main HEAD 가 `b11a513` 위 이 문서 갱신 커밋 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — #62 외에 있으면 보고), `pnpm install --frozen-lockfile`(함정 44),
+(main HEAD 가 `b5df5d3` 위 이 문서 갱신 커밋 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — 있으면 보고, `b5df5d3` main CI `49488864751` 결과도 확인), `pnpm install --frozen-lockfile`(함정 44),
 ② `ListAgents` 로 자기 세션 이름을 확인해 Storige·북모아 세션에 교대 통지(위 "세션 교대" 규칙)를 보낸 뒤,
-③ 이 문서 §0-A, `STATUS.md`(§0-41 → §0-40 순), `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획 — 2026-12-10(목)" 절을 읽어 현재 상태를
+③ 이 문서 §0-A, `STATUS.md`(§0-42 → §0-41 순), `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획 — 2026-12-10(목)" 절을 읽어 현재 상태를
 한 문단으로 보고한다(12/08 결제·환불 리허설·12/09 GO/NO-GO·12/10 오픈 결과가 기록돼 있지 않고 날짜가 지났으면 사용자에게 묻는다). **추천 목록을 만들지 말고**, 사용자가 시킨 작업을 바로 진행한다.
 운영 액션이 궁금하면 [LAUNCH-RUNBOOK.md](LAUNCH-RUNBOOK.md) 를 가리키는 것으로 끝.
 
