@@ -2,8 +2,8 @@
 
 > 새 세션 첫 메시지로 아래 **■ 붙여넣기 블록**을 그대로 붙여넣으세요.
 >
-> 갱신 **2026-12-15** · main `b5df5d3`(docs, STATUS §0-42 PR #64 기록) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #64**(`aed83f5` ws·cross-spawn overrides) — 그 아래 Dependabot #63(`8bf5071` 18종, **next 16.5.1**) · PR #61(`97fb3f5` OG D16). 마이그레이션 변화 없음.
->   PR CI green · #63 main CI `49485843037` success · 운영 `8bf5071` 배포 Ready(200 확인). `aed83f5` main CI 는 연속 push 로 cancelled → `b5df5d3` CI `49488864751` 가 함께 검증(이 문서 갱신 시점 진행 중 — 결과 확인할 것).
+> 갱신 **2026-12-15** · main `d61027c`(docs, STATUS §0-42 main CI 결과 기록) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #64**(`aed83f5` ws·cross-spawn overrides) — 그 아래 Dependabot #63(`8bf5071` 18종, **next 16.5.1**) · PR #61(`97fb3f5` OG D16). 마이그레이션 변화 없음.
+>   PR CI green · #63 main CI `49485843037` success · 운영 `8bf5071` 배포 Ready(200 확인). `aed83f5`·`b5df5d3` main CI 는 연속 push 로 cancelled → **`de1175e` CI `49489179591` 3잡 success 가 #64 를 함께 검증**, 운영 `de1175e` 배포 Ready(200 확인).
 >   **열린 PR 0** · 원격 브랜치 main 만 · 로컬 브랜치 main 하나 · worktree 0. 열린 Dependabot 알림 **2건**(#116 glob·#119 unzipper — exceljs 경로).
 >   **12-15 사용자 지시로 코드 프리즈 해제**(의존성 정리부터 착수). 12/10 오픈 여부·12/08 리허설·12/09 GO/NO-GO 결과는 여전히 저장소에 기록 없음 — 사용자에게 확인.
 >
@@ -55,7 +55,7 @@ Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 
   12/08 라이브 결제·환불 리허설(**사용자가 직접** — 12-10 문서 갱신 시점까지 결과 기록 없음, 사용자에게 확인) · 12/09 실물 인쇄 수령·iOS 실기기·GO/NO-GO(결과 기록 없음) · 12/10 오픈.
   계획·담당·NO-GO 조건 정본은 `docs/LAUNCH-RUNBOOK.md` "🚀 서비스 오픈 계획 — 2026-12-10(목)". ~~프리즈 이후는 버그 수정만~~ → **12-15 사용자 지시로 프리즈 해제**(의존성 #63·#64 병합). 다만 오픈 여부가 기록돼 있지 않으니 기능·리팩터 착수는 여전히 사용자가 명시할 때만.
   NO-GO 의 핵심: O1 토스 라이브 키(12/07 반영 마감) · O2 실물 인쇄 · 21×21 책등 값. GO/NO-GO 결과·오픈 여부를 들으면 런북과 STATUS 에 기록할 것.
-- `main` = 이 문서 갱신 커밋(`b5df5d3` 위). 운영 코드는 PR #64 `aed83f5` — 그 아래 #63 `8bf5071`(12-15 배포 Ready). 열린 PR 0 · 원격 main 만 · worktree 0.
+- `main` = 이 문서 갱신 커밋(`d61027c` 위). 운영 코드는 PR #64 `aed83f5` — 그 아래 #63 `8bf5071`(12-15 배포 Ready). 열린 PR 0 · 원격 main 만 · worktree 0.
 - **12-15 의존성 정리(STATUS §0-42 · 런북 백로그 "Dependabot 알림" — 재작업 금지)**:
   · Dependabot #63(18종 — next·eslint-config-next 16.5.1 · supabase-js 2.120.0 · @vercel/functions 3.13.0 · resend 6.43.2 · sharp 0.35.6 · Playwright 1.66.0 등) — #62 를 Dependabot 이 12-14 닫고 다시 연 것. 로컬 전체 회귀(typecheck·lint·vitest 1,738·build·pdf 5·e2e 12·a11y 25) 후 squash 병합.
   · PR #64 — `ws` override ^8.23.0(8.23.2)·`cross-spawn@7` ^7.1.1(7.1.2) + `pnpm dedupe`(함정 54). Dependabot #112~#115 fixed, #117 은 #63 으로 fixed.
@@ -599,7 +599,7 @@ PDF 측정 x64 확정(collage-6 17p·48MP 원본).
 - **CI 결과 확인은 한 번씩 조회한다**(폴링·대기 루프 금지). 연속 push 로 앞 커밋의 CI 가 `cancelled` 되면 그 위 커밋의 CI 통과로 함께 검증된 것이다.
 
 **첫 작업**: ① `git status -sb && git log --oneline -5 && git fetch` 로 실제 상태와 GitHub 연결을 확인하고
-(main HEAD 가 `b5df5d3` 위 이 문서 갱신 커밋 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — 있으면 보고, `b5df5d3` main CI `49488864751` 결과도 확인), `pnpm install --frozen-lockfile`(함정 44),
+(main HEAD 가 `d61027c` 위 이 문서 갱신 커밋 이후인지, `ahead` 면 미푸시 docs 커밋, 열린 PR 은 `gh pr list` — 있으면 보고), `pnpm install --frozen-lockfile`(함정 44),
 ② `ListAgents` 로 자기 세션 이름을 확인해 Storige·북모아 세션에 교대 통지(위 "세션 교대" 규칙)를 보낸 뒤,
 ③ 이 문서 §0-A, `STATUS.md`(§0-42 → §0-41 순), `docs/LAUNCH-RUNBOOK.md` "서비스 오픈 계획 — 2026-12-10(목)" 절을 읽어 현재 상태를
 한 문단으로 보고한다(12/08 결제·환불 리허설·12/09 GO/NO-GO·12/10 오픈 결과가 기록돼 있지 않고 날짜가 지났으면 사용자에게 묻는다). **추천 목록을 만들지 말고**, 사용자가 시킨 작업을 바로 진행한다.
