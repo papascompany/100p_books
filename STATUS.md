@@ -8,10 +8,10 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-15 — Dependabot #63(18종, next 16.5.1) 병합(§0-42). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-15 — Dependabot #63(18종, next 16.5.1)·PR #64(ws·cross-spawn overrides) 병합 — 열린 보안 알림 2건(exceljs 경로)(§0-42). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
@@ -27,14 +27,18 @@
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-09)
 
-### 0-42. Dependabot #63 병합 — 프리즈 해제 후 첫 의존성 정리 (2026-12-15) — PR #63 `8bf5071` squash 병합(PR CI 3잡·Vercel 통과, main CI `49485843037` 3잡 success, 운영 배포 `dpl_HyK6Z2fxowJ4nothn7SAmQyEgFbj` Ready — `/`·`/terms`·`/login`·`/api/health` 200) · 마이그레이션 없음
+### 0-42. Dependabot #63 병합 + ws·cross-spawn overrides(PR #64) — 프리즈 해제 후 첫 의존성 정리 (2026-12-15) — PR #63 `8bf5071`·#64 `aed83f5` squash 병합(PR CI 3잡·Vercel 통과, main CI `49485843037` 3잡 success, 운영 배포 `dpl_HyK6Z2fxowJ4nothn7SAmQyEgFbj` Ready — `/`·`/terms`·`/login`·`/api/health` 200) · 마이그레이션 없음
 
 - **경위**: 12-08 판정대로 오픈 후 처리. #62(12종)는 12-14 Dependabot 이 닫고 #63(18종)으로 다시 열었다. 사용자 지시로 프리즈를 풀고 #63 부터 착수.
 - **변경(package.json·lockfile 만)**: next·eslint-config-next 16.4.6 → **16.5.1** · @supabase/supabase-js 2.119.2 → 2.120.0 · @vercel/functions 3.11.4 → 3.13.0 · resend 6.40.1 → 6.43.2 · sharp 0.35.5 → 0.35.6 · radix 4종(dialog 1.3.4 · dropdown-menu 2.2.4 · slot 1.5.3 · toast 1.3.4) · @upstash/ratelimit 2.2.4 · lucide-react 1.89 · @playwright/test 1.66.0 · @types/node 26.6.12 · autoprefixer 10.7.1 · jsdom 31.1.0 · postcss 8.5.34 · vite 8.4.2.
 - **로컬 재검증(PR 브랜치 = main `1b6e891` 위 1커밋, Node 26)**: `pnpm install --frozen-lockfile` · typecheck 0 · lint 0/0 · vitest 111파일 1,738 / 1 skip · build 성공(Next 16.5.1 Turbopack, 경고 없음) · test:pdf 5(darwin-arm64 해시 불변) · e2e 12(+1 skip) · a11y 25.
   - 함정: Playwright 1.66.0 은 Chromium headless shell **1259** 가 필요 — `pnpm exec playwright install chromium` 선행(1.65.1 때와 같은 유형).
   - 미검증: `e2e:auth`(운영 Supabase 에 임시 계정 생성 — 이번엔 미실행) · 결제·PDF 서버 렌더·메일 실발송 실호출(실결제 0건, Resend 키 미설정).
-- **보안 경고**: #63 은 경고를 해소하지 않는다(`pnpm audit --prod` 3건 그대로 — ws·glob·unzipper). Dependabot 알림은 7건 — 12-08 의 6건 + **#119 unzipper high**(12-13, Zip Slip, 패치 0.12.5 — exceljs xlsx *읽기* 경로, 우리는 `writeBuffer` 쓰기만이라 같은 판정). 다음 단계는 런북 백로그 "Dependabot 알림" 행: `pnpm.overrides` ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로 검토.
+- **보안 경고**: #63 은 경고를 해소하지 않는다(`pnpm audit --prod` 3건 그대로 — ws·glob·unzipper). #63 시점 Dependabot 알림은 7건 — 12-08 의 6건 + **#119 unzipper high**(12-13, Zip Slip, 패치 0.12.5 — exceljs xlsx *읽기* 경로, 우리는 `writeBuffer` 쓰기만이라 같은 판정). 다음 단계는 런북 백로그 "Dependabot 알림" 행: `pnpm.overrides` ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로 검토.
+- **PR #64 `aed83f5` — overrides(런북 백로그 2단계)**: `ws` override `^8.21.0` → `^8.23.0`(8.23.2) · `cross-spawn@7` → `^7.1.1`(7.1.2). override 만으로는 lock 의 `@vercel/functions@3.13.0(ws@8.22.0)` peer 고정이 남아 **`pnpm dedupe`** 로 해제(부수: 개발 도구 중복 구버전 `@eslint-community/regexpp`·`@types/estree`·`is-core-module` 제거). 로컬 재검증 #63 과 동일 항목 전부 통과, PR CI 5건 통과. main CI `49488678110` 은 기록 시점 진행 중.
+  - 병합 직후 Dependabot 이 glob·unzipper 보안 업데이트를 시도해 `Dependabot Updates` 실행이 실패로 뜬다 — 상위 exceljs 가 버전을 묶어 올릴 수 없는 것이며 우리 CI 실패가 아니다.
+  - **결과: Dependabot #112~#115 fixed(12-15), #117 은 #63 으로 fixed — 열린 알림 2건(#116 glob moderate · #119 unzipper high, 둘 다 exceljs 경로)**. `pnpm audit` 3 → 2.
+  - 함정: Next 16.5 의 `next dev` 가 저장소 루트에 `AGENTS.md` 를 생성한다(e2e webServer 실행 시) — 커밋하지 않음, untracked.
 - **12-15 운영 관찰**: 최근 7일 런타임 오류 0 · 12-09 이후 `/api/payments` 요청 0(실결제 없음) · `process-emails` cron 이 5분마다 `RESEND_API_KEY 미설정`(대기 0) — O3 미완 확인.
 
 ### 0-41. 12-10 오픈 재계획 + 오픈 준비 D12~D17 + 12-08 운영 점검 (2026-12-03~08) — PR #60 `6676692`·#59 `6f39410`·#61 `97fb3f5` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `47243204121`·`47243633526`·`47477020620` success, 운영 배포 Ready) · 마이그레이션 없음
@@ -54,7 +58,7 @@
   - **resources 버킷 제한 SQL**(`docs/sql/resources-bucket-limits.sql`) 오너가 SQL Editor 로 운영 적용 — `file_size_limit` 10485760(10MB)·`allowed_mime_types` 10종(`RESOURCE_CONSTRAINTS` 와 일치). UPDATE 는 "Success. No rows returned" 로 표시되니 적용 확인은 뒤의 SELECT 로 한다.
   - 적용 확인: 관리자 폰트 화면에서 woff2 업로드 성공, 같은 서명 URL 에 `text/plain` PUT 은 **415 invalid_mime_type** 거부. 확인용 테스트 폰트는 삭제(목록은 Pretendard 1건). 첫 업로드 시도가 등록 전에 끊겨 **미등록 객체 1개**가 남았고, ✅ **12-10 05:00 KST orphan cron 이 회수**(`resources=1/1 scanned=2`, 런북 §12). 12-09 05:00 실행은 `resources=0/0 scanned=1` — `scanned` 는 cutoff(24h) 넘긴 후보 수이고 이 객체는 12-08 낮 업로드라 아직 후보가 아니었다.
   - **Dependabot 알림 6건 판정 — 오픈 후 처리, NO-GO 사유 아님**(런북 `1249b83`, 백로그 "Dependabot 알림 6건"): cross-spawn 7.0.6(critical 1·high 2, **Windows 전용**, eslint 개발 경로만 — 운영 경로는 이미 7.1.2) · ws 8.22.0(high, WebSocket 서버 미사용 — `@vercel/functions` 는 `waitUntil` 만) · glob 7.2.3(moderate)·unzipper 0.10.14(high, `pnpm audit --prod` 만 보고) — exceljs 경로, 송장 Excel 은 `writeBuffer` 쓰기만 · minimatch 11.0.9(low, 개발). `pnpm audit --prod` 3건(high 2·moderate 1) — 11-24 기록한 "0건"은 이후 새로 공개된 권고로 깨졌다. **Dependabot PR #62**(12종, CI 3잡 통과, next 16.5.0 포함 — 해소는 minimatch 뿐)는 프리즈 중 회귀 위험만 늘려 열어 둠. 오픈 후 첫 주: #62 재검증 병합 → `pnpm.overrides` 로 ws ≥8.23.0·cross-spawn ≥7.1.1 → exceljs 경로는 갱신 대기·대체 검토.
-- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 12/09 GO/NO-GO · (오픈 후) Dependabot 7건 — #63 병합 완료(§0-42), 남은 것은 overrides·exceljs 경로.
+- **남은 오너·확인 항목**(정본: 런북): O1 라이브 키(12/07 마감, 미완이면 NO-GO) · 라이브 결제·환불 리허설(12/08, 오너 직접) · O2 실물 인쇄 수령(12/09) · 21×21 책등 값 · 법률 시행일 확인 · D7 카카오 왕복 · D8 iOS 실기기 · 표지 "사진 추가" 실제 클릭 · 카카오톡 OG 미리보기 · 12/09 GO/NO-GO · (오픈 후) Dependabot 열린 알림 2건(exceljs 경로 glob·unzipper — 갱신 대기·대체 검토, §0-42).
 
 
 ### 0-40. Node 26 LTS 전환 + Dependabot #58 + 저장소 정리 (2026-11-18~24) — PR #56 `3a4338f`·#57 `753487b`·#58 `4a16c26` squash 병합(각 PR CI 3잡·Vercel 통과, main CI `45175029055`·`45366241445` 3잡 success, 운영 배포 Ready) · 마이그레이션 없음
@@ -1417,9 +1421,9 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = 8bf5071 (2026-12-15, Dependabot #63) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-42)
+운영 빌드:  main = aed83f5 (2026-12-15, PR #64 overrides — 그 아래 #63) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-42)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
-Next.js:  16.5.1 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.1 2026-12-15 §0-42). pnpm audit --prod 3건(운영 도달 경로 없음 — overrides·exceljs 검토 대기, §0-42)
+Next.js:  16.5.1 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.1 2026-12-15 §0-42). pnpm audit --prod 2건(exceljs 경로 unzipper·glob, 운영 도달 경로 없음 — §0-42)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
 Supabase: vprifnztvlduhpuwgdau (Seoul / papascompany org)
 Vercel:   yohans-projects-de3234df / icn1 리전
