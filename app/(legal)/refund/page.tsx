@@ -9,7 +9,8 @@ import { BUSINESS_INFO as LEGAL_BUSINESS_INFO } from "@/lib/legal/business-info"
 import { LegalArticle } from "../_components/LegalArticle";
 
 // NOTE: 법적 문서 — 2026-12-10 오픈 전 법률 검토를 권장한다.
-// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(접수 경로를 고객센터 전화로 정정, 이메일 제거).
+// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(접수 경로를 고객센터 전화로 정정, 이메일 제거)
+//           → 2026-12-16 개정(마이페이지 주문 상세의 환불·교환 신청 추가 — UX P8, 전화 접수 병행).
 
 export const metadata: Metadata = {
   title: "교환·환불 정책",
@@ -24,7 +25,7 @@ export const revalidate = false;
 
 export default function RefundPage() {
   return (
-    <LegalArticle title="교환·환불 정책" updatedAt="2026-12-10" effectiveAt="2026-12-10">
+    <LegalArticle title="교환·환불 정책" updatedAt="2026-12-16" effectiveAt="2026-12-16">
       <p>
         100p Books의 포토북은 이용자가 직접 디자인하여 주문하시는{" "}
         <strong>주문 제작 인쇄물</strong>입니다. 「전자상거래 등에서의
@@ -54,7 +55,7 @@ export default function RefundPage() {
             <td>
               <strong>100% 전액 환불</strong>
             </td>
-            <td>고객센터({CUSTOMER_CENTER_TEL})로 요청</td>
+            <td>마이페이지 주문 상세에서 환불 신청 (또는 고객센터)</td>
           </tr>
           <tr>
             <td>제작중(in_production) ~ 배송완료</td>
@@ -68,7 +69,7 @@ export default function RefundPage() {
             <td>
               <strong>전액 환불 또는 동일 사양 재제작</strong>
             </td>
-            <td>회사·위탁사 귀책. 수령 후 7일 이내 고객센터로 신청</td>
+            <td>회사·위탁사 귀책. 수령 후 7일 이내 주문 상세에서 신청 (또는 고객센터)</td>
           </tr>
         </tbody>
       </table>
@@ -78,7 +79,8 @@ export default function RefundPage() {
         <li>
           결제 완료 직후부터 <strong>주문 상태가 &lsquo;제작중&rsquo;으로
           전환되기 전까지</strong>는 사유와 관계없이 전액 환불을
-          고객센터로 요청하실 수 있습니다.
+          신청하실 수 있습니다. 신청 후 확인 전에 제작이 시작된 경우에는 개별로
+          연락드립니다.
         </li>
         <li>
           제작이 시작된 이후(주문 상태 <code>in_production</code> 이후)에는
@@ -103,13 +105,15 @@ export default function RefundPage() {
           해당 주문 상세에서 직접 취소하실 수 있습니다.
         </li>
         <li>
-          <strong>결제 완료 후의 환불·교환</strong>은 마이페이지에서 직접
-          신청하는 기능이 없으며, 고객센터({CUSTOMER_CENTER_TEL})로 전화하여
-          주문 내용(주문번호 또는 수령인)과 사유를 알려 주세요.
+          <strong>결제 완료 후의 환불·교환</strong>은 마이페이지 → 주문 내역 →
+          해당 주문 상세의 &lsquo;환불·교환 신청&rsquo;에서 사유를 선택하고
+          내용을 적어 신청하실 수 있습니다. 진행 상황과 처리 결과도 같은 화면에서
+          확인하실 수 있습니다. 고객센터({CUSTOMER_CENTER_TEL})로 전화하여 주문
+          내용(주문번호 또는 수령인)과 사유를 알려 주셔도 됩니다.
         </li>
         <li>
           인쇄 불량·배송 사고의 경우 수령품 상태를 확인할 수 있도록 사진을
-          준비해 주시면 검토가 빨라집니다. 사진 전달 방법은 전화 상담 시
+          준비해 주시면 검토가 빨라집니다. 사진이 필요한 경우 전달 방법을 따로
           안내드립니다.
         </li>
         <li>

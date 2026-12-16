@@ -16,7 +16,6 @@ import {
   orderStatusLabel,
   shippingPendingMessage,
 } from "./state";
-import { CUSTOMER_CENTER_TEL } from "./customer-center";
 
 const ALLOWED: Array<[OrderStatus, OrderStatus]> = [
   ["pending", "paid"],
@@ -180,11 +179,11 @@ describe("decideUserCancel — POST /api/orders/[id]/cancel 판정", () => {
 });
 
 describe("orderStatusGuide — 상태별 취소·환불 안내", () => {
-  it("paid → 전액 환불 가능 + 고객센터 번호, 환불 정책 링크 없음", () => {
+  it("paid → 전액 환불 가능 + 주문 상세 환불 신청 안내(UX P8), 환불 정책 링크 없음", () => {
     const g = orderStatusGuide("paid");
     expect(g?.kind).toBe("refundable");
     expect(g?.message).toContain("전액 환불");
-    expect(g?.message).toContain(CUSTOMER_CENTER_TEL);
+    expect(g?.message).toContain("환불 신청");
     expect(g?.showRefundPolicyLink).toBe(false);
   });
 

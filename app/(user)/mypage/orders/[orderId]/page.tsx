@@ -7,6 +7,8 @@ import CopyTrackingButton from "@/components/orders/CopyTrackingButton";
 import { GiftDialog } from "@/components/orders/GiftDialog";
 import OrderAmountLines from "@/components/orders/OrderAmountLines";
 import OrderStatusGuideBanner from "@/components/orders/OrderStatusGuideBanner";
+import OrderTimeline from "@/components/orders/OrderTimeline";
+import RefundRequestPanel, { type RefundRequestView } from "@/components/orders/RefundRequestPanel";
 import ReviewDialog from "@/components/reviews/ReviewDialog";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
@@ -15,6 +17,7 @@ import type { OrderAddress, OrderStatus } from "@/lib/db/types";
 import { amountInputFromOrder } from "@/lib/orders/amount-lines";
 import { carrierLabel } from "@/lib/orders/carriers";
 import { PENDING_ORDER_EXPIRY_HOURS } from "@/lib/orders/pending-expiry";
+import { buildOrderTimeline, refundRequestEligibility } from "@/lib/orders/refund-request";
 import {
   canDownloadPdfs,
   hasPaymentKey,
@@ -60,6 +63,9 @@ interface OrderDetailRow {
   tracking_carrier: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
+  in_production_at: string | null;
+  cancelled_at: string | null;
+  refunded_at: string | null;
   projects: {
     id: string;
     title: string | null;
@@ -81,7 +87,7 @@ export default async function OrderDetailPage(props: PageProps) {
   const { data: row, error } = await supabase
     .from("orders")
     .select(
-      "id, project_id, qty, amount, discount_amount, points_used, address, status, toss_payment_key, toss_order_id, cover_pdf_key, interior_pdf_key, storige_cover_file_id, storige_interior_file_id, paid_at, created_at, tracking_no, tracking_carrier, shipped_at, delivered_at, projects(id, title, book_sizes(name)), reviews(id)",
+      "id, project_id, qty, amount, discount_amount, points_used, address, status, toss_payment_key, toss_order_id, cover_pdf_key, interior_pdf_key, storige_cover_file_id, storige_interior_file_id, paid_at, created_at, tracking_no, tracking_carrier, shipped_at, delivered_at, in_production_at, cancelled_at, refunded_at, projects(id, title, book_sizes(name)), reviews(id)",
     )
     .eq("id", params.orderId)
     .maybeSingle();
@@ -99,6 +105,23 @@ export default async function OrderDetailPage(props: PageProps) {
     reviews?: { id: string }[] | null;
   };
   // RLS 가 user_id 기준 SELECT 를 보호하므로 추가 소유권 체크는 생략.
+
+  // 환불·불량 신청 (UX P8) — RLS refund_requests_select_own. 실패해도 주문 화면은 그린다(영역만 숨김).
+  const { data: requestRows, error: requestErr } = await supabase
+    .from("refund_requests")
+    .select("id, kind, category, reason, status, admin_note, created_at, resolved_at")
+    .eq("order_id", order.id)
+    .order("created_at", { ascending: false });
+  if (requestErr) {
+    console.warn("[mypage/orders] refund_requests 조회 실패", { orderId: order.id, code: requestErr.code });
+  }
+  const refundRequests = (requestRows ?? []) as RefundRequestView[];
+  const refundEligibility = refundRequestEligibility({
+    status: order.status,
+    shipped_at: order.shipped_at,
+    delivered_at: order.delivered_at,
+  });
+  const timeline = buildOrderTimeline(order);
 
   const isReviewable =
     order.status === "shipped" || order.status === "delivered";
@@ -173,6 +196,8 @@ export default async function OrderDetailPage(props: PageProps) {
         <OrderStatusGuideBanner status={order.status} />
       )}
 
+      {timeline ? <OrderTimeline timeline={timeline} /> : null}
+
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {/* 주문 요약 */}
         <section className="rounded-2xl border bg-card p-4 sm:p-5">
@@ -233,6 +258,14 @@ export default async function OrderDetailPage(props: PageProps) {
             <p className="mt-2 text-sm text-muted-foreground">{shippingNotice}</p>
           )}
         </section>
+      ) : null}
+
+      {!requestErr ? (
+        <RefundRequestPanel
+          orderId={order.id}
+          eligibility={refundEligibility}
+          requests={refundRequests}
+        />
       ) : null}
 
       {/* PDF 다운로드 */}

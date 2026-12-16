@@ -14,6 +14,7 @@ import { carrierLabel } from "@/lib/orders/carriers";
 import { getValidationBlocks } from "@/lib/orders/validation-gate";
 
 import OrderActions from "./OrderActions";
+import RefundRequestsAdmin, { type AdminRefundRequestView } from "./RefundRequestsAdmin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,6 +45,7 @@ interface OrderRow {
   storige_interior_file_id: string | null;
   storige_validation: StorigeValidationCache | null;
   paid_at: string | null;
+  in_production_at: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
   tracking_no: string | null;
@@ -66,7 +68,7 @@ export default async function AdminOrderDetailPage(props: {
   const { data, error } = await admin
     .from("orders")
     .select(
-      "id, project_id, user_id, qty, amount, address, status, toss_payment_key, toss_order_id, cover_pdf_key, interior_pdf_key, storige_cover_file_id, storige_interior_file_id, storige_validation, paid_at, shipped_at, delivered_at, tracking_no, tracking_carrier, created_at, updated_at, projects(id, title, book_sizes(id, name, width_mm, height_mm)), profiles(id, email, display_name)",
+      "id, project_id, user_id, qty, amount, address, status, toss_payment_key, toss_order_id, cover_pdf_key, interior_pdf_key, storige_cover_file_id, storige_interior_file_id, storige_validation, paid_at, in_production_at, shipped_at, delivered_at, tracking_no, tracking_carrier, created_at, updated_at, projects(id, title, book_sizes(id, name, width_mm, height_mm)), profiles(id, email, display_name)",
     )
     .eq("id", params.id)
     .maybeSingle();
@@ -75,6 +77,15 @@ export default async function AdminOrderDetailPage(props: {
   }
   if (!data) notFound();
   const o = data as unknown as OrderRow;
+
+  // 고객 환불·불량 신청 (UX P8)
+  const { data: refundRows, error: refundErr } = await admin
+    .from("refund_requests")
+    .select("id, kind, category, reason, status, admin_note, created_at, resolved_at")
+    .eq("order_id", params.id)
+    .order("created_at", { ascending: false });
+  const refundRequests = (refundRows ?? []) as AdminRefundRequestView[];
+  const hasOpenRefundRequest = refundRequests.some((r) => r.status === "requested");
 
   // 가장 최근 PDF 빌드 잡 — 실패 잡이 있으면 재시도 버튼 노출
   const { data: latestJob } = await (
@@ -145,6 +156,12 @@ export default async function AdminOrderDetailPage(props: {
         <StatusBadge status={o.status} />
       </header>
 
+      {hasOpenRefundRequest ? (
+        <p className="rounded-2xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          처리 대기 중인 고객 환불·교환 신청이 있습니다 — 아래 &lsquo;환불·교환 신청&rsquo;을 확인하세요.
+        </p>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2">
         <Section title="주문 요약">
           <Row label="책 사이즈" value={o.projects?.book_sizes?.name ?? "—"} />
@@ -158,6 +175,9 @@ export default async function AdminOrderDetailPage(props: {
           <Row label="주문 일시" value={DT.format(new Date(o.created_at))} />
           {o.paid_at ? (
             <Row label="결제 일시" value={DT.format(new Date(o.paid_at))} />
+          ) : null}
+          {o.in_production_at ? (
+            <Row label="제작 시작" value={DT.format(new Date(o.in_production_at))} />
           ) : null}
           {o.shipped_at ? (
             <Row label="발송 일시" value={DT.format(new Date(o.shipped_at))} />
@@ -244,6 +264,16 @@ export default async function AdminOrderDetailPage(props: {
           </Section>
         ) : null}
       </div>
+
+      {refundErr ? (
+        <Section title="환불·교환 신청">
+          <p className="text-destructive">신청 목록을 불러오지 못했습니다: {refundErr.message}</p>
+        </Section>
+      ) : refundRequests.length > 0 ? (
+        <Section title="환불·교환 신청">
+          <RefundRequestsAdmin requests={refundRequests} />
+        </Section>
+      ) : null}
 
       <Section title="액션">
         <OrderActions

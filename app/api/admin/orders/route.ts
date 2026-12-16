@@ -29,12 +29,16 @@ const QuerySchema = z.object({
   to: z.string().datetime().optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(50),
+  /** "1" = 처리 대기 환불·교환 신청이 있는 주문만 (UX P8). */
+  refundRequested: z.literal("1").optional(),
 });
 
 /**
  * GET /api/admin/orders
  *
- *   ?status=...&q=...&from=ISO&to=ISO&page=1&pageSize=50
+ *   ?status=...&q=...&from=ISO&to=ISO&page=1&pageSize=50&refundRequested=1
+ *
+ *   각 항목에 refund_requested(처리 대기 신청 여부), 응답에 openRefundRequests(전체 대기 건수)를 붙인다.
  *
  *   q 는 주문번호(id prefix) 또는 사용자 이메일 부분 일치.
  */
@@ -47,6 +51,7 @@ export const GET = withAdmin(async (req) => {
     to: url.searchParams.get("to") ?? undefined,
     page: url.searchParams.get("page") ?? undefined,
     pageSize: url.searchParams.get("pageSize") ?? undefined,
+    refundRequested: url.searchParams.get("refundRequested") ?? undefined,
   });
   if (!parsed.success) {
     return fail(
@@ -56,9 +61,21 @@ export const GET = withAdmin(async (req) => {
       parsed.error.flatten(),
     );
   }
-  const { status, q, from, to, page, pageSize } = parsed.data;
+  const { status, q, from, to, page, pageSize, refundRequested } = parsed.data;
 
   const admin = createAdminSupabase();
+
+  // 처리 대기 환불·교환 신청 (UX P8) — 대기 건은 소수라 order_id 목록을 통째로 읽는다.
+  const { data: openRows, error: openErr } = await admin
+    .from("refund_requests")
+    .select("order_id")
+    .eq("status", "requested")
+    .limit(1000);
+  if (openErr) return fail("REFUND_REQUESTS_QUERY_FAILED", openErr.message, 500);
+  const openOrderIds = new Set((openRows ?? []).map((r) => r.order_id as string));
+  if (refundRequested && openOrderIds.size === 0) {
+    return ok({ items: [], total: 0, page, pageSize, openRefundRequests: 0 });
+  }
 
   // q (이메일) 가 있으면 먼저 profiles 에서 user_id 들을 찾는다.
   let userIdFilter: string[] | null = null;
@@ -70,7 +87,7 @@ export const GET = withAdmin(async (req) => {
       .limit(50);
     userIdFilter = (profs ?? []).map((p) => p.id);
     if (userIdFilter.length === 0) {
-      return ok({ items: [], total: 0, page, pageSize });
+      return ok({ items: [], total: 0, page, pageSize, openRefundRequests: openOrderIds.size });
     }
   }
 
@@ -86,6 +103,7 @@ export const GET = withAdmin(async (req) => {
   if (from) query = query.gte("created_at", from);
   if (to) query = query.lte("created_at", to);
   if (userIdFilter) query = query.in("user_id", userIdFilter);
+  if (refundRequested) query = query.in("id", [...openOrderIds]);
   // q 가 이메일 형식이 아니면 주문 id 매치.
   //
   // ⚠️ `ilike("id", ...)` 를 쓰면 안 된다. orders.id 는 uuid 인데 PostgREST 는 필터에
@@ -104,7 +122,7 @@ export const GET = withAdmin(async (req) => {
         .lte("id", toUuid(hex.padEnd(32, "f")));
     } else {
       // uuid 로 해석할 수 없는 검색어 — 500 대신 빈 결과가 정직하다.
-      return ok({ items: [], total: 0, page, pageSize });
+      return ok({ items: [], total: 0, page, pageSize, openRefundRequests: openOrderIds.size });
     }
   }
 
@@ -115,9 +133,10 @@ export const GET = withAdmin(async (req) => {
   if (error) return fail("ORDERS_QUERY_FAILED", error.message, 500);
 
   return ok({
-    items: data ?? [],
+    items: (data ?? []).map((o) => ({ ...o, refund_requested: openOrderIds.has(o.id as string) })),
     total: count ?? 0,
     page,
     pageSize,
+    openRefundRequests: openOrderIds.size,
   });
 });
