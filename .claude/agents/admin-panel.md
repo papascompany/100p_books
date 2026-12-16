@@ -53,7 +53,7 @@ displayOrder: number
 - 상태 머신: `paid → in_production → shipped → delivered` / `cancelled`, `refunded`
 - 주문 상세: 프로젝트 썸네일, 표지/내지 PDF 다운로드 버튼, 배송지, 결제내역
 
-## 송장 Excel (exceljs)
+## 송장 Excel (`lib/admin/excel.ts` — OOXML 직접 조립 + fflate, exceljs 사용 금지)
 **컬럼**: 주문번호 / 수령인 / 연락처 / 우편번호 / 주소 / 수량 / 품목(책사이즈+페이지수) / 메모
 
 - CJ대한통운 표준 포맷 기본 제공

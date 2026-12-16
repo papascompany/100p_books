@@ -8,10 +8,10 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-15 — Dependabot #63(18종, next 16.5.1)·PR #64(ws·cross-spawn overrides) 병합 — 열린 보안 알림 2건(exceljs 경로)(§0-42). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-16 — PR #65 송장 Excel 의 exceljs 제거(fflate 직접 조립) 병합 — **열린 보안 알림 0건**(#116·#119 fixed, §0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
@@ -25,7 +25,17 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-09)
+## 🆕 최근 작업 (2026-09-17 ~ 12-16)
+
+### 0-43. 송장 Excel 의 exceljs 제거 — fflate 로 xlsx 직접 조립 (2026-12-16) — PR #65 `86a6aa9` squash 병합(PR CI 5체크 통과, main CI `49755325496` 3잡 success, 운영 배포 `dpl_E6MU7XeGCDGTWNbHpwFiQVdXYnQt` Ready — `/`·`/terms`·`/login`·`/api/health` 200, `/api/admin/orders/export` 비로그인 401) · 마이그레이션 없음
+- **배경**: 남은 Dependabot 알림 #119 unzipper(high)·#116 glob(moderate)은 둘 다 exceljs 4.4.0 경유. exceljs 는 2024-12 이후 새 버전이 없고(4.4.1-prerelease 도 unzipper ^0.11 이라 패치 0.12.5 미달), glob 은 archiver 5 → glob 7 이라 패치(14.0.6)를 override 로 강제할 수 없음 → "exceljs 갱신 대기"는 해소 수단이 아님. 사용처는 관리자 송장 다운로드(`lib/admin/excel.ts`) 한 곳, 쓰기 전용.
+- **대안 비교 후 선택**: write-excel-file 4.x(12-10~14 사이 7개 릴리스, archiver-node→readdir-glob 경유 의존성) · SheetJS npm 0.18.5(정체·취약점) · xlsx-js-style(2022 정체) · exceljs 포크(같은 unzipper·archiver) · CSV(서식 손실) 대신 **OOXML 파트 7개 직접 조립 + `fflate` 0.8.3**(의존성 0, MIT, 2026-05 릴리스 — 9일 전 0.8.4 대신 정확 고정).
+- **변경**: `buildShippingExcel` 내부만 교체 — 시그니처(`Promise<Buffer>`)·컬럼·헤더 서식(굵게·`FFE5E7EB` 배경·위아래 얇은 테두리·가운데·높이 22)·첫 행 고정·자동 열 너비(한글 1.7 가중, 최대 60)·수식 인젝션 방어·파일명 유지. 글꼴 Calibri 11(exceljs 기본과 동일). 셀은 inline string, 수량만 숫자 셀(우편번호·송장번호는 문자열이라 앞자리 0 보존). **추가**: XML 특수문자 이스케이프, XML 금지 제어문자·짝 없는 서로게이트 제거(고객 입력이 파일을 깨지 않게). `import "server-only"` 추가. `exceljs`·`exceljs>uuid` override 제거.
+- **테스트**: `lib/admin/excel.test.ts` 가 exceljs 재로드 대신 fflate `unzipSync` 로 풀어 XML 검증 — 10건(신규: 필수 파트·시트명, 첫 행 고정, 수식 인젝션, XML 이스케이프·제어문자).
+- **검증**: typecheck 0 · lint 0/0 · vitest 111 files 1,742 passed / 1 skip · build OK · `pnpm audit` **No known vulnerabilities**. 샘플 파일(테스트 데이터)을 openpyxl·**Microsoft Excel·Numbers** 에서 열어 시트명·헤더 서식·고정 행·한글·열 너비·숫자/문자 셀 확인. LibreOffice 는 `/opt/homebrew/bin/soffice` 가 미설치 앱을 가리켜 미확인.
+- **알림**: #116·#119 **fixed**(2026-12-16 08:38Z) → **열린 Dependabot 알림 0건**.
+- **미확인**: 운영 관리자 화면 `/admin/orders/export` 실제 송장 다운로드(고객 개인정보 — 오너 직접 확인), e2e·a11y·test:pdf 는 이 경로와 무관해 로컬 재실행 안 함(PR CI 3잡이 실행).
+- **함정**: `soffice` 셸 shim 은 LibreOffice.app 이 없으면 조용히 실패한다(`--convert-to` 결과 없음). xlsx 호환 확인은 openpyxl(scratch venv)·Excel·Numbers 로 한다. Numbers 는 문서 글꼴이 없으면 "유실된 서체" 안내를 띄운다(맑은 고딕 → Calibri 로 바꾼 이유).
 
 ### 0-42. Dependabot #63 병합 + ws·cross-spawn overrides(PR #64) — 프리즈 해제 후 첫 의존성 정리 (2026-12-15) — PR #63 `8bf5071`·#64 `aed83f5` squash 병합(PR CI 3잡·Vercel 통과, main CI `49485843037`(#63)·`49489179591`(#64 포함) 3잡 success, 운영 배포 `dpl_HyK6Z2fxowJ4nothn7SAmQyEgFbj` Ready — `/`·`/terms`·`/login`·`/api/health` 200) · 마이그레이션 없음
 
@@ -1421,7 +1431,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = aed83f5 (2026-12-15, PR #64 overrides — 그 아래 #63) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-42)
+운영 빌드:  main = 86a6aa9 (2026-12-16, PR #65 exceljs 제거 — 그 아래 #64·#63) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-43)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.5.1 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.1 2026-12-15 §0-42). pnpm audit --prod 2건(exceljs 경로 unzipper·glob, 운영 도달 경로 없음 — §0-42)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드

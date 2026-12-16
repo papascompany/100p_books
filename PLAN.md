@@ -48,7 +48,7 @@
 | 파일저장 | Supabase Storage / S3 | 원본/고해상도 분리 보관 |
 | PDF생성 | `pdf-lib` + `sharp` (서버) | 300dpi + bleed 정밀 제어 |
 | EXIF | `exifr` | 촬영시각·회전정보 |
-| Excel | `exceljs` | 송장 스타일링 |
+| Excel | OOXML 직접 조립 + `fflate` (2026-12-16, exceljs 대체) | 송장 스타일링 |
 | 결제 | TossPayments (토스페이먼츠 SDK) | 국내 최적 |
 | 배포 | Vercel + Supabase | 관리 오버헤드 최소 |
 
