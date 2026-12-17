@@ -8,10 +8,10 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-17 — PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-17 — PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `d72298f`(2026-12-17, PR #67 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·"Untitled", §0-45) · `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
@@ -26,6 +26,13 @@
 ---
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-17)
+
+### 0-45. 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·영문 "Untitled" (2026-12-17) — PR #67 `d72298f` squash 병합(PR CI 5체크 통과, main CI `49951321501` 3잡 success, 운영 배포 `dpl_9RkKLfwgMfDvickZB4f9LKNYE9LC` Ready — `/`·`/api/health` 200, `/projects`·`/upload` 비로그인 307) · 마이그레이션 없음
+- **② 템플릿 선택 창 미리보기 깨짐**: 카드가 `rounded-full` Button(알약)이라 미리보기가 타원으로 잘리고, 크기 없는 SVG 가 칸 좌상단에 작게 그려졌다 → 네모 카드 + `[&>svg]:h-full w-full`. 같은 구조인 **콜라주 템플릿 창도 함께** 수정.
+- **③ 데스크톱 텍스트 속성 이중 표시**: lg(1024px) 이상은 우측 SelectionPanel 이 항상 보이는데 "텍스트" 도구가 같은 패널을 하단 시트로 또 열어 캔버스를 가렸다 → lg 이상은 텍스트만 추가(`lib/editor/panel-visibility.ts`, PageEditor·CoverEditor). lg 미만은 기존대로 시트.
+- **④ 영문 "Untitled"**: DB 기본 제목을 편집기·표지 제목 입력칸에서 비우고 "포토북 제목을 입력하세요"(`lib/projects/title.ts`), 책등 안내 "제목", 입력 maxLength 80(서버와 동일). **인쇄 영향**: 제목 없이 만든 기본 표지가 "Untitled" 를 실제 글자로 넣어 인쇄될 수 있었다 → 기본 표지는 빈 텍스트 + "표지 제목" 안내(인쇄 안 됨, cover page·`build-job` 기본 표지). DB 값은 그대로(`/upload` 빈 draft 재사용 조건).
+- **검증**: typecheck 0 · lint 0/0 · vitest 118 files 1,802 / 1 skip(신규 20 — 제목 규칙·기본 표지 5종 "Untitled" 없음·패널 기준·템플릿 카드 모양) · test:pdf 5(baseline 불변) · build · e2e 12 · a11y 25.
+- **미확인**: 로그인한 편집기에서 실제 클릭(템플릿 창·텍스트 도구·제목칸) — 오너 확인. **범위 밖**: 이미 "Untitled" 글자로 저장된 표지는 그대로 인쇄(PDF 정규화로 고칠 수 있으나 인쇄 결과 변경이라 별도 결정).
 
 ### 0-44. UX P8 — 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 (2026-12-16~17) — PR #66 `ef74dbe` squash 병합(PR CI 5체크 통과, main CI `49942402819` 3잡 success, 운영 배포 `dpl_6BCkcMVUkVVLrnNML839QrzoECxE` Ready — `/`·`/terms`·`/refund`(12-16 개정 반영)·`/login`·`/api/health` 200, `/mypage/orders` 비로그인 307, `/api/admin/orders`·신청 POST 비로그인 401) · **마이그레이션 0034 운영 적용(2026-12-17, 오너 SQL Editor)**
 - **오너 결정(12-16)**: 제작 전 환불은 "고객 신청 → 관리자 승인" · 제작 후 불량·배송 사고는 "사유 글만"(사진 없음) · 타임라인에 "제작 시작 시각" 추가(DB 마이그레이션).
@@ -1443,7 +1450,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = ef74dbe (2026-12-17, PR #66 UX P8 + 0034 — 그 아래 #65) — 원격 브랜치 feat/p8-refund-request-timeline 남음(병합 완료) (§0-44)
+운영 빌드:  main = d72298f (2026-12-17, PR #67 편집기 ②~④ — 그 아래 #66 P8) — 원격 브랜치 feat/p8-refund-request-timeline·feat/editor-ux-2-4 남음(병합 완료) (§0-45)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.5.1 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.1 2026-12-15 §0-42). pnpm audit --prod 2건(exceljs 경로 unzipper·glob, 운영 도달 경로 없음 — §0-42)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
