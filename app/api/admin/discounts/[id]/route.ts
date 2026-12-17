@@ -21,6 +21,51 @@ const PatchSchema = z
   })
   .refine((v) => Object.keys(v).length > 0, "변경할 필드가 없습니다.");
 
+/** 사용 내역 최대 표시 건수 — used_count 가 더 크면 화면에 "최근 N건" 으로 알린다. */
+const USES_LIMIT = 200;
+
+/**
+ * GET /api/admin/discounts/[id] — 코드 + 사용 내역 (UX P14).
+ *
+ *   discount_uses.user_id 는 auth.users FK 라 profiles 임베드가 안 된다 → 2단계 조회로 이메일을 붙인다.
+ *   반환: { item, uses: [{ id, used_at, user_id, email, order_id }], limited }
+ */
+export const GET = withAdmin<{ id: string }>(async (_req, ctx) => {
+  const admin = createAdminSupabase();
+  const { data: item, error } = await admin
+    .from("discount_codes")
+    .select("id, code, used_count")
+    .eq("id", ctx.params.id)
+    .maybeSingle();
+  if (error) return fail("DISCOUNT_LOOKUP_FAILED", error.message, 500);
+  if (!item) return fail("NOT_FOUND", "코드를 찾을 수 없습니다.", 404);
+
+  const { data: rows, error: usesErr } = await admin
+    .from("discount_uses")
+    .select("id, used_at, user_id, order_id")
+    .eq("code_id", item.id)
+    .order("used_at", { ascending: false })
+    .limit(USES_LIMIT);
+  if (usesErr) return fail("DISCOUNT_USES_FAILED", usesErr.message, 500);
+
+  const uses = rows ?? [];
+  const userIds = Array.from(new Set(uses.map((u) => u.user_id)));
+  const emails = new Map<string, string | null>();
+  if (userIds.length > 0) {
+    const { data: profiles } = await admin
+      .from("profiles")
+      .select("id, email")
+      .in("id", userIds);
+    for (const p of profiles ?? []) emails.set(p.id, p.email);
+  }
+
+  return ok({
+    item,
+    uses: uses.map((u) => ({ ...u, email: emails.get(u.user_id) ?? null })),
+    limited: uses.length >= USES_LIMIT,
+  });
+});
+
 /**
  * PATCH /api/admin/discounts/[id]
  *

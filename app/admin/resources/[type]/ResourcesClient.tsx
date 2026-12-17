@@ -2,11 +2,13 @@
 
 import * as React from "react";
 
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 import ResourceDeleteDialog from "@/components/admin/ResourceDeleteDialog";
 import UploadDropzone from "@/components/admin/UploadDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
 import type { Resource, ResourceType } from "@/lib/db/types";
 
 type Item = Resource;
@@ -53,6 +55,7 @@ function putWithProgress(
 
 export default function ResourcesClient({ type }: { type: ResourceType }) {
   const { toast } = useToast();
+  const [confirm, confirmDialog] = useConfirm();
   const [items, setItems] = React.useState<Item[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [err, setErr] = React.useState<string | null>(null);
@@ -234,18 +237,12 @@ export default function ResourcesClient({ type }: { type: ResourceType }) {
   };
 
   const toggleActive = async (item: Item) => {
-    const r = await fetch(`/api/admin/resources/${item.id}`, {
+    const r = await adminFetch(`/api/admin/resources/${item.id}`, {
       method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ active: !item.active }),
+      json: { active: !item.active },
     });
-    const j = await r.json();
-    if (!r.ok || !j?.ok) {
-      toast({
-        variant: "destructive",
-        title: "변경 실패",
-        description: j?.error?.message ?? "알 수 없는 오류",
-      });
+    if (!r.ok) {
+      toast({ variant: "destructive", title: "변경 실패", description: r.message });
       return;
     }
     toast({
@@ -256,14 +253,17 @@ export default function ResourcesClient({ type }: { type: ResourceType }) {
   };
 
   const remove = async (item: Item) => {
-    if (!confirm(`'${item.name}' 을 삭제하시겠습니까?`)) return;
-    const r = await fetch(`/api/admin/resources/${item.id}`, {
-      method: "DELETE",
+    const ok = await confirm({
+      title: `'${item.name}'을(를) 삭제할까요?`,
+      description: "편집기에서 더 이상 고를 수 없게 돼요. 이미 쓰고 있는 포토북이 있으면 다음 단계에서 알려 드려요.",
+      confirmLabel: "삭제",
+      destructive: true,
     });
-    const j = await r.json();
-    if (r.status === 409 && j?.error?.code === "RESOURCE_IN_USE") {
+    if (!ok) return;
+    const r = await adminFetch(`/api/admin/resources/${item.id}`, { method: "DELETE" });
+    if (!r.ok && r.status === 409 && r.code === "RESOURCE_IN_USE") {
       // 사용중 — 다이얼로그로 후속 결정
-      const det = (j.error.details ?? {}) as {
+      const det = (r.details ?? {}) as {
         usedInPages?: number;
         usedInCovers?: number;
       };
@@ -276,12 +276,8 @@ export default function ResourcesClient({ type }: { type: ResourceType }) {
       });
       return;
     }
-    if (!r.ok || !j?.ok) {
-      toast({
-        variant: "destructive",
-        title: "삭제 실패",
-        description: j?.error?.message ?? "알 수 없는 오류",
-      });
+    if (!r.ok) {
+      toast({ variant: "destructive", title: "삭제 실패", description: r.message });
       return;
     }
     toast({ variant: "success", title: "삭제 완료" });
@@ -530,6 +526,7 @@ export default function ResourcesClient({ type }: { type: ResourceType }) {
         onDeactivate={deactivatePending}
         onForceDelete={forceDeletePending}
       />
+      {confirmDialog}
     </div>
   );
 }
