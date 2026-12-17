@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { userMessageFromJson } from "@/lib/errors/user-message";
+import { displayProjectTitle } from "@/lib/projects/title";
 import { cn } from "@/lib/utils";
 
 import type { ProjectRow } from "./page";
@@ -38,9 +39,7 @@ interface Props {
  * (DB 값과 삭제 확인 문구는 원래 제목 그대로 — confirmPhrase 참고)
  */
 function displayTitle(title: string | null): string {
-  const t = title?.trim();
-  if (!t || t === "Untitled") return "제목 없는 포토북";
-  return t;
+  return displayProjectTitle(title);
 }
 
 /** relative time 한국어 표현 */

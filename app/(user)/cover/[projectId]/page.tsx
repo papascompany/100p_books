@@ -10,6 +10,7 @@ import { readProjectLockNotice } from "@/lib/editor/lock-notice";
 import { THUMBS_BUCKET } from "@/lib/image/constants";
 import { buildDefaultCoverDoc } from "@/lib/layout/cover";
 import { isPageDoc, type PageDoc } from "@/lib/layout/types";
+import { editableProjectTitle } from "@/lib/projects/title";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -88,7 +89,8 @@ export default async function CoverPage(props: PageProps) {
     initialDoc = buildDefaultCoverDoc({
       bookSize,
       pageCount: pageCount ?? 0,
-      title: project.title ?? "Untitled",
+      // 기본 제목은 표지에 글자로 넣지 않는다 — "표지 제목" 안내만 보이고 인쇄되지 않는다(백로그 ④).
+      title: editableProjectTitle(project.title),
     });
     isDefault = true;
   }
