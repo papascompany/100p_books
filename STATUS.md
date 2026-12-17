@@ -4,14 +4,14 @@
 > [docs/LAUNCH-RUNBOOK.md](docs/LAUNCH-RUNBOOK.md) 한 곳에 있다.
 > 실시간 상태는 관리자 대시보드(`/admin`)의 "서비스 런치 체크" 카드.
 >
-> ✅ **마이그레이션 `0001~0033` 전부 운영 적용**(2026-09-28, §0-14) — `0033`(결제 크레딧 선점)으로 SEC-7
+> ✅ **마이그레이션 `0001~0034` 전부 운영 적용**(0034 = 2026-12-17 §0-44 · 0032·0033 = 2026-09-28 §0-14) — `0033`(결제 크레딧 선점)으로 SEC-7
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-16 — PR #65 송장 Excel 의 exceljs 제거(fflate 직접 조립) 병합 — **열린 보안 알림 0건**(#116·#119 fixed, §0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-17 — PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
@@ -25,7 +25,19 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-16)
+## 🆕 최근 작업 (2026-09-17 ~ 12-17)
+
+### 0-44. UX P8 — 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 (2026-12-16~17) — PR #66 `ef74dbe` squash 병합(PR CI 5체크 통과, main CI `49942402819` 3잡 success, 운영 배포 `dpl_6BCkcMVUkVVLrnNML839QrzoECxE` Ready — `/`·`/terms`·`/refund`(12-16 개정 반영)·`/login`·`/api/health` 200, `/mypage/orders` 비로그인 307, `/api/admin/orders`·신청 POST 비로그인 401) · **마이그레이션 0034 운영 적용(2026-12-17, 오너 SQL Editor)**
+- **오너 결정(12-16)**: 제작 전 환불은 "고객 신청 → 관리자 승인" · 제작 후 불량·배송 사고는 "사유 글만"(사진 없음) · 타임라인에 "제작 시작 시각" 추가(DB 마이그레이션).
+- **DB `0034_refund_requests_and_order_timeline.sql`**: `orders.in_production_at`·`cancelled_at`·`refunded_at` + `orders_stamp_status_times`(BEFORE UPDATE OF status — 해당 상태로 바뀌고 컬럼이 비어 있을 때만 기록). `refund_requests`(kind pre_production|defect · category 8종 · reason 1~1000자 · status requested|approved|rejected · admin_note · resolved_by/at) — RLS 본인 SELECT 만, anon·authenticated 쓰기 권한 없음(쓰기는 service_role 라우트), **주문당 대기 신청 1건**(부분 유니크). `orders_close_refund_requests`(SECURITY DEFINER, AFTER UPDATE OF status) — 주문이 `refunded` 가 되면 대기 신청을 '처리 완료'로 닫는다. 두 트리거 함수 EXECUTE 는 public·anon·authenticated 에서 회수.
+- **규칙 정본 `lib/orders/refund-request.ts`**: `paid` → 제작 전 환불 신청(변심·주문 실수·기타) · `in_production` → 신청 불가(안내) · `shipped`/`delivered` → 불량·사고 신청(배송 완료 +7일, 배송 완료 기록 없으면 발송 +14일) · 그 외 대상 아님. 라우트와 화면이 같은 함수로 판정. `buildOrderTimeline` — 결제 완료 → 제작 시작 → 발송 → 배송 완료, 취소·환불은 기록된 단계 + 종료 표시.
+- **API**: `POST /api/orders/[id]/refund-request`(본인 주문 · 레이트 리밋 `refund-request` 10/h · 중복 대기 23505 → 409 `REFUND_REQUEST_EXISTS`) · `POST /api/admin/refund-requests/[id]`(approve/reject, reject 는 답변 필수 · `status='requested'` 조건부 UPDATE → 이미 처리 409 · 감사 로그 `refund_request.approve|reject`). **이 기능은 돈을 움직이지 않는다** — 전액 환불은 기존 관리자 환불 버튼, 그러면 트리거가 신청을 닫는다.
+- **화면**: 고객 주문 상세에 `OrderTimeline`·`RefundRequestPanel`(신청 다이얼로그 · 처리 상태 · 관리자 답변 · 기한 안내) · 관리자 주문 상세 `RefundRequestsAdmin`(대기 배너·처리 버튼) · 관리자 주문 목록 대기 건수 배너·"신청 주문만 보기"·행 배지(`GET /api/admin/orders?refundRequested=1`, 응답 `openRefundRequests`). 상태 안내(`orderStatusGuide`) paid·제작 시작 문구를 신청 흐름으로 교체.
+- **법적 문서**: `/refund` 2026-12-16 개정 — 결제 후 환불·교환을 마이페이지 주문 상세에서 신청(전화 병행). **오너 법무 검토 필요**(시행일 문구 포함).
+- **검증**: typecheck 0 · lint 0/0 · vitest 115 files 1,784 passed / 1 skip(신규 42 — 규칙 19 · 고객 라우트 11 · 관리자 라우트 5 · SSR 렌더 7) · build OK · a11y 25. 0034 는 로컬 Postgres 15 에서 2회 적용(재실행 안전) + 중복·빈 사유 차단 · RLS 타인 0행·쓰기 차단 · 상태 시각 기록 · 환불 시 신청 자동 종료 확인. 운영 적용 후 `scripts/verify-0034.ts`(읽기 전용): 신규 컬럼·테이블 조회 ok, anon `42501`.
+- **미확인**: 운영 트리거 생성 여부는 REST 로 볼 수 없다(SQL Editor `select tgname from pg_trigger where tgrelid='public.orders'::regclass`) · 실화면 클릭 확인(운영 로그인 필요 — 오너) · 0034 이전 주문은 제작 시작 시각이 없어 타임라인에 "—".
+- **후속**: 신청 접수 시 관리자 메일 알림(Resend 미설정 — O3 이후).
+- **함정**: 운영 DB(`vprifnztvlduhpuwgdau`)는 MCP 권한 없음(`-32600`) — 이번에도 오너가 SQL Editor 로 적용, 적용 전후를 `verify-0034.ts` 로 확인. 로컬 `initdb`/`pg_ctl` 은 셸 로캘이 ko_KR 이면 "postmaster became multithreaded" 로 기동 실패 → `LC_ALL=C`.
 
 ### 0-43. 송장 Excel 의 exceljs 제거 — fflate 로 xlsx 직접 조립 (2026-12-16) — PR #65 `86a6aa9` squash 병합(PR CI 5체크 통과, main CI `49755325496` 3잡 success, 운영 배포 `dpl_E6MU7XeGCDGTWNbHpwFiQVdXYnQt` Ready — `/`·`/terms`·`/login`·`/api/health` 200, `/api/admin/orders/export` 비로그인 401) · 마이그레이션 없음
 - **배경**: 남은 Dependabot 알림 #119 unzipper(high)·#116 glob(moderate)은 둘 다 exceljs 4.4.0 경유. exceljs 는 2024-12 이후 새 버전이 없고(4.4.1-prerelease 도 unzipper ^0.11 이라 패치 0.12.5 미달), glob 은 archiver 5 → glob 7 이라 패치(14.0.6)를 override 로 강제할 수 없음 → "exceljs 갱신 대기"는 해소 수단이 아님. 사용처는 관리자 송장 다운로드(`lib/admin/excel.ts`) 한 곳, 쓰기 전용.
@@ -1431,7 +1443,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = 86a6aa9 (2026-12-16, PR #65 exceljs 제거 — 그 아래 #64·#63) — 미병합 브랜치·worktree 없음, 원격 브랜치 main 만 (§0-43)
+운영 빌드:  main = ef74dbe (2026-12-17, PR #66 UX P8 + 0034 — 그 아래 #65) — 원격 브랜치 feat/p8-refund-request-timeline 남음(병합 완료) (§0-44)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.5.1 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.1 2026-12-15 §0-42). pnpm audit --prod 2건(exceljs 경로 unzipper·glob, 운영 도달 경로 없음 — §0-42)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
@@ -1494,7 +1506,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 
 ### 지금 우선순위가 가장 높은 것
 
-- 런치 차단 코드 이슈 없음. 운영 DB 마이그레이션 `0001~0033` 전부 적용, QA-1 피해 0(§0-14).
+- 런치 차단 코드 이슈 없음. 운영 DB 마이그레이션 `0001~0034` 전부 적용, QA-1 피해 0(§0-14).
 - 남은 것은 오너 운영 액션(Resend·Upstash·카카오·토스 웹훅·Storige 통지)과 오너 결정(법정 고지·랜딩 수치 문구 등) —
   정본은 런북 "현재 상태 요약"·"오너 결정이 필요한 항목".
 - 코드 쪽 다음 후보(2026-10-05 CTO 보고 기준): 에러 추적 SDK 도입(서비스·키 오너 결정 선행) ·

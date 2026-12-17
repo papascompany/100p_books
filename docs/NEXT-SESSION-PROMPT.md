@@ -32,7 +32,7 @@
 > 🌐 11-05 클라우드 세션(브랜치 `claude/busy-keller-l7qetg`, 코드 변경 없음): Node 24 설치 후 전체 검증 통과(STATUS §0-29) · 이 문서·STATUS 갱신 PR #40 — 같은 날 로컬에서 병합(main `bc5331d`, CI·Vercel success) · 원격 브랜치 정리(`main` 하나). 클라우드 전용 지침은 [CLOUD-SESSION-PROMPT.md](CLOUD-SESSION-PROMPT.md).
 >   zod override(PR #31)는 유지 — 상류가 zod 4.1.11 고정을 풀면 제거 가능.
 > ✅ GitHub HTTPS 정상(10-09 TLS 이상은 같은 날 해소). SSH 는 이 Mac 키가 GitHub 미등록이라 불가 — 재발 시 HTTPS 재시도.
-> ✅ 마이그레이션 `0001~0033` 전부 운영 적용(STATUS §0-14) · QA-1 피해 0 · 고아 사진 0 · `pnpm audit --prod` 0(10-12 `44edc75` — STATUS §0-23).
+> ✅ 마이그레이션 `0001~0034` 전부 운영 적용(0034 = 12-17 STATUS §0-44 · 나머지 §0-14) · QA-1 피해 0 · 고아 사진 0 · `pnpm audit --prod` 0(10-12 `44edc75` — STATUS §0-23).
 > ✅ 09-28~30: Dependabot 정리 · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 0/0(§0-15) · `proxy.ts` ·
 >    **fabric 7.4.0**(§0-16) · Storige DELETE 404 구분(§0-17).
 > ✅ 10-05: 운영 브라우저 점검 → UI 결함 5건 + 에디터 레이아웃 4건 · SW 캐시 오염(v4) · Vercel 방화벽 CLI 확인(§0-18) ·
@@ -133,7 +133,7 @@ Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 
   마이그레이션은 사용자가 대시보드 SQL Editor에 수동 적용한다.
   ⚠️ 함정: SQL Editor가 다른 프로젝트에 연결돼 있으면 `42P01 relation does not exist` —
   상단이 `100p_books / PRODUCTION`인지 **먼저 확인시킬 것**.
-  **`0001~0033` 전부 적용 완료**(0032·0033 = 2026-09-28).
+  **`0001~0034` 전부 적용 완료**(0032·0033 = 2026-09-28, 0034 = 2026-12-17 — 적용 전후 `scripts/verify-0034.ts`).
 
 **운영 환경변수 (Production 11종, `vercel env ls`)**
 
