@@ -50,6 +50,7 @@ import {
   LEAVE_WITHOUT_SAVING_CONFIRM,
   type SaveOutcome,
 } from "@/lib/editor/edit-conflict";
+import { isSelectionPanelVisible } from "@/lib/editor/panel-visibility";
 // fabricClipboard: 실제 사용 시점에 동적으로 import (fabric.js 번들 분리)
 const getClipboard = () => import("@/lib/fabric/clipboard").then((m) => m.fabricClipboard);
 import type { LoadDocResult } from "@/lib/fabric/load-guards";
@@ -602,6 +603,9 @@ export default function PageEditor({
           handle.addText({});
           markDirty();
         }
+        // lg 이상은 우측 속성 패널이 항상 보인다 — 하단 시트까지 열면 같은 패널이 두 번 뜨고
+        // 시트가 캔버스를 가린다(편집기 백로그 ③). 패널이 숨는 lg 미만에서만 시트를 연다.
+        if (isSelectionPanelVisible()) return;
         setToolSheet("text");
         return;
       }

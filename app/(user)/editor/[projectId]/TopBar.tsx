@@ -12,6 +12,7 @@ import {
   resolveTitleFieldLockState,
 } from "@/lib/editor/lock-ui";
 import { userMessageFromJson } from "@/lib/errors/user-message";
+import { PROJECT_TITLE_PLACEHOLDER, editableProjectTitle } from "@/lib/projects/title";
 
 export interface TopBarProps {
   projectId: string;
@@ -42,14 +43,15 @@ export default function TopBar({
   lockMessage,
   hasCover,
 }: TopBarProps) {
-  const [title, setTitle] = useState(initialTitle);
+  // 기본 제목 "Untitled" 는 입력칸을 비우고 한글 안내를 보여 준다(편집기 백로그 ④).
+  const [title, setTitle] = useState(() => editableProjectTitle(initialTitle));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const lastSavedRef = useRef(initialTitle);
+  const lastSavedRef = useRef(editableProjectTitle(initialTitle));
   const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
-    lastSavedRef.current = initialTitle;
+    lastSavedRef.current = editableProjectTitle(initialTitle);
   }, [initialTitle]);
 
   /** 표지(CoverEditor)와 같은 규약 — 잠기면 입력 비활성 + 저장 요청 자체를 보내지 않는다. */
@@ -109,10 +111,12 @@ export default function TopBar({
               (e.currentTarget as HTMLInputElement).blur();
             }
           }}
+          placeholder={PROJECT_TITLE_PLACEHOLDER}
+          maxLength={80}
           disabled={titleField.disabled}
           title={titleField.lockMessage ?? undefined}
           aria-label="포토북 제목"
-          className="mt-1 w-full max-w-xl bg-transparent font-display text-2xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-3xl"
+          className="mt-1 w-full max-w-xl bg-transparent font-display text-2xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-3xl"
         />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span>사진 {photoCount}장</span>

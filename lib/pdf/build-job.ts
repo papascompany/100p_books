@@ -4,6 +4,7 @@ import { createAdminSupabase } from "@/lib/db/admin";
 import type { BookSize } from "@/lib/db/types";
 import { buildDefaultCoverDoc } from "@/lib/layout/cover";
 import { isPageDoc, type PageDoc } from "@/lib/layout/types";
+import { editableProjectTitle } from "@/lib/projects/title";
 
 import type { StorigeValidationResult } from "@/lib/db/types";
 import { uploadPdf, validatePdf, STORIGE_ENABLED } from "@/lib/storige/client";
@@ -153,7 +154,7 @@ export async function runProjectPdfBuild(
       coverDoc = buildDefaultCoverDoc({
         bookSize,
         pageCount: interiorPageCount,
-        title: project.title ?? "Untitled",
+        title: editableProjectTitle(project.title),
       });
     }
   }

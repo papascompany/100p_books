@@ -175,24 +175,25 @@ export default function CoverTemplateDialog({
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {COVER_TEMPLATE_META.map((meta) => (
-              <Button
+              // 카드는 Button(rounded-full 알약) 대신 네모 카드 — 알약 모양에 미리보기가 타원으로 잘렸다(편집기 백로그 ②).
+              <button
                 key={meta.id}
                 type="button"
-                variant="outline"
                 onClick={() => requestApply(meta.id)}
                 className={cn(
-                  "flex h-auto flex-col items-stretch gap-2 p-2",
+                  "flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   pendingId === meta.id && "ring-2 ring-ring",
                 )}
               >
+                {/* SVG 에 크기가 없어 좌상단에 작게 그려졌다 — 칸을 꽉 채운다. */}
                 <span
-                  className="block w-full overflow-hidden rounded"
+                  className="block w-full overflow-hidden rounded-md border border-border/60 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                   style={{ aspectRatio: "2 / 1" }}
                   // previewSvg 는 lib/layout 이 코드로 생성한 정적 SVG(사용자 입력 아님)
                   dangerouslySetInnerHTML={{ __html: meta.previewSvg }}
                 />
-                <span className="text-xs">{meta.label}</span>
-              </Button>
+                <span className="text-center text-xs font-medium">{meta.label}</span>
+              </button>
             ))}
           </div>
         </DialogPrimitive.Content>

@@ -52,6 +52,7 @@ import {
   LEAVE_WITHOUT_SAVING_CONFIRM,
   type SaveOutcome,
 } from "@/lib/editor/edit-conflict";
+import { isSelectionPanelVisible } from "@/lib/editor/panel-visibility";
 import type { LoadDocResult } from "@/lib/fabric/load-guards";
 import { useLeaveGuard } from "@/lib/hooks/use-leave-guard";
 import type { TaggedFabricObject } from "@/lib/fabric/serialize";
@@ -63,6 +64,7 @@ import {
   SPINE_TEXT_MIN_MM,
 } from "@/lib/layout/cover";
 import { isPageDoc, PAGEDOC_VERSION, type PageDoc } from "@/lib/layout/types";
+import { PROJECT_TITLE_PLACEHOLDER, editableProjectTitle } from "@/lib/projects/title";
 import { cn } from "@/lib/utils";
 
 import SpineTitleField from "./SpineTitleField";
@@ -256,9 +258,10 @@ export default function CoverEditor({
   }, [enterReadOnly, initialLockMessage]);
 
   const [showGuide, setShowGuide] = useState(true);
-  const [title, setTitle] = useState(projectTitle);
+  // 기본 제목 "Untitled" 는 입력칸을 비우고 한글 안내를 보여 준다(편집기 백로그 ④).
+  const [title, setTitle] = useState(() => editableProjectTitle(projectTitle));
   const [titleSaving, setTitleSaving] = useState(false);
-  const lastSavedTitleRef = useRef(projectTitle);
+  const lastSavedTitleRef = useRef(editableProjectTitle(projectTitle));
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewPng, setPreviewPng] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -655,8 +658,19 @@ export default function CoverEditor({
       setPhotoSheetOpen(true);
       return;
     }
+    // lg 이상은 우측 속성 패널이 항상 보인다 — 하단 시트를 열지 않고 텍스트만 추가해 패널에서 편집한다
+    // (같은 패널 이중 표시·시트가 캔버스를 가림 — 편집기 백로그 ③). 책등·뒷표지 글은 좌측 패널에 있다.
+    if (tool === "text" && isSelectionPanelVisible()) {
+      const handle = stageRef.current;
+      const sel = handle?.getSelection();
+      if (handle && (!sel || sel.oType !== "text")) {
+        handle.addText();
+        markDirty();
+      }
+      return;
+    }
     setToolSheet(tool);
-  }, []);
+  }, [markDirty]);
 
   // 사진 추가 — 실패 시 signed URL 재발급 1회 재시도 후 토스트.
   const addProjectPhoto = useCallback(
@@ -990,9 +1004,11 @@ export default function CoverEditor({
               (e.currentTarget as HTMLInputElement).blur();
             }
           }}
+          placeholder={PROJECT_TITLE_PLACEHOLDER}
+          maxLength={80}
           disabled={titleSaving || readOnly}
           aria-label="포토북 제목"
-          className="ml-1 min-w-0 max-w-[12rem] flex-1 truncate bg-transparent text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md md:text-base"
+          className="ml-1 min-w-0 max-w-[12rem] flex-1 truncate bg-transparent text-sm font-semibold outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md md:text-base"
         />
 
         {/* flex-wrap + min-w-0 — 375px 에서 버튼 4개(443px)가 한 줄로 고정돼 레이아웃 뷰포트가
@@ -1124,7 +1140,7 @@ export default function CoverEditor({
           <div className="space-y-2 rounded-lg border bg-white/40 p-2">
             <SpineTitleField
               value={spineTitle}
-              placeholder={title}
+              placeholder={title || "제목"}
               disabled={readOnly}
               onChange={changeSpineTitle}
             />
@@ -1359,7 +1375,7 @@ export default function CoverEditor({
               </Button>
               <SpineTitleField
                 value={spineTitle}
-                placeholder={title}
+                placeholder={title || "제목"}
                 disabled={readOnly}
                 onChange={changeSpineTitle}
               />

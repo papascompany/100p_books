@@ -153,20 +153,20 @@ export default function CollageTemplateDialog({
           ) : (
             <div className="grid grid-cols-3 gap-3">
               {COLLAGE_TEMPLATE_META.map((meta) => (
-                <Button
+                // 표지 템플릿 창과 같은 결함(알약 모양·작은 SVG) — 네모 카드 + SVG 꽉 채움.
+                <button
                   key={meta.id}
                   type="button"
-                  variant="outline"
                   onClick={() => handleSelect(meta.id)}
-                  className="flex h-auto flex-col items-stretch gap-2 p-2"
+                  className="flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <span
-                    className="block aspect-square w-full overflow-hidden rounded"
+                    className="block aspect-square w-full overflow-hidden rounded-md border border-border/60 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                     // previewSvg 는 lib/layout 이 코드로 생성한 정적 SVG(사용자 입력 아님)
                     dangerouslySetInnerHTML={{ __html: meta.previewSvg }}
                   />
-                  <span className="text-xs">{meta.label}</span>
-                </Button>
+                  <span className="text-center text-xs font-medium">{meta.label}</span>
+                </button>
               ))}
             </div>
           )}
