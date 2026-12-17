@@ -264,6 +264,10 @@ export type Order = {
   tracking_carrier: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
+  /** 단계 시각 (0034 트리거가 상태 전이 때 기록 — 0034 이전 주문은 null). */
+  in_production_at?: string | null;
+  cancelled_at?: string | null;
+  refunded_at?: string | null;
   /** 적용된 할인 코드 id (null = 미사용). */
   discount_code_id: string | null;
   /** 실제 할인 금액 (KRW). 0 = 미적용. */
@@ -278,6 +282,34 @@ export type Order = {
   finalized_at?: string | null;
   created_at: string;
   updated_at: string;
+};
+
+/** 환불·불량 신청 (0034, UX P8). */
+export type RefundRequestKind = "pre_production" | "defect";
+export type RefundRequestCategory =
+  | "change_of_mind"
+  | "order_mistake"
+  | "print_defect"
+  | "design_mismatch"
+  | "damaged"
+  | "wrong_delivery"
+  | "lost"
+  | "other";
+export type RefundRequestStatus = "requested" | "approved" | "rejected";
+
+export type RefundRequest = {
+  id: string;
+  order_id: string;
+  user_id: string;
+  kind: RefundRequestKind;
+  category: RefundRequestCategory;
+  reason: string;
+  status: RefundRequestStatus;
+  /** 관리자 답변 — 고객 주문 상세에 그대로 보인다. */
+  admin_note: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
 };
 
 export type DiscountType = "percent" | "amount";
@@ -467,6 +499,21 @@ export type Database = {
         Insert: Omit<PointLedger, "id" | "created_at"> &
           Partial<Pick<PointLedger, "id" | "created_at">>;
         Update: Partial<PointLedger>;
+        Relationships: [];
+      };
+      refund_requests: {
+        Row: RefundRequest;
+        Insert: Omit<
+          RefundRequest,
+          "id" | "status" | "admin_note" | "resolved_by" | "resolved_at" | "created_at"
+        > &
+          Partial<
+            Pick<
+              RefundRequest,
+              "id" | "status" | "admin_note" | "resolved_by" | "resolved_at" | "created_at"
+            >
+          >;
+        Update: Partial<RefundRequest>;
         Relationships: [];
       };
       site_content: {

@@ -34,10 +34,15 @@ interface Row {
     book_sizes: { name: string } | null;
   } | null;
   profiles: { email: string | null } | null;
+  /** 처리 대기 환불·교환 신청 여부 (UX P8). */
+  refund_requested?: boolean;
 }
 
 type ListResponse =
-  | { ok: true; data: { items: Row[]; total: number; page: number; pageSize: number } }
+  | {
+      ok: true;
+      data: { items: Row[]; total: number; page: number; pageSize: number; openRefundRequests?: number };
+    }
   | { ok: false; error?: { code?: string; message?: string } };
 
 const PAGE_SIZE = 50;
@@ -50,6 +55,8 @@ export default function OrdersClient() {
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
   const [page, setPage] = React.useState(1);
+  const [refundOnly, setRefundOnly] = React.useState(false);
+  const [openRefundRequests, setOpenRefundRequests] = React.useState(0);
 
   const [items, setItems] = React.useState<Row[]>([]);
   const [total, setTotal] = React.useState(0);
@@ -64,6 +71,7 @@ export default function OrdersClient() {
         const params = new URLSearchParams();
         if (status) params.set("status", status);
         if (q) params.set("q", q);
+        if (refundOnly) params.set("refundRequested", "1");
         // 날짜는 KST 달력 기준 — to 는 그 날 23:59:59.999(KST)까지 포함
         if (from) params.set("from", kstDayStartIso(from));
         if (to) params.set("to", kstDayEndIso(to));
@@ -87,6 +95,7 @@ export default function OrdersClient() {
           setError(null);
           setItems(j.data.items);
           setTotal(j.data.total);
+          setOpenRefundRequests(j.data.openRefundRequests ?? 0);
         })
         .catch(() => {
           if (signal?.aborted) return;
@@ -97,13 +106,13 @@ export default function OrdersClient() {
         .finally(() => {
           if (!signal?.aborted) setLoading(false);
         }),
-    [status, q, from, to, page],
+    [status, q, from, to, page, refundOnly],
   );
 
   // 조회 조건이 바뀌면 렌더 중에 로딩 표시를 켠다 — effect 안 동기 setState
   // (react-hooks/set-state-in-effect) 대신 React 권장 '렌더 중 상태 조정' 패턴.
   // 첫 렌더에서도 여기서 켜진다(기존: 마운트 effect 가 켬).
-  const queryKey = JSON.stringify([status, q, from, to, page]);
+  const queryKey = JSON.stringify([status, q, from, to, page, refundOnly]);
   const [requestedKey, setRequestedKey] = React.useState<string | null>(null);
   if (requestedKey !== queryKey) {
     setRequestedKey(queryKey);
@@ -180,7 +189,16 @@ export default function OrdersClient() {
     {
       key: "status",
       header: "상태",
-      cell: (r) => <StatusBadge status={r.status} />,
+      cell: (r) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <StatusBadge status={r.status} />
+          {r.refund_requested ? (
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+              환불 신청
+            </span>
+          ) : null}
+        </span>
+      ),
     },
     {
       key: "actions",
@@ -196,6 +214,23 @@ export default function OrdersClient() {
 
   return (
     <div className="space-y-3">
+      {openRefundRequests > 0 || refundOnly ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <span>처리 대기 중인 고객 환불·교환 신청 {KRW.format(openRefundRequests)}건</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setRefundOnly((v) => !v);
+              setPage(1);
+            }}
+          >
+            {refundOnly ? "전체 주문 보기" : "신청 주문만 보기"}
+          </Button>
+        </div>
+      ) : null}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();

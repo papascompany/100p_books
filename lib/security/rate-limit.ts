@@ -123,6 +123,9 @@ const PRESETS = {
   // 무인증이다(진위는 paymentKey 재조회로 검증). 그래서 폭주 차단만 여기서 맡는다.
   // 정상 트래픽은 결제 건당 소수 + 실패 시 3일 19시간에 걸친 7회 재시도뿐이라 여유가 크다.
   "payment-webhook": { limit: 60, window: "1 m", prefix: "payment-webhook" },
+  // 환불·불량 신청 (UX P8) — 사용자당 시간당 10회. 주문당 처리 대기 1건은 DB 유니크가 막고,
+  // 이건 신청 처리·거절 반복 같은 남용만 막는다.
+  "refund-request": { limit: 10, window: "1 h", prefix: "refund-request" },
 } as const satisfies Record<string, LimiterOptions>;
 
 /**
