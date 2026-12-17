@@ -3,9 +3,12 @@
 import * as React from "react";
 
 import DataTable, { type Column } from "@/components/admin/DataTable";
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
+import { useAdminList } from "@/lib/admin/client/use-admin-list";
 import { kstDayEndIso, kstDayStartIso } from "@/lib/date/kst";
 import { isStaleSending } from "@/lib/email/retry-policy";
 
@@ -63,6 +66,7 @@ const STATUS_TONE: Record<EmailJobStatus, string> = {
 
 export default function EmailsClient() {
   const { toast } = useToast();
+  const [confirm, confirmDialog] = useConfirm();
   const [status, setStatus] = React.useState<EmailJobStatus | "">("");
   // 입력값(qInput)과 적용값(q) 분리 — Enter·"검색" 버튼에서만 적용(키 입력마다 요청하지 않음).
   const [qInput, setQInput] = React.useState("");
@@ -71,102 +75,40 @@ export default function EmailsClient() {
   const [to, setTo] = React.useState("");
   const [page, setPage] = React.useState(1);
 
-  const [items, setItems] = React.useState<Row[]>([]);
-  const [total, setTotal] = React.useState(0);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
-  // 조회 본체 — 선행 로딩 표시 없이 응답만 반영한다(effect·핸들러 공용). state 반영은
-  // promise 콜백에서만 한다(react-hooks/set-state-in-effect 는 await 경계를 보지 않는다).
-  const runFetch = React.useCallback(
-    (signal?: AbortSignal) =>
-      (async () => {
-        const params = new URLSearchParams();
-        if (status) params.set("status", status);
-        if (q) params.set("q", q);
-        // 날짜는 KST 달력 기준 — to 는 그 날 23:59:59.999(KST)까지 포함
-        if (from) params.set("from", kstDayStartIso(from));
-        if (to) params.set("to", kstDayEndIso(to));
-        params.set("page", String(page));
-        params.set("pageSize", String(PAGE_SIZE));
-
-        const r = await fetch(`/api/admin/emails?${params.toString()}`, {
-          cache: "no-store",
-          signal,
-        });
-        return (await r.json().catch(() => null)) as
-          | { ok: true; data: { items: Row[]; total: number } }
-          | { ok: false; error?: { code?: string; message?: string } }
-          | null;
-      })()
-        .then((j) => {
-          if (signal?.aborted) return;
-          if (!j || j.ok !== true) {
-            setItems([]);
-            setTotal(0);
-            setError((j && j.ok === false ? j.error?.message : undefined) ?? "이메일 잡 조회 실패");
-            return;
-          }
-          setError(null);
-          setItems(j.data.items);
-          setTotal(j.data.total);
-        })
-        .catch(() => {
-          if (signal?.aborted) return;
-          setItems([]);
-          setTotal(0);
-          setError("네트워크 오류로 이메일 잡 목록을 불러오지 못했습니다.");
-        })
-        .finally(() => {
-          if (!signal?.aborted) setLoading(false);
-        }),
-    [status, q, from, to, page],
+  // 조회·abort·로딩·오류 처리는 공용 훅 (UX P11).
+  const { items, total, loading, error, refresh: fetchData } = useAdminList<Row>(
+    "/api/admin/emails",
+    {
+      status,
+      q,
+      // 날짜는 KST 달력 기준 — to 는 그 날 23:59:59.999(KST)까지 포함
+      from: from ? kstDayStartIso(from) : null,
+      to: to ? kstDayEndIso(to) : null,
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    "이메일 잡 목록",
   );
-
-  // 조회 조건이 바뀌면 렌더 중에 로딩 표시를 켠다 — effect 안 동기 setState
-  // (react-hooks/set-state-in-effect) 대신 React 권장 '렌더 중 상태 조정' 패턴.
-  // 첫 렌더에서도 여기서 켜진다(기존: 마운트 effect 가 켬).
-  const queryKey = JSON.stringify([status, q, from, to, page]);
-  const [requestedKey, setRequestedKey] = React.useState<string | null>(null);
-  if (requestedKey !== queryKey) {
-    setRequestedKey(queryKey);
-    setLoading(true);
-  }
-
-  React.useEffect(() => {
-    // 조건이 바뀌면 이전 요청을 취소 — 늦게 온 이전 응답이 최신 결과를 덮지 않게 한다.
-    const ac = new AbortController();
-    void runFetch(ac.signal);
-    return () => ac.abort();
-  }, [runFetch]);
-
-  // 이벤트 핸들러용 수동 재조회 — 로딩 표시 후 조회.
-  const fetchData = React.useCallback(() => {
-    setLoading(true);
-    return runFetch();
-  }, [runFetch]);
 
   const retry = async (jobId: string, jobStatus: EmailJobStatus) => {
     // 취소된 잡은 의도적으로 멈춘 메일일 수 있다 — 재발송 전 한 번 확인.
     if (
       jobStatus === "cancelled" &&
-      !window.confirm("취소된 메일입니다. 다시 발송 대기열에 등록할까요?")
+      !(await confirm({
+        title: "취소된 메일을 다시 보낼까요?",
+        description: "의도적으로 멈춘 메일일 수 있어요. 확인하면 발송 대기열에 다시 등록돼요.",
+        confirmLabel: "다시 등록",
+      }))
     ) {
       return;
     }
     setBusyId(jobId);
     try {
-      const r = await fetch(`/api/admin/emails/${jobId}/retry`, {
-        method: "POST",
-      });
-      const j = await r.json().catch(() => null);
-      if (!r.ok || !j?.ok) {
-        toast({
-          variant: "destructive",
-          title: "재시도 실패",
-          description: j?.error?.message ?? "알 수 없는 오류",
-        });
+      const r = await adminFetch(`/api/admin/emails/${jobId}/retry`, { method: "POST" });
+      if (!r.ok) {
+        toast({ variant: "destructive", title: "재시도 실패", description: r.message });
         return;
       }
       toast({
@@ -407,6 +349,7 @@ export default function EmailsClient() {
           </Button>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

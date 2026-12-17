@@ -3,9 +3,12 @@
 import * as React from "react";
 
 import DataTable, { type Column } from "@/components/admin/DataTable";
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
+import { useAdminList } from "@/lib/admin/client/use-admin-list";
 import type { Profile, UserRole } from "@/lib/db/types";
 
 const DT = new Intl.DateTimeFormat("ko-KR", {
@@ -15,115 +18,53 @@ const DT = new Intl.DateTimeFormat("ko-KR", {
   day: "2-digit",
 });
 
-type ListResponse =
-  | { ok: true; data: { items: Profile[]; total: number; page: number; pageSize: number } }
-  | { ok: false; error?: { code?: string; message?: string } };
-
 const ROLE_LABEL: Record<UserRole, string> = { user: "일반", admin: "관리자" };
 
 const PAGE_SIZE = 50;
 
 export default function UsersClient({ selfId = null }: { selfId?: string | null }) {
   const { toast } = useToast();
-  const [items, setItems] = React.useState<Profile[]>([]);
-  const [total, setTotal] = React.useState(0);
+  const [confirm, confirmDialog] = useConfirm();
   // 입력값(qInput)과 적용값(q) 분리 — Enter·"검색" 버튼에서만 적용.
   const [qInput, setQInput] = React.useState("");
   const [q, setQ] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "">("");
   const [page, setPage] = React.useState(1);
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   // 역할 변경 진행 중인 사용자 id — 응답 전 중복 클릭 방지.
   const [roleBusyId, setRoleBusyId] = React.useState<string | null>(null);
 
-  // 조회 본체 — 선행 로딩 표시 없이 응답만 반영한다(effect·핸들러 공용). state 반영은
-  // promise 콜백에서만 한다(react-hooks/set-state-in-effect 는 await 경계를 보지 않는다).
-  const runFetch = React.useCallback(
-    (signal?: AbortSignal) =>
-      (async () => {
-        const params = new URLSearchParams();
-        if (q) params.set("q", q);
-        if (role) params.set("role", role);
-        params.set("page", String(page));
-        params.set("pageSize", String(PAGE_SIZE));
-        const r = await fetch(`/api/admin/users?${params.toString()}`, {
-          cache: "no-store",
-          signal,
-        });
-        return (await r.json().catch(() => null)) as ListResponse | null;
-      })()
-        .then((j) => {
-          if (signal?.aborted) return;
-          if (!j || j.ok !== true) {
-            setItems([]);
-            setTotal(0);
-            setError((j && j.ok === false ? j.error?.message : undefined) ?? "사용자 목록 조회 실패");
-            return;
-          }
-          setError(null);
-          setItems(j.data.items);
-          setTotal(j.data.total);
-        })
-        .catch(() => {
-          if (signal?.aborted) return;
-          setItems([]);
-          setTotal(0);
-          setError("네트워크 오류로 사용자 목록을 불러오지 못했습니다.");
-        })
-        .finally(() => {
-          if (!signal?.aborted) setBusy(false);
-        }),
-    [q, role, page],
+  // 조회·abort·로딩·오류 처리는 공용 훅 (UX P11).
+  const { items, total, loading: busy, error, refresh } = useAdminList<Profile>(
+    "/api/admin/users",
+    { q, role, page, pageSize: PAGE_SIZE },
+    "사용자 목록",
   );
-
-  // 조회 조건이 바뀌면 렌더 중에 로딩 표시를 켠다 — effect 안 동기 setState
-  // (react-hooks/set-state-in-effect) 대신 React 권장 '렌더 중 상태 조정' 패턴.
-  // 첫 렌더에서도 여기서 켜진다(기존: 마운트 effect 가 켬).
-  const queryKey = JSON.stringify([q, role, page]);
-  const [requestedKey, setRequestedKey] = React.useState<string | null>(null);
-  if (requestedKey !== queryKey) {
-    setRequestedKey(queryKey);
-    setBusy(true);
-  }
-
-  React.useEffect(() => {
-    // 조건이 바뀌면 이전 요청을 취소 — 늦게 온 이전 응답이 최신 결과를 덮지 않게 한다.
-    const ac = new AbortController();
-    void runFetch(ac.signal);
-    return () => ac.abort();
-  }, [runFetch]);
-
-  // 이벤트 핸들러용 수동 재조회 — 로딩 표시 후 조회.
-  const refresh = React.useCallback(() => {
-    setBusy(true);
-    return runFetch();
-  }, [runFetch]);
 
   const setRoleFor = async (id: string, target: UserRole, currentEmail: string) => {
     if (roleBusyId) return;
-    if (
-      !confirm(
-        target === "admin"
-          ? `${currentEmail} 을(를) 관리자로 승격하시겠습니까?`
-          : `${currentEmail} 의 관리자 권한을 해제하시겠습니까?`,
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm(
+      target === "admin"
+        ? {
+            title: "관리자로 승격할까요?",
+            description: `${currentEmail}\n관리자 콘솔 전체(주문·회원·환불)에 접근할 수 있게 돼요.`,
+            confirmLabel: "승격",
+            destructive: true,
+          }
+        : {
+            title: "관리자 권한을 해제할까요?",
+            description: currentEmail,
+            confirmLabel: "해제",
+          },
+    );
+    if (!ok) return;
     setRoleBusyId(id);
     try {
-      const r = await fetch(`/api/admin/users/${id}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role: target }),
-      });
-      const j = await r.json().catch(() => null);
-      if (!r.ok || !j?.ok) {
+      const r = await adminFetch(`/api/admin/users/${id}`, { method: "PATCH", json: { role: target } });
+      if (!r.ok) {
         toast({
           variant: "destructive",
-          title: "변경 실패",
-          description: j?.error?.message ?? "알 수 없는 오류",
+          title: r.status === 0 ? "결과 확인 실패" : "변경 실패",
+          description: r.status === 0 ? "새로고침 후 상태를 확인하세요." : r.message,
         });
         return;
       }
@@ -132,12 +73,6 @@ export default function UsersClient({ selfId = null }: { selfId?: string | null 
         title: target === "admin" ? "관리자로 승격" : "관리자 권한 해제",
       });
       void refresh();
-    } catch {
-      toast({
-        variant: "destructive",
-        title: "결과 확인 실패",
-        description: "새로고침 후 상태를 확인하세요.",
-      });
     } finally {
       setRoleBusyId(null);
     }
@@ -299,6 +234,7 @@ export default function UsersClient({ selfId = null }: { selfId?: string | null 
           </Button>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

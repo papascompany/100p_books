@@ -6,6 +6,8 @@ import DataTable, { type Column } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
+import { useAdminList } from "@/lib/admin/client/use-admin-list";
 import { kstDayEndIso } from "@/lib/date/kst";
 import type { DiscountCode, DiscountType } from "@/lib/db/types";
 
@@ -25,17 +27,14 @@ const DT = new Intl.DateTimeFormat("ko-KR", {
 // Types
 // ---------------------------------------------------------------------------
 
-type ListResponse =
-  | { ok: true; data: { items: DiscountCode[]; total: number; page: number; pageSize: number } }
-  | { ok: false; error?: { code?: string; message?: string } };
-
 interface DiscountUseRow {
   id: string;
   used_at: string;
   user_id: string;
   order_id: string | null;
-  profiles?: { email: string | null } | null;
+  email: string | null;
 }
+
 
 const PAGE_SIZE = 50;
 
@@ -142,18 +141,9 @@ function CreateDialog({ open, onClose, onCreated }: CreateDialogProps) {
 
     setSubmitting(true);
     try {
-      const r = await fetch("/api/admin/discounts", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const j = await r.json().catch(() => null);
-      if (!r.ok || !j?.ok) {
-        toast({
-          variant: "destructive",
-          title: "생성 실패",
-          description: j?.error?.message ?? "알 수 없는 오류",
-        });
+      const r = await adminFetch("/api/admin/discounts", { method: "POST", json: body });
+      if (!r.ok) {
+        toast({ variant: "destructive", title: "생성 실패", description: r.message });
         return;
       }
       toast({ variant: "success", title: "할인 코드가 생성되었습니다." });
@@ -422,14 +412,37 @@ interface UsesModalProps {
 }
 
 function UsesModal({ row, onClose }: UsesModalProps) {
-  // discount_uses 를 직접 API 로 조회하는 전용 엔드포인트가 없으므로
-  // 어드민 Supabase 클라이언트가 필요한 서버 라우트를 추가하지 않고
-  // 간단히 현재 row 의 used_count 를 활용해 안내 메시지로 대체한다.
-  // (별도 엔드포인트 구현 시 여기를 조회 state + effect fetch 로 교체)
-  // 예전 effect 는 setLoading(true)→setLoading(false) 를 한 번에 호출해 화면상 항상
-  // loading=false · uses=[] 였다 — 그 관측 동작을 상수로 그대로 유지한다.
-  const uses: DiscountUseRow[] = [];
-  const loading = false;
+  // 사용 내역 조회 (UX P14) — GET /api/admin/discounts/[id]. row 가 바뀔 때마다 새로 받는다.
+  const [result, setResult] = React.useState<{
+    id: string;
+    uses: DiscountUseRow[];
+    limited: boolean;
+    error: string | null;
+  } | null>(null);
+  const rowId = row?.id ?? null;
+
+  React.useEffect(() => {
+    if (!rowId) return;
+    const ac = new AbortController();
+    void adminFetch<{ uses: DiscountUseRow[]; limited: boolean }>(
+      `/api/admin/discounts/${rowId}`,
+      { signal: ac.signal },
+      "사용 내역을 불러오지 못했습니다.",
+    ).then((r) => {
+      if (ac.signal.aborted) return;
+      setResult(
+        r.ok
+          ? { id: rowId, uses: r.data.uses, limited: r.data.limited, error: null }
+          : { id: rowId, uses: [], limited: false, error: r.message },
+      );
+    });
+    return () => ac.abort();
+  }, [rowId]);
+
+  // 이전 row 의 결과가 남아 있으면 로딩으로 본다(파생 상태 — effect 안 setState 없이).
+  const current = result && result.id === rowId ? result : null;
+  const loading = rowId !== null && current === null;
+  const uses = current?.uses ?? [];
 
   if (!row) return null;
 
@@ -452,26 +465,32 @@ function UsesModal({ row, onClose }: UsesModalProps) {
         <div className="px-6 py-5">
           {loading ? (
             <p className="text-sm text-muted-foreground">불러오는 중…</p>
+          ) : current?.error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {current.error}
+            </p>
           ) : uses.length === 0 ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">
                 총 사용 횟수: <span className="font-semibold">{row.used_count}회</span>
               </p>
-              {row.used_count > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  상세 사용 내역은 감사 로그에서 확인할 수 있습니다.
-                </p>
-              )}
-              {row.used_count === 0 && (
-                <p className="text-xs text-muted-foreground">아직 사용 내역이 없습니다.</p>
-              )}
+              <p className="text-xs text-muted-foreground">
+                {row.used_count > 0
+                  ? "사용 기록이 남아 있지 않습니다(주문 취소·회원 탈퇴로 지워졌을 수 있어요)."
+                  : "아직 사용 내역이 없습니다."}
+              </p>
             </div>
           ) : (
-            <ul className="divide-y text-sm">
+            <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              총 {row.used_count}회 사용
+              {current?.limited ? ` · 최근 ${uses.length}건만 표시` : ""}
+            </p>
+            <ul className="max-h-80 divide-y overflow-y-auto text-sm">
               {uses.map((u) => (
                 <li key={u.id} className="py-2">
                   <span className="font-mono text-xs text-muted-foreground">
-                    {u.profiles?.email ?? u.user_id}
+                    {u.email ?? u.user_id}
                   </span>
                   {u.order_id && (
                     <span className="ml-2 font-mono text-xs text-rose-600">
@@ -484,6 +503,7 @@ function UsesModal({ row, onClose }: UsesModalProps) {
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </div>
       </div>
@@ -498,98 +518,28 @@ function UsesModal({ row, onClose }: UsesModalProps) {
 export default function DiscountsClient() {
   const { toast } = useToast();
 
-  const [items, setItems] = React.useState<DiscountCode[]>([]);
-  const [total, setTotal] = React.useState(0);
   // 입력값(qInput)과 적용값(q) 분리 — Enter·"검색" 버튼에서만 적용.
   const [qInput, setQInput] = React.useState("");
   const [q, setQ] = React.useState("");
   const [activeFilter, setActiveFilter] = React.useState<"" | "true" | "false">("");
   const [page, setPage] = React.useState(1);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
 
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<DiscountCode | null>(null);
   const [usesTarget, setUsesTarget] = React.useState<DiscountCode | null>(null);
 
-  // 조회 본체 — 선행 로딩 표시 없이 응답만 반영한다(effect·핸들러 공용). state 반영은
-  // promise 콜백에서만 한다(react-hooks/set-state-in-effect 는 await 경계를 보지 않는다).
-  const runFetch = React.useCallback(
-    (signal?: AbortSignal) =>
-      (async () => {
-        const params = new URLSearchParams();
-        if (q) params.set("q", q);
-        if (activeFilter) params.set("active", activeFilter);
-        params.set("page", String(page));
-        params.set("pageSize", String(PAGE_SIZE));
-
-        const r = await fetch(`/api/admin/discounts?${params.toString()}`, {
-          cache: "no-store",
-          signal,
-        });
-        return (await r.json().catch(() => null)) as ListResponse | null;
-      })()
-        .then((j) => {
-          if (signal?.aborted) return;
-          if (!j || j.ok !== true) {
-            setItems([]);
-            setTotal(0);
-            setError((j && j.ok === false ? j.error?.message : undefined) ?? "할인 코드 조회 실패");
-            return;
-          }
-          setError(null);
-          setItems(j.data.items);
-          setTotal(j.data.total);
-        })
-        .catch(() => {
-          if (signal?.aborted) return;
-          setItems([]);
-          setTotal(0);
-          setError("네트워크 오류로 할인 코드를 불러오지 못했습니다.");
-        })
-        .finally(() => {
-          if (!signal?.aborted) setLoading(false);
-        }),
-    [q, activeFilter, page],
+  // 조회·abort·로딩·오류 처리는 공용 훅 (UX P11).
+  const { items, total, loading, error, refresh: fetchData } = useAdminList<DiscountCode>(
+    "/api/admin/discounts",
+    { q, active: activeFilter, page, pageSize: PAGE_SIZE },
+    "할인 코드",
   );
-
-  // 조회 조건이 바뀌면 렌더 중에 로딩 표시를 켠다 — effect 안 동기 setState
-  // (react-hooks/set-state-in-effect) 대신 React 권장 '렌더 중 상태 조정' 패턴.
-  // 첫 렌더에서도 여기서 켜진다(기존: 마운트 effect 가 켬).
-  const queryKey = JSON.stringify([q, activeFilter, page]);
-  const [requestedKey, setRequestedKey] = React.useState<string | null>(null);
-  if (requestedKey !== queryKey) {
-    setRequestedKey(queryKey);
-    setLoading(true);
-  }
-
-  React.useEffect(() => {
-    // 조건이 바뀌면 이전 요청을 취소 — 늦게 온 이전 응답이 최신 결과를 덮지 않게 한다.
-    const ac = new AbortController();
-    void runFetch(ac.signal);
-    return () => ac.abort();
-  }, [runFetch]);
-
-  // 이벤트 핸들러용 수동 재조회 — 로딩 표시 후 조회.
-  const fetchData = React.useCallback(() => {
-    setLoading(true);
-    return runFetch();
-  }, [runFetch]);
 
   const toggleActive = async (row: DiscountCode) => {
     const next = !row.active;
-    const r = await fetch(`/api/admin/discounts/${row.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ active: next }),
-    });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j?.ok) {
-      toast({
-        variant: "destructive",
-        title: "변경 실패",
-        description: j?.error?.message ?? "알 수 없는 오류",
-      });
+    const r = await adminFetch(`/api/admin/discounts/${row.id}`, { method: "PATCH", json: { active: next } });
+    if (!r.ok) {
+      toast({ variant: "destructive", title: "변경 실패", description: r.message });
       return;
     }
     toast({

@@ -4,7 +4,9 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { fail, ok } from "@/app/api/_lib/response";
+import { logAdminAction } from "@/lib/admin/audit";
 import { withAdmin } from "@/lib/admin/auth";
+import { summarizeContentChange } from "@/lib/content/audit-summary";
 import { SITE_CONTENT_DEFAULTS } from "@/lib/content/defaults";
 import { getSiteContent, SITE_CONTENT_TAG } from "@/lib/content/get";
 import type { SiteContentKey } from "@/lib/content/types";
@@ -94,6 +96,13 @@ export const PUT = withAdmin<{ key: string }>(async (req, ctx, user) => {
 
   const admin = createAdminSupabase();
 
+  // 감사 로그용 이전 값 (P14) — 조회 실패는 저장을 막지 않는다(요약에 "이전 값 모름").
+  const { data: before } = await admin
+    .from("site_content")
+    .select("value")
+    .eq("key", key)
+    .maybeSingle();
+
   const { data, error } = await admin
     .from("site_content")
     .upsert(
@@ -115,6 +124,15 @@ export const PUT = withAdmin<{ key: string }>(async (req, ctx, user) => {
       500,
     );
   }
+
+  // 콘텐츠 변경 감사 로그 (UX P14) — 값 전체 대신 바뀐 항목 요약만 남긴다(audit_logs.target_id 는 uuid 라 key 는 details).
+  await logAdminAction({
+    actor: { id: user.id, email: user.email },
+    action: "content.update",
+    targetType: "site_content",
+    details: { key, ...summarizeContentChange(before?.value, value) },
+    request: req,
+  });
 
   // getSiteContent unstable_cache 무효화 + 랜딩/레이아웃 재생성.
   // Next 16: 2번째 인자 필수. 저장 직후 즉시 반영이 현재 동작이므로 { expire: 0 }.

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import Dropzone from "./components/Dropzone";
 import FileGridItem from "./components/FileGridItem";
+import UploadProgressPanel, { UPLOAD_STAY_NOTICE, uploadDocumentTitle } from "./components/UploadProgressPanel";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import type { BookSize } from "@/lib/db/types";
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { userMessageFromJson } from "@/lib/errors/user-message";
 
 const UPLOAD_LEAVE_MESSAGE =
-  "업로드가 진행 중이에요. 이 페이지를 나가면 남은 사진 업로드가 취소돼요.";
+  "업로드가 진행 중이에요. 지금 이 화면을 나가면 남은 사진 업로드가 중단돼요. 그래도 나갈까요?";
 
 interface UploadClientProps {
   projectId: string;
@@ -106,7 +107,57 @@ export default function UploadClient({
 
   // 업로드 진행 중 이탈 경고 (UP-6) — 새로고침·탭 닫기(beforeunload)와 헤더 링크 같은
   // 화면 안 이동(소프트 내비게이션)을 모두 확인받는다. 확인 없이 나가면 언마운트로 큐가 취소된다.
-  useLeaveGuard(busy || counts.working > 0, UPLOAD_LEAVE_MESSAGE);
+  const uploading = busy || counts.working > 0;
+  useLeaveGuard(uploading, UPLOAD_LEAVE_MESSAGE);
+
+  // 탭 제목에 진행률 — 다른 탭에 있어도 진행 상황이 보이게(2026-12-17 오너 요청).
+  const overallPct = Math.round(overall * 100);
+  const baseTitleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (baseTitleRef.current === null) baseTitleRef.current = document.title;
+    const base = baseTitleRef.current;
+    document.title = uploadDocumentTitle(base, overallPct, uploading);
+  }, [overallPct, uploading]);
+  useEffect(
+    () => () => {
+      if (baseTitleRef.current !== null) document.title = baseTitleRef.current;
+    },
+    [],
+  );
+
+  // 다른 앱·탭에 다녀오는 동안 업로드가 멈춰 실패한 사진이 생겼으면 돌아왔을 때 알려 준다.
+  // 모바일 브라우저는 백그라운드에서 네트워크를 끊거나 스크립트를 멈출 수 있다.
+  const hiddenWhileUploadingRef = useRef(false);
+  const uploadingRef = useRef(uploading);
+  const retryableRef = useRef(counts.retryable);
+  useEffect(() => {
+    uploadingRef.current = uploading;
+    retryableRef.current = counts.retryable;
+  }, [uploading, counts.retryable]);
+  useEffect(() => {
+    function onVisibility() {
+      if (document.visibilityState === "hidden") {
+        hiddenWhileUploadingRef.current = uploadingRef.current;
+        return;
+      }
+      if (!hiddenWhileUploadingRef.current) return;
+      hiddenWhileUploadingRef.current = false;
+      // 실패 반영(onerror)이 visible 직후에 올 수 있어 잠깐 기다렸다가 본다.
+      window.setTimeout(() => {
+        if (retryableRef.current > 0) {
+          toast({
+            title: "다른 화면에 있는 동안 일부 업로드가 멈췄어요.",
+            description: "'실패한 항목만 재시도'를 눌러 이어서 올려 주세요. 끝날 때까지 이 화면을 열어 두세요.",
+            variant: "warning",
+          });
+        } else if (uploadingRef.current) {
+          toast({ description: UPLOAD_STAY_NOTICE, variant: "warning" });
+        }
+      }, 1500);
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [toast]);
 
   useEffect(() => {
     // PUT 은 끝났지만 complete 디바운스(800ms) 때문에 아직 확정 못 한 사진을
@@ -316,35 +367,14 @@ export default function UploadClient({
         ) : null}
       </section>
 
-      {/* Sticky 진행률 — top-16: sticky 헤더(h-14, z-40) 아래에 겹치지 않게 (UP-7) */}
+      {/* 진행 패널 — 몇 장 중 몇 장·%·업로드 중 이탈 안내 (UP-7, 2026-12-17) */}
       {started && items.length > 0 ? (
-        <div
-          className="sticky top-16 z-10 rounded-xl border bg-card/90 p-3 shadow-soft backdrop-blur"
-          role="region"
-          aria-label="업로드 진행 상황"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-sm">
-              <span className="font-semibold">추가한 사진 {items.length}/{MAX_PHOTOS_PER_PROJECT}</span>
-              <span className="ml-2 text-muted-foreground">
-                완료 {counts.done} · 진행 {counts.working} · 실패 {counts.error}
-              </span>
-            </div>
-            <div className="text-sm font-medium tabular-nums">
-              {Math.round(overall * 100)}%
-            </div>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full bg-gradient-to-r from-coral-500 via-coral-400 to-coral-300 transition-[width] duration-200"
-              style={{ width: `${Math.round(overall * 100)}%` }}
-              role="progressbar"
-              aria-valuenow={Math.round(overall * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            />
-          </div>
-        </div>
+        <UploadProgressPanel
+          total={items.length}
+          counts={counts}
+          overall={overall}
+          uploading={uploading}
+        />
       ) : null}
 
       {/* Dropzone */}

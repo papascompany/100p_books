@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
 
 export default function BookSizeRowActions({
   id,
@@ -17,22 +19,14 @@ export default function BookSizeRowActions({
   const router = useRouter();
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   const toggle = async () => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/admin/book-sizes/${id}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ active: !active }),
-      });
+      const r = await adminFetch(`/api/admin/book-sizes/${id}`, { method: "PATCH", json: { active: !active } });
       if (!r.ok) {
-        const j = await r.json().catch(() => null);
-        toast({
-          variant: "destructive",
-          title: "변경 실패",
-          description: j?.error?.message ?? "알 수 없는 오류",
-        });
+        toast({ variant: "destructive", title: "변경 실패", description: r.message });
       } else {
         toast({
           variant: "success",
@@ -46,17 +40,18 @@ export default function BookSizeRowActions({
   };
 
   const remove = async () => {
-    if (!confirm("정말 삭제하시겠습니까? 사용 중인 사이즈는 삭제할 수 없습니다.")) return;
+    const ok = await confirm({
+      title: "책 사이즈를 삭제할까요?",
+      description: "되돌릴 수 없어요. 사용 중인 사이즈는 삭제되지 않으니 그때는 비활성으로 바꿔 주세요.",
+      confirmLabel: "삭제",
+      destructive: true,
+    });
+    if (!ok) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/admin/book-sizes/${id}`, { method: "DELETE" });
+      const r = await adminFetch(`/api/admin/book-sizes/${id}`, { method: "DELETE" });
       if (!r.ok) {
-        const j = await r.json().catch(() => null);
-        toast({
-          variant: "destructive",
-          title: "삭제 실패",
-          description: j?.error?.message ?? "알 수 없는 오류",
-        });
+        toast({ variant: "destructive", title: "삭제 실패", description: r.message });
       } else {
         toast({ variant: "success", title: "삭제 완료" });
         router.refresh();
@@ -90,6 +85,7 @@ export default function BookSizeRowActions({
       >
         삭제
       </Button>
+      {confirmDialog}
     </div>
   );
 }
