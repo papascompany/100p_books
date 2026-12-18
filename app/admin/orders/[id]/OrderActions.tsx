@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -70,6 +71,8 @@ export default function OrderActions({
   const [tCarrier, setTCarrier] = React.useState(trackingCarrier ?? "cj");
   const [showShip, setShowShip] = React.useState(false);
   const [refundOpen, setRefundOpen] = React.useState(false);
+  // window.confirm 대체 (UX P11 마무리) — 결제·인쇄에 영향을 주는 동작이라 무엇이 바뀌는지 본문으로 설명한다.
+  const [confirm, confirmDialog] = useConfirm();
 
   const transition = async (
     to: OrderStatus,
@@ -87,16 +90,23 @@ export default function OrderActions({
     // force 재시도는 이미 오버라이드 confirm 을 통과했으므로 기본 confirm 생략.
     if (
       !force &&
-      (to === "cancelled" || to === "refunded"
-        ? !confirm(
-            to === "refunded"
-              ? "토스 결제는 취소하지 않고 주문 상태만 '환불됨'으로 기록합니다" +
-                  "(사용 포인트·할인 전액 복원).\n\n토스 콘솔에서 이미 전액 취소한 주문에만 " +
-                  "사용하세요. 결제 취소까지 하려면 '전액 환불' 버튼을 사용하세요.\n\n" +
-                  "계속하시겠습니까?"
-              : "주문을 취소하시겠습니까?",
-          )
-        : !confirm(`상태를 '${ORDER_STATUS_LABEL[to]}'(으)로 변경하시겠습니까?`))
+      !(await confirm(
+        to === "refunded"
+          ? {
+              title: "환불 상태만 기록할까요?",
+              description:
+                "토스 결제는 취소하지 않고 주문 상태만 '환불됨'으로 기록합니다(사용 포인트·할인 전액 복원).\n\n" +
+                "토스 콘솔에서 이미 전액 취소한 주문에만 사용하세요. 결제 취소까지 하려면 '전액 환불' 버튼을 사용하세요.",
+              confirmLabel: "상태만 기록",
+              destructive: true,
+            }
+          : to === "cancelled"
+            ? { title: "주문을 취소할까요?", confirmLabel: "주문 취소", destructive: true }
+            : {
+                title: `상태를 '${ORDER_STATUS_LABEL[to]}'(으)로 변경할까요?`,
+                confirmLabel: "변경",
+              },
+      ))
     ) {
       return;
     }
@@ -114,10 +124,12 @@ export default function OrderActions({
           const reason: string =
             j?.error?.message ?? "인쇄 검증(FIXABLE/FAILED) 미통과 상태입니다.";
           if (
-            confirm(
-              `${reason}\n\n검증 미통과 PDF 로 강제 발주하면 인쇄 사고 책임이 ` +
-                "운영자에게 있습니다. 그래도 발주하시겠습니까?",
-            )
+            await confirm({
+              title: "검증 미통과 PDF 로 강제 발주할까요?",
+              description: `${reason}\n\n검증 미통과 PDF 로 강제 발주하면 인쇄 사고 책임이 운영자에게 있습니다.`,
+              confirmLabel: "강제 발주",
+              destructive: true,
+            })
           ) {
             await transition(to, extras, true);
           }
@@ -146,7 +158,7 @@ export default function OrderActions({
   };
 
   const rebuildPdf = async () => {
-    if (!confirm("표지/내지 PDF 를 재생성합니다. 계속하시겠습니까?")) return;
+    if (!(await confirm({ title: "표지·내지 PDF 를 재생성할까요?", confirmLabel: "재생성" }))) return;
     setBusy(true);
     try {
       const r = await fetch(`/api/admin/orders/${orderId}/rebuild-pdf`, {
@@ -221,7 +233,15 @@ export default function OrderActions({
           : plan.kind === "release"
             ? "선점된 포인트·할인을 되돌리고 결제 키 연결을 해제합니다(주문은 결제 대기로 남음)."
             : "선점된 포인트·할인을 되돌리고 주문을 '취소됨'으로 닫습니다(토스에서 이미 전액 취소된 결제).";
-      if (!confirm(`${toss}\n\n${action}\n\n계속하시겠습니까?`)) return;
+      if (
+        !(await confirm({
+          title: "결제 상태를 수렴할까요?",
+          description: `${toss}\n\n${action}`,
+          confirmLabel: "수렴 실행",
+          destructive: true,
+        }))
+      )
+        return;
       const r = await fetch(`/api/admin/orders/${orderId}/reconcile-payment`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -251,7 +271,7 @@ export default function OrderActions({
   };
 
   const retryPdfJob = async () => {
-    if (!confirm("실패한 PDF 빌드 잡을 재시도합니다. 계속하시겠습니까?")) return;
+    if (!(await confirm({ title: "실패한 PDF 빌드 잡을 재시도할까요?", confirmLabel: "재시도" }))) return;
     setBusy(true);
     try {
       const r = await fetch(`/api/admin/orders/${orderId}/retry-pdf`, {
@@ -457,6 +477,7 @@ export default function OrderActions({
         onOpenChange={setRefundOpen}
         onDone={() => router.refresh()}
       />
+      {confirmDialog}
     </div>
   );
 }

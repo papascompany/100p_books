@@ -14,20 +14,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { adminFetch } from "@/lib/admin/client/admin-fetch";
+import { useAdminList } from "@/lib/admin/client/use-admin-list";
 import type {
   AdminAttendanceFillResult,
   AdminAttendanceList,
   AdminAttendanceRow,
 } from "@/lib/attendance/admin-types";
 import { FillReasonSchema, kstToday } from "@/lib/attendance/perfect-month";
-
-type ListResponse =
-  | { ok: true; data: AdminAttendanceList }
-  | { ok: false; error?: { code?: string; message?: string } };
-
-type FillResponse =
-  | { ok: true; data: AdminAttendanceFillResult }
-  | { ok: false; error?: { code?: string; message?: string } };
 
 const PAGE_SIZE = 50;
 const REASON_MAX = 200;
@@ -47,60 +41,19 @@ export default function AttendanceClient() {
   const [qInput, setQInput] = React.useState("");
   const [q, setQ] = React.useState("");
   const [page, setPage] = React.useState(1);
-  const [list, setList] = React.useState<AdminAttendanceList | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
   const [target, setTarget] = React.useState<AdminAttendanceRow | null>(null);
 
-  // 조회 본체 — state 반영은 promise 콜백에서만 (react-hooks/set-state-in-effect).
-  const runFetch = React.useCallback(
-    () =>
-      (async () => {
-        const params = new URLSearchParams();
-        params.set("month", month);
-        if (q) params.set("q", q);
-        params.set("page", String(page));
-        params.set("pageSize", String(PAGE_SIZE));
-        const r = await fetch(`/api/admin/attendance?${params.toString()}`, {
-          cache: "no-store",
-        });
-        return (await r.json().catch(() => null)) as ListResponse | null;
-      })()
-        .then((j) => {
-          if (!j || j.ok !== true) {
-            setList(null);
-            setError(j && j.ok === false ? (j.error?.message ?? "조회 실패") : "조회 실패");
-            return;
-          }
-          setError(null);
-          setList(j.data);
-        })
-        .catch(() => {
-          setList(null);
-          setError("네트워크 오류");
-        })
-        .finally(() => {
-          setBusy(false);
-        }),
-    [month, q, page],
+  // 조회·abort·로딩·오류 처리는 공용 훅 (UX P11). 응답 data 전체(월 정보 포함)가 list 다.
+  const {
+    data: list,
+    loading: busy,
+    error,
+    refresh,
+  } = useAdminList<AdminAttendanceRow, AdminAttendanceList>(
+    "/api/admin/attendance",
+    { month, q, page, pageSize: PAGE_SIZE },
+    "출석 현황",
   );
-
-  // 조회 조건이 바뀌면 렌더 중에 로딩 표시를 켠다 (UsersClient 와 같은 '렌더 중 상태 조정' 패턴).
-  const queryKey = JSON.stringify([month, q, page]);
-  const [requestedKey, setRequestedKey] = React.useState<string | null>(null);
-  if (requestedKey !== queryKey) {
-    setRequestedKey(queryKey);
-    setBusy(true);
-  }
-
-  React.useEffect(() => {
-    void runFetch();
-  }, [runFetch]);
-
-  const refresh = React.useCallback(() => {
-    setBusy(true);
-    return runFetch();
-  }, [runFetch]);
 
   const columns: Column<AdminAttendanceRow>[] = [
     {
@@ -326,23 +279,15 @@ function FillDialog({ row, list, onClose, onDone }: FillDialogProps) {
     if (!row || !list || !check.success) return;
     setSubmitting(true);
     try {
-      const r = await fetch("/api/admin/attendance/fill", {
+      const r = await adminFetch<AdminAttendanceFillResult>("/api/admin/attendance/fill", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userId: row.userId, monthKey: list.monthKey, reason: check.data }),
+        json: { userId: row.userId, monthKey: list.monthKey, reason: check.data },
       });
-      const j = (await r.json().catch(() => null)) as FillResponse | null;
-      if (!r.ok || !j || j.ok !== true) {
-        toast({
-          variant: "destructive",
-          title: "출석 채우기 실패",
-          description: (j && j.ok === false ? j.error?.message : undefined) ?? "알 수 없는 오류",
-        });
+      if (!r.ok) {
+        toast({ variant: "destructive", title: "출석 채우기 실패", description: r.message });
         return;
       }
-      onDone(j.data);
-    } catch {
-      toast({ variant: "destructive", title: "출석 채우기 실패", description: "네트워크 오류" });
+      onDone(r.data);
     } finally {
       setSubmitting(false);
     }
