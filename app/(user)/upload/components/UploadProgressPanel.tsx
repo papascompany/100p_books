@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** 업로드 중 화면 이탈 안내 — 진행 패널 상시 문구와 이탈 확인창이 같은 뜻을 말한다. */
 export const UPLOAD_STAY_NOTICE =
-  "끝날 때까지 이 화면을 열어 두세요. 다른 화면으로 이동하거나 다른 앱·탭으로 전환하면 업로드가 중단될 수 있어요.";
+  "다른 화면으로 이동해도 업로드는 계속돼요. 다만 끝날 때까지 이 탭을 닫거나 새로고침하지 마세요. 휴대폰에서 다른 앱으로 전환하면 멈출 수 있어요.";
 
 export interface UploadProgressCounts {
   done: number;
@@ -24,7 +24,7 @@ interface Props {
 
 /**
  * 업로드 진행 패널 (2026-12-17 오너 요청) — 몇 장 중 몇 장을 올렸는지, 몇 %인지, 그리고 업로드 중에는
- * "이 화면을 떠나면 중단된다"는 안내를 상시 보여 줘 고객이 기다릴 수 있게 한다.
+ * 탭을 닫거나 새로고침하면 중단된다는 안내를 상시 보여 준다(P13 이후 화면 이동은 업로드를 끊지 않는다).
  * sticky top-16: sticky 헤더(h-14, z-40) 아래에 겹치지 않게 (UP-7).
  */
 export default function UploadProgressPanel({ total, counts, overall, uploading }: Props) {

@@ -11,18 +11,17 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import type { BookSize } from "@/lib/db/types";
 import { editorEntryHref } from "@/lib/editor/autogen";
-import { useLeaveGuard } from "@/lib/hooks/use-leave-guard";
 import { MAX_PHOTOS_PER_PROJECT } from "@/lib/image/constants";
 import {
+  countWorking,
+  decideUploadSession,
+  getUploadQueue,
   UploadQueue,
   useUploadStore,
   type ServerPhotoSeed,
 } from "@/lib/image/upload-queue";
 import { cn } from "@/lib/utils";
 import { userMessageFromJson } from "@/lib/errors/user-message";
-
-const UPLOAD_LEAVE_MESSAGE =
-  "업로드가 진행 중이에요. 지금 이 화면을 나가면 남은 사진 업로드가 중단돼요. 그래도 나갈까요?";
 
 interface UploadClientProps {
   projectId: string;
@@ -60,30 +59,44 @@ export default function UploadClient({
   const toggleSelected = useUploadStore((s) => s.toggleSelected);
   const selectAll = useUploadStore((s) => s.selectAll);
   const clearSelection = useUploadStore((s) => s.clearSelection);
+  const sessionProjectId = useUploadStore((s) => s.projectId);
+  const markResultSeen = useUploadStore((s) => s.markResultSeen);
 
   const { toast } = useToast();
-  const queueRef = useRef<UploadQueue | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [bookSizeId, setBookSizeId] = useState(initialBookSizeId);
   const [bookSizeSaving, setBookSizeSaving] = useState(false);
   const [bookSizeError, setBookSizeError] = useState<string | null>(null);
   const [topLevelError, setTopLevelError] = useState<string | null>(null);
 
-  // 프로젝트 진입 시 store 리셋(UP-3 — 이전 프로젝트 항목 잔류 방지)
-  // → 큐 인스턴스 생성 → 서버에 이미 올라간 사진을 done 항목으로 복원(UP-2).
+  // 업로드 세션 (P13) — 큐는 화면을 떠나도 계속 돈다(언마운트에서 destroy 하지 않는다).
+  //   reuse   : 같은 프로젝트를 올리는 중 → 진행 상태 그대로 이어서 보여 준다(서버 사진만 합류).
+  //   blocked : 다른 프로젝트를 올리는 중 → 그 업로드를 끊지 않고 안내만. 끝나면 fresh 로 넘어간다.
+  //   fresh   : store 리셋(UP-3) → 새 큐 → 서버에 이미 올라간 사진을 done 항목으로 복원(UP-2).
+  const blocked =
+    decideUploadSession(
+      { projectId: sessionProjectId, active: busy || countWorking(items) > 0 },
+      projectId,
+    ) === "blocked";
+
   useEffect(() => {
-    resetStore();
-    queueRef.current = new UploadQueue({ projectId });
+    if (blocked) return;
+    const state = useUploadStore.getState();
+    const decision = decideUploadSession(
+      { projectId: state.projectId, active: state.busy || countWorking(state.items) > 0 },
+      projectId,
+    );
+    if (decision === "fresh") {
+      getUploadQueue()?.destroy();
+      resetStore();
+      new UploadQueue({ projectId });
+    }
     if (serverPhotos.length > 0) {
       seedServerPhotos(serverPhotos);
     }
-    return () => {
-      queueRef.current?.destroy();
-      queueRef.current = null;
-    };
-    // serverPhotos 는 서버 렌더 시점 스냅샷 — projectId 단위로만 재실행.
+    // serverPhotos 는 서버 렌더 시점 스냅샷 — projectId(·차단 해제) 단위로만 재실행.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId]);
+  }, [projectId, blocked]);
 
   const counts = useMemo(() => {
     let done = 0,
@@ -105,10 +118,14 @@ export default function UploadClient({
   const remainingSlots = MAX_PHOTOS_PER_PROJECT - items.length;
   const allDone = items.length > 0 && counts.done === items.length;
 
-  // 업로드 진행 중 이탈 경고 (UP-6) — 새로고침·탭 닫기(beforeunload)와 헤더 링크 같은
-  // 화면 안 이동(소프트 내비게이션)을 모두 확인받는다. 확인 없이 나가면 언마운트로 큐가 취소된다.
+  // 업로드 진행 중 이탈 (UP-6 → P13) — 화면 안 이동은 이제 막지 않는다(큐가 계속 돈다).
+  // 새로고침·탭 닫기 경고(beforeunload)와 이탈 직전 complete 확정(pagehide)은 앱 전역 UploadActivity 가 맡는다.
   const uploading = busy || counts.working > 0;
-  useLeaveGuard(uploading, UPLOAD_LEAVE_MESSAGE);
+
+  // 이 화면에서 끝난 걸 봤으면 다른 화면의 "완료" 알림은 띄우지 않는다.
+  useEffect(() => {
+    if (!uploading && !blocked) markResultSeen();
+  }, [uploading, blocked, markResultSeen]);
 
   // 탭 제목에 진행률 — 다른 탭에 있어도 진행 상황이 보이게(2026-12-17 오너 요청).
   const overallPct = Math.round(overall * 100);
@@ -147,7 +164,7 @@ export default function UploadClient({
         if (retryableRef.current > 0) {
           toast({
             title: "다른 화면에 있는 동안 일부 업로드가 멈췄어요.",
-            description: "'실패한 항목만 재시도'를 눌러 이어서 올려 주세요. 끝날 때까지 이 화면을 열어 두세요.",
+            description: "'실패한 항목만 재시도'를 눌러 이어서 올려 주세요. 끝날 때까지 이 탭을 열어 두세요.",
             variant: "warning",
           });
         } else if (uploadingRef.current) {
@@ -158,19 +175,6 @@ export default function UploadClient({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [toast]);
-
-  useEffect(() => {
-    // PUT 은 끝났지만 complete 디바운스(800ms) 때문에 아직 확정 못 한 사진을
-    // 이탈 직전에 sendBeacon 으로 밀어넣는다. 없으면 storage 고아가 된다.
-    // pagehide 는 bfcache·탭 종료·iOS Safari 에서 beforeunload 보다 확실히 발화한다.
-    function onPageHide() {
-      queueRef.current?.flushCompleteOnUnload();
-    }
-    window.addEventListener("pagehide", onPageHide);
-    return () => {
-      window.removeEventListener("pagehide", onPageHide);
-    };
-  }, []);
 
   // 스크린리더용 요약 — 진행률·그리드 변화마다 읽지 않고, 한 묶음이 끝났을 때만 알린다.
   const liveSummary =
@@ -316,6 +320,26 @@ export default function UploadClient({
     } finally {
       setBookSizeSaving(false);
     }
+  }
+
+  // 다른 포토북 사진을 올리는 중 (P13) — 그 업로드를 끊지 않도록 이 화면은 안내만 한다.
+  if (blocked && sessionProjectId) {
+    const pct = Math.round(overall * 100);
+    return (
+      <div
+        role="status"
+        className="space-y-3 rounded-xl border border-amber-300/60 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        <p className="font-semibold">다른 포토북의 사진을 올리는 중이에요 ({pct}%).</p>
+        <p>
+          그 업로드가 끝나면 이 포토북에 사진을 추가할 수 있어요. 이 화면을 열어 두면 끝나는 대로
+          자동으로 바뀌어요.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/upload?projectId=${sessionProjectId}`}>올리고 있는 포토북 보기</Link>
+        </Button>
+      </div>
+    );
   }
 
   return (
