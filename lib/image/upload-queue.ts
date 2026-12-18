@@ -73,7 +73,7 @@ export interface ServerPhotoSeed {
   orderIdx: number;
 }
 
-interface UploadStoreState {
+export interface UploadStoreState {
   items: UploadItem[];
   /** 0..1 — 실패·취소를 제외한 항목들의 진행률 평균 */
   overall: number;
@@ -83,6 +83,13 @@ interface UploadStoreState {
   busy: boolean;
   /** 다중 선택된 아이템 id 집합 */
   selectedIds: Set<string>;
+  /**
+   * 지금 큐가 붙어 있는 프로젝트 (P13). 업로드 화면을 떠나도 큐는 이 프로젝트로 계속 돈다.
+   * 업로드 화면 밖의 진행 표시(UploadActivity)가 링크·문구에 쓴다.
+   */
+  projectId: string | null;
+  /** 사용자가 아직 확인하지 않은 업로드 결과가 있다 — 사진 추가·재시도 때 켜지고, 업로드 화면에서 끝난 걸 보면 꺼진다. */
+  unseenResult: boolean;
 
   addFiles: (files: File[]) => void;
   remove: (id: string) => void;
@@ -91,6 +98,8 @@ interface UploadStoreState {
   cancelAll: () => void;
   /** 프로젝트 전환/재진입 시 store 전체 초기화 (UP-3). */
   reset: () => void;
+  /** 업로드 결과를 사용자가 확인했다(업로드 화면에서 끝남을 봤거나 진행 표시를 닫음). */
+  markResultSeen: () => void;
   /** 서버에 이미 존재하는 사진을 done 항목으로 합류 — photoId 기준 중복 없이 (UP-2). */
   seedServerPhotos: (photos: ServerPhotoSeed[]) => void;
 
@@ -176,6 +185,12 @@ export const useUploadStore = create<UploadStoreState>()((set, get) => ({
   started: false,
   busy: false,
   selectedIds: new Set<string>(),
+  projectId: null,
+  unseenResult: false,
+
+  markResultSeen: () => {
+    if (get().unseenResult) set({ unseenResult: false });
+  },
 
   addFiles: (files) => {
     const existing = get().items;
@@ -196,7 +211,7 @@ export const useUploadStore = create<UploadStoreState>()((set, get) => ({
       accepted.push(item);
     });
     const next = [...existing, ...accepted];
-    set({ items: next, overall: recomputeOverall(next), started: true });
+    set({ items: next, overall: recomputeOverall(next), started: true, unseenResult: true });
     queueRef?.tick();
   },
 
@@ -250,7 +265,7 @@ export const useUploadStore = create<UploadStoreState>()((set, get) => ({
         uploadUrl: undefined,
       };
     });
-    set({ items: next, overall: recomputeOverall(next) });
+    set({ items: next, overall: recomputeOverall(next), unseenResult: true });
     queueRef?.tick();
   },
 
@@ -285,6 +300,8 @@ export const useUploadStore = create<UploadStoreState>()((set, get) => ({
       started: false,
       busy: false,
       selectedIds: new Set<string>(),
+      projectId: null,
+      unseenResult: false,
     });
   },
 
@@ -602,6 +619,12 @@ export class UploadQueue {
     this.concurrency = opts.concurrency ?? UPLOAD_CONCURRENCY;
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     queueRef = this;
+    useUploadStore.setState({ projectId: opts.projectId });
+  }
+
+  /** 이 큐가 올리는 프로젝트. */
+  get project(): string {
+    return this.projectId;
   }
 
   /** store 가 변경된 뒤 호출 — 서명 배치를 채우고, 슬롯이 비어있으면 다음 작업 시작 */
@@ -997,4 +1020,38 @@ export class UploadQueue {
       this.syncBusy();
     }
   }
+}
+
+// ─────────────────────────────────────────────────────────────
+// 업로드 세션 (P13 — 화면을 옮겨도 업로드 계속)
+// ─────────────────────────────────────────────────────────────
+
+/** 지금 살아 있는 큐(없으면 null). 업로드 화면이 언마운트돼도 큐는 남는다. */
+export function getUploadQueue(): UploadQueue | null {
+  return queueRef;
+}
+
+/** 아직 끝나지 않은(대기·변환·읽기·업로드 중) 항목 수. */
+export function countWorking(items: ReadonlyArray<{ status: string }>): number {
+  let n = 0;
+  for (const i of items) {
+    if (i.status !== "done" && i.status !== "error" && i.status !== "cancelled") n++;
+  }
+  return n;
+}
+
+export type UploadSessionDecision = "reuse" | "fresh" | "blocked";
+
+/**
+ * 업로드 화면 진입 시 큐를 어떻게 할지.
+ *   - 같은 프로젝트를 올리는 중 → reuse (진행 상태 그대로 이어서 보여 준다)
+ *   - 다른 프로젝트를 올리는 중 → blocked (그 업로드를 끊지 않는다 — 끝난 뒤 이 프로젝트로 전환)
+ *   - 그 외(쉬는 큐·큐 없음) → fresh (리셋 후 서버 사진으로 다시 채운다 — 다른 화면에서 지운 사진이 남지 않게)
+ */
+export function decideUploadSession(
+  current: { projectId: string | null; active: boolean },
+  target: string,
+): UploadSessionDecision {
+  if (!current.active || current.projectId === null) return "fresh";
+  return current.projectId === target ? "reuse" : "blocked";
 }

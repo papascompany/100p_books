@@ -1,6 +1,7 @@
 import ChromeGate from "@/components/layout/ChromeGate";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import UploadActivity from "@/components/upload/UploadActivity";
 
 export default function UserLayout({
   children,
@@ -18,6 +19,8 @@ export default function UserLayout({
       <ChromeGate>
         <Footer />
       </ChromeGate>
+      {/* 업로드 화면을 떠나도 계속되는 사진 업로드의 진행 표시 (UX P13) */}
+      <UploadActivity />
     </>
   );
 }
