@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import { userMessageFromJson } from "@/lib/errors/user-message";
+import { useUploadRefreshSignal } from "@/lib/image/use-upload-refresh";
 
 interface PhotoListItem {
   id: string;
@@ -69,6 +70,8 @@ export default function PhotoPickerDialog({
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [picking, setPicking] = useState<string | null>(null);
+  // 열려 있는 동안 이 프로젝트 사진 업로드가 끝나면 목록을 다시 받는다 (P13 후속 — 업로드는 화면 밖에서도 계속된다).
+  const uploadSignal = useUploadRefreshSignal(currentProjectId);
 
   // 열림·범위·프로젝트가 바뀌어 새로 조회할 때 로딩 표시 — effect 안 동기 setState 대신
   // 렌더 중 상태 조정 패턴(닫힐 때는 예전처럼 건드리지 않는다).
@@ -117,7 +120,7 @@ export default function PhotoPickerDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, scope, currentProjectId, toast]);
+  }, [open, scope, currentProjectId, toast, uploadSignal]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

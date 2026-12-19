@@ -55,6 +55,7 @@ import {
 import { isSelectionPanelVisible } from "@/lib/editor/panel-visibility";
 import type { LoadDocResult } from "@/lib/fabric/load-guards";
 import { useLeaveGuard } from "@/lib/hooks/use-leave-guard";
+import { useRefreshOnUpload } from "@/lib/image/use-upload-refresh";
 import type { TaggedFabricObject } from "@/lib/fabric/serialize";
 import {
   buildDefaultCoverDoc,
@@ -167,6 +168,8 @@ export default function CoverEditor({
   initialLockMessage,
 }: CoverEditorProps) {
   const router = useRouter();
+  // 다른 화면에서 이어지는 업로드가 끝나면 표지용 사진 목록(projectPhotos)을 갱신한다 (P13 후속).
+  useRefreshOnUpload(projectId);
   const stageRef = useRef<FabricStageHandle>(null);
   const [selection, setSelection] = useState<TaggedFabricObject | null>(null);
   const [canUndo, setCanUndo] = useState(false);
@@ -1469,7 +1472,8 @@ export default function CoverEditor({
         >
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {projectPhotos.map((p) => {
-              const url = photoUrls[p.id];
+              // 재렌더로 새로 들어온 사진은 아직 state 에 URL 이 없다 — 서버가 함께 내려준 URL 로 보여 준다.
+              const url = photoUrls[p.id] ?? initialPhotoUrls[p.id];
               return (
                 <li key={p.id}>
                   <button

@@ -18,6 +18,7 @@ import {
 } from "@/lib/editor/autogen";
 import { normalizeLockMessage } from "@/lib/editor/lock-ui";
 import { userMessageFromJson } from "@/lib/errors/user-message";
+import { useRefreshOnUpload } from "@/lib/image/use-upload-refresh";
 
 export interface EditorClientProps {
   projectId: string;
@@ -79,6 +80,8 @@ export default function EditorClient({
   autogenRequested,
 }: EditorClientProps) {
   const router = useRouter();
+  // 다른 화면에서 이어지는 업로드가 끝나면 사진 수·생성 버튼을 갱신한다 (P13 후속).
+  useRefreshOnUpload(projectId);
   const [pages, setPages] = useState<PageSummary[]>([]);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   /** 초기 1회 로드 전용 — true 인 동안만 PreviewGrid 가 스켈레톤을 그린다. */
