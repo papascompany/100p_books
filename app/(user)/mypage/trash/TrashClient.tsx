@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,8 @@ interface Props {
 
 export default function TrashClient({ items, purgeAfterDays }: Props) {
   const router = useRouter();
+  // window.confirm 대체 — 되돌릴 수 없는 동작이라 무엇이 사라지는지 화면 안 다이얼로그로 분명히 알린다.
+  const [confirm, confirmDialog] = useConfirm();
   const { toast } = useToast();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -80,9 +83,12 @@ export default function TrashClient({ items, purgeAfterDays }: Props) {
   async function handlePurge() {
     if (selected.size === 0) return;
     if (
-      !confirm(
-        `선택한 ${selected.size}장을 영구 삭제할까요? 이 작업은 되돌릴 수 없어요.`,
-      )
+      !(await confirm({
+        title: `사진 ${selected.size}장을 영구 삭제할까요?`,
+        description: "원본과 썸네일이 모두 지워지고, 되돌릴 수 없어요.",
+        confirmLabel: "영구 삭제",
+        destructive: true,
+      }))
     ) {
       return;
     }
@@ -246,6 +252,7 @@ export default function TrashClient({ items, purgeAfterDays }: Props) {
           })}
         </ul>
       )}
+      {confirmDialog}
     </div>
   );
 }

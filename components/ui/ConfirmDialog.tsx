@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 /**
- * 관리자 공용 확인 다이얼로그 (UX P11) — `window.confirm` 대체.
+ * 공용 확인 다이얼로그 (UX P11 관리자 → 12-19 사용자 화면까지) — `window.confirm` 대체.
  *
  *   const [confirm, confirmDialog] = useConfirm();
  *   if (!(await confirm({ title: "삭제할까요?", confirmLabel: "삭제", destructive: true }))) return;

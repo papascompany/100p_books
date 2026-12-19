@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { useConfirm } from "@/components/admin/ConfirmDialog";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import ResourceDeleteDialog from "@/components/admin/ResourceDeleteDialog";
 import UploadDropzone from "@/components/admin/UploadDropzone";
 import { Button } from "@/components/ui/button";

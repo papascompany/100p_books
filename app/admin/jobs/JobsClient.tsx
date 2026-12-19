@@ -4,7 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import DataTable, { type Column } from "@/components/admin/DataTable";
-import { useConfirm } from "@/components/admin/ConfirmDialog";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
