@@ -6,7 +6,9 @@ import { BUSINESS_INFO as LEGAL_BUSINESS_INFO } from "@/lib/legal/business-info"
 import { LegalArticle } from "../_components/LegalArticle";
 
 // NOTE: 법적 문서 — 2026-12-10 오픈 전 법률 검토(개인정보 처리방침·국외 이전 고지 포함)를 권장한다.
-// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(회사 정의, 수탁자·국외 이전·파기·선물 수신자 정보 추가).
+// 개정 이력: 2026-05-05 초판 → 2026-12-10 개정(회사 정의, 수탁자·국외 이전·파기·선물 수신자 정보 추가)
+//   → 2026-12-19 보완(선물 수신자 이메일 30일·메일 발송 기록 90일 보관 기간 명시 — 기간 단축이라 이용자에게 불리하지 않음.
+//     시행일·사전 공지 필요 여부는 법무 검토에서 확정할 것. 실제 정리: /api/cron/pii-retention, lib/privacy/retention.ts).
 // 수탁자·리전 표기는 코드/STATUS.md 기준이며, 계약상 사실과 다르면 수정해야 한다.
 
 export const metadata: Metadata = {
@@ -22,7 +24,7 @@ export const revalidate = false;
 
 export default function PrivacyPage() {
   return (
-    <LegalArticle title="개인정보 처리방침" updatedAt="2026-12-10" effectiveAt="2026-12-10">
+    <LegalArticle title="개인정보 처리방침" updatedAt="2026-12-19" effectiveAt="2026-12-10">
       <p>
         {LEGAL_BUSINESS_INFO.name}(서비스명 {LEGAL_BUSINESS_INFO.serviceName},
         이하 &ldquo;회사&rdquo;)는 「개인정보 보호법」 및 「정보통신망
@@ -126,8 +128,15 @@ export default function PrivacyPage() {
       <p>
         <strong>선물 수신자 이메일:</strong> 선물을 보낼 때 입력한 받는 분의
         이메일은 안내 메일 발송과 수령 확인 목적으로만 이용합니다. 선물 수령
-        링크는 생성 후 30일이 지나면 만료되며, 선물 기록은 위 표의 계약·결제
-        기록 보존 기간이 끝나면 함께 파기합니다.
+        링크는 생성 후 30일이 지나면 만료되며, 받는 분의 이메일과 선물 메시지는
+        선물을 수령하거나 수령 기한이 지난 날부터 30일이 지나면 파기합니다. 그
+        밖의 선물 기록은 위 표의 계약·결제 기록 보존 기간이 끝나면 함께 파기합니다.
+      </p>
+
+      <p>
+        <strong>이메일 발송 기록:</strong> 주문·가입·선물 안내 메일의 받는 분
+        이메일, 이름, 메일 본문은 발송일로부터 90일이 지나면 파기합니다. 발송
+        일시와 메일 종류 등 개인을 식별할 수 없는 발송 기록만 남깁니다.
       </p>
 
       <h2 id="section-4">4. 개인정보의 처리 위탁</h2>
