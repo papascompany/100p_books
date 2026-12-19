@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import CopyToProjectDialog from "./CopyToProjectDialog";
 import { describeTrashResult, type TrashResponseData } from "./trash-result";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { formatDateShortKst } from "@/lib/date/kst";
@@ -40,6 +41,8 @@ interface Props {
  */
 export default function PhotoLibraryClient({ photos, projects }: Props) {
   const router = useRouter();
+  // window.confirm 대체 — 화면 디자인·다크 모드·포커스 트랩을 따르는 확인 다이얼로그.
+  const [confirm, confirmDialog] = useConfirm();
   const { toast } = useToast();
 
   const [query, setQuery] = useState("");
@@ -150,9 +153,12 @@ export default function PhotoLibraryClient({ photos, projects }: Props) {
   async function handleTrash() {
     if (selected.size === 0) return;
     if (
-      !confirm(
-        `선택한 ${selected.size}장을 휴지통으로 옮길까요? 사용 중인 페이지에서는 빈 자리로 표시돼요.`,
-      )
+      !(await confirm({
+        title: `사진 ${selected.size}장을 휴지통으로 옮길까요?`,
+        description: "이 사진을 쓰는 페이지에서는 빈 자리로 표시돼요. 휴지통에서 다시 복원할 수 있어요.",
+        confirmLabel: "휴지통으로",
+        destructive: true,
+      }))
     ) {
       return;
     }
@@ -419,6 +425,7 @@ export default function PhotoLibraryClient({ photos, projects }: Props) {
           router.refresh();
         }}
       />
+      {confirmDialog}
     </div>
   );
 }

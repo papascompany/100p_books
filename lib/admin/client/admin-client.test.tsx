@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useConfirm } from "@/components/admin/ConfirmDialog";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 import { adminFetch, adminQuery } from "./admin-fetch";
 import { useAdminList, type AdminListState } from "./use-admin-list";
