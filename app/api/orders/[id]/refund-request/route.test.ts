@@ -19,6 +19,14 @@ const state = vi.hoisted(() => ({
   inserts: [] as Array<Record<string, unknown>>,
   insertError: null as null | { code: string; message: string },
   rateLimited: false,
+  alerts: [] as Array<Record<string, unknown>>,
+}));
+
+// 운영자 알림은 응답 뒤(after)에 도는 별도 모듈 — 여기서는 예약 인자만 확인한다.
+vi.mock("@/lib/orders/refund-request-alert", () => ({
+  scheduleRefundRequestAlert: (input: Record<string, unknown>) => {
+    state.alerts.push(input);
+  },
 }));
 
 vi.mock("@/lib/auth/session", () => ({
@@ -87,6 +95,7 @@ beforeEach(() => {
   state.inserts = [];
   state.insertError = null;
   state.rateLimited = false;
+  state.alerts = [];
 });
 
 describe("POST /api/orders/[id]/refund-request", () => {
@@ -97,6 +106,29 @@ describe("POST /api/orders/[id]/refund-request", () => {
     expect(state.inserts).toEqual([
       { order_id: ORDER_ID, user_id: "user-1", kind: "pre_production", category: "change_of_mind", reason: "다시 만들래요" },
     ]);
+  });
+
+  it("접수되면 운영자 알림을 예약한다(신청 본문은 넘기지 않음)", async () => {
+    state.order = { ...state.order!, toss_order_id: "100P-20261219-0001" } as typeof state.order;
+    await call({ category: "change_of_mind", reason: "개인 사정이 있어요" });
+    expect(state.alerts).toEqual([
+      {
+        requestId: "req-1",
+        orderId: ORDER_ID,
+        tossOrderId: "100P-20261219-0001",
+        kind: "pre_production",
+        category: "change_of_mind",
+      },
+    ]);
+  });
+
+  it("거절·중복이면 알림을 예약하지 않는다", async () => {
+    state.order = { ...state.order!, status: "in_production" };
+    await call({ category: "change_of_mind", reason: "x" });
+    state.order = { ...state.order!, status: "paid" };
+    state.insertError = { code: "23505", message: "duplicate key" };
+    await call({ category: "change_of_mind", reason: "x" });
+    expect(state.alerts).toHaveLength(0);
   });
 
   it("배송 완료 3일 차 불량 신청 → defect", async () => {

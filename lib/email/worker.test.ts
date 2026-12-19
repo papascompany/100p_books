@@ -605,12 +605,24 @@ describe("IMMEDIATE_SEND_GRACE_MS — 즉시 발송 호출 라우트의 maxDurat
       );
 
     expect(importers.length).toBeGreaterThan(0);
+    // lib 모듈을 거치는 간접 호출(예: lib/orders/refund-request-alert.ts — after() 로 응답 뒤 발송)은
+    // 그 모듈을 import 하는 라우트까지 한 단계 따라가 같은 기준으로 본다. 라우트가 없으면 실패.
+    const appRoutes = sourceFiles(path.join(REPO_ROOT, "app")).filter((f) => /\/route\.ts$/.test(f));
+    const routeFiles = new Set<string>();
     for (const file of importers) {
       const rel = path.relative(REPO_ROOT, file).split(path.sep).join("/");
-      // lib 모듈을 거치는 간접 호출이 생기면 그 모듈을 쓰는 라우트까지 따라가도록 이 테스트를 넓혀야 한다.
-      expect(rel, `${rel}: enqueueEmail 간접 호출 — 호출 라우트의 maxDuration 을 확인할 것`).toMatch(
-        /^app\/.+\/route\.ts$/,
-      );
+      if (/^app\/.+\/route\.ts$/.test(rel)) {
+        routeFiles.add(file);
+        continue;
+      }
+      expect(rel, `${rel}: 라우트도 lib 모듈도 아닌 곳에서 enqueueEmail 을 쓴다`).toMatch(/^lib\/.+\.ts$/);
+      const spec = `@/${rel.replace(/\.ts$/, "")}`;
+      const callers = appRoutes.filter((r) => readFileSync(r, "utf8").includes(`from "${spec}"`));
+      expect(callers.length, `${rel}: 이 모듈을 쓰는 라우트를 찾지 못했다 — 테스트를 더 넓힐 것`).toBeGreaterThan(0);
+      for (const r of callers) routeFiles.add(r);
+    }
+    for (const file of routeFiles) {
+      const rel = path.relative(REPO_ROOT, file).split(path.sep).join("/");
       const exported = readFileSync(file, "utf8").match(/export const maxDuration\s*=\s*(\d+)/);
       const seconds = Math.max(
         exported ? Number(exported[1]) : VERCEL_DEFAULT_MAX_DURATION_S,

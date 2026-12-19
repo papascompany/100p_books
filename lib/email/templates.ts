@@ -21,7 +21,8 @@ export type EmailTemplate =
   | "user.welcome"
   | "user.account_deleted"
   | "gift.received"
-  | "gift.claimed";
+  | "gift.claimed"
+  | "admin.refund_requested";
 
 export interface EmailContent {
   subject: string;
@@ -67,7 +68,27 @@ export interface GiftContext {
   projectTitle?: string;
 }
 
-export type TemplateContext = OrderContext | UserContext | GiftContext;
+/**
+ * 운영자 알림 — 고객 환불·불량 신청 접수 (P8 후속).
+ * 고객 이름·연락처·신청 본문(자유 입력)은 담지 않는다 — 메일은 전달·보관 범위가 넓어 개인정보를 줄이고,
+ * 자세한 내용은 관리자 화면(로그인 필요)에서 본다.
+ */
+export interface AdminRefundRequestContext {
+  kind: "admin_refund_request";
+  orderId: string;
+  /** 표시용 주문 번호 (toss_order_id, 없으면 주문 id) */
+  orderNumber: string;
+  /** "환불 신청" · "불량·배송 사고 신청" */
+  requestKindLabel: string;
+  /** 고객이 고른 사유 분류 라벨 */
+  categoryLabel: string;
+}
+
+export type TemplateContext =
+  | OrderContext
+  | UserContext
+  | GiftContext
+  | AdminRefundRequestContext;
 
 /** 천 단위 콤마 + "원" */
 function formatKRW(n: number | undefined): string {
@@ -373,6 +394,45 @@ function tplOrderRefunded(c: OrderContext): EmailContent {
   return { subject, text, html };
 }
 
+function tplAdminRefundRequested(c: AdminRefundRequestContext): EmailContent {
+  const subject = `[100p Books 운영] ${c.requestKindLabel} 접수 — 주문 ${c.orderNumber}`;
+  const adminHref = appUrl(`/admin/orders/${c.orderId}`);
+  const text = [
+    `고객의 ${c.requestKindLabel}이 접수됐어요. 관리자 화면에서 내용을 확인하고 처리해 주세요.`,
+    ``,
+    `· 주문 번호: ${c.orderNumber}`,
+    `· 신청 종류: ${c.requestKindLabel}`,
+    `· 사유 분류: ${c.categoryLabel}`,
+    ``,
+    `주문 화면: ${adminHref}`,
+    ``,
+    `이 메일은 관리자 계정으로 자동 발송됐어요. 고객 정보와 신청 내용은 관리자 화면에서만 볼 수 있어요.`,
+  ].join("\n");
+  const html = htmlShell({
+    preheader: `${c.requestKindLabel} 접수 — 주문 ${c.orderNumber}`,
+    heading: `${c.requestKindLabel}이 접수됐어요`,
+    bodyHtml: [
+      `<p style="margin:0 0 12px 0;">관리자 화면에서 내용을 확인하고 처리해 주세요.</p>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;border-collapse:collapse;background:#faf9f5;border-radius:8px;">`,
+      [
+        ["주문 번호", c.orderNumber],
+        ["신청 종류", c.requestKindLabel],
+        ["사유 분류", c.categoryLabel],
+      ]
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:8px 14px;color:#7d7666;font-size:13px;width:120px;">${escapeHtml(k!)}</td><td style="padding:8px 14px;font-size:14px;font-weight:500;color:#2b2b2b;">${escapeHtml(v!)}</td></tr>`,
+        )
+        .join(""),
+      `</table>`,
+      `<p style="margin:0;color:#7d7666;font-size:12px;">고객 정보와 신청 내용은 관리자 화면에서만 볼 수 있어요.</p>`,
+    ].join(""),
+    ctaLabel: "주문 화면에서 확인하기",
+    ctaHref: adminHref,
+  });
+  return { subject, text, html };
+}
+
 function tplUserWelcome(c: UserContext): EmailContent {
   const subject = `[100p Books] 100p Books 에 오신 걸 환영해요`;
   const text = [
@@ -533,6 +593,8 @@ export function renderEmailTemplate(
       return tplGiftReceived(asGift(context));
     case "gift.claimed":
       return tplGiftClaimed(asGift(context));
+    case "admin.refund_requested":
+      return tplAdminRefundRequested(asAdminRefundRequest(context));
     default: {
       // unreachable — TS exhaustiveness
       const _x: never = template;
@@ -554,6 +616,15 @@ function asUser(c: TemplateContext): UserContext {
   if (c.kind !== "user") {
     throw new Error(
       `이 템플릿은 UserContext 가 필요합니다 (받은 kind: ${c.kind}).`,
+    );
+  }
+  return c;
+}
+
+function asAdminRefundRequest(c: TemplateContext): AdminRefundRequestContext {
+  if (c.kind !== "admin_refund_request") {
+    throw new Error(
+      `이 템플릿은 AdminRefundRequestContext 가 필요합니다 (받은 kind: ${c.kind}).`,
     );
   }
   return c;

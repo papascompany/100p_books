@@ -12,6 +12,7 @@ import {
   decideRefundRequest,
   REFUND_REASON_MAX,
 } from "@/lib/orders/refund-request";
+import { scheduleRefundRequestAlert } from "@/lib/orders/refund-request-alert";
 import { enforceRateLimit, rateLimitHeaders } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ const BodySchema = z.object({
  *   - 그 밖(결제 대기·제작 중·취소·환불·기간 경과) → 409
  * 주문당 처리 대기 신청은 1건(DB 부분 유니크 인덱스) — 중복은 409 REFUND_REQUEST_EXISTS.
  * 쓰기는 service_role(refund_requests 는 사용자 세션 쓰기 권한 없음, 0034).
+ * 접수되면 운영자(관리자 전원)에게 알림 메일을 대기열에 넣는다 — lib/orders/refund-request-alert.ts.
  */
 export async function POST(req: Request, props: RouteCtx) {
   const params = await props.params;
@@ -75,7 +77,7 @@ export async function POST(req: Request, props: RouteCtx) {
     const supabase = await createServerSupabase();
     const { data: order, error: orderErr } = await supabase
       .from("orders")
-      .select("id, user_id, status, shipped_at, delivered_at")
+      .select("id, user_id, status, shipped_at, delivered_at, toss_order_id")
       .eq("id", orderId)
       .maybeSingle();
     if (orderErr) return fail("ORDER_QUERY_FAILED", "주문을 불러오지 못했어요.", 500);
@@ -120,6 +122,15 @@ export async function POST(req: Request, props: RouteCtx) {
       console.error("[orders/refund-request] 신청 저장 실패", { orderId, code: insErr.code });
       return fail("REFUND_REQUEST_FAILED", "신청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.", 500);
     }
+
+    // 운영자 알림 메일 — 응답 뒤에 대기열로(실패해도 신청은 접수된 상태).
+    scheduleRefundRequestAlert({
+      requestId: inserted.id as string,
+      orderId,
+      tossOrderId: (order.toss_order_id as string | null) ?? null,
+      kind: decision.requestKind,
+      category: category as RefundRequestCategory,
+    });
 
     return ok({
       requestId: inserted.id as string,

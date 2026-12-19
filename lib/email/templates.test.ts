@@ -117,3 +117,28 @@ describe("renderEmailTemplate — gift.received 링크 경로", () => {
     expect(out.html).not.toContain("/gifts/");
   });
 });
+
+describe("renderEmailTemplate — admin.refund_requested (P8 후속)", () => {
+  const ctx = {
+    kind: "admin_refund_request" as const,
+    orderId: "00000000-0000-0000-0000-0000000000aa",
+    orderNumber: "100P-<1>",
+    requestKindLabel: "환불 신청",
+    categoryLabel: "단순 변심",
+  };
+
+  it("주문 번호·종류·사유 분류와 관리자 주문 링크를 담는다", () => {
+    const r = renderEmailTemplate("admin.refund_requested", ctx);
+    expect(r.subject).toContain("환불 신청 접수");
+    expect(r.subject).toContain("100P-<1>");
+    expect(r.text).toContain("· 사유 분류: 단순 변심");
+    expect(r.text).toContain(`/admin/orders/${ctx.orderId}`);
+    expect(r.html).toContain(`/admin/orders/${ctx.orderId}`);
+    expect(r.html).toContain("100P-&lt;1&gt;"); // HTML 이스케이프
+    expect(r.html).not.toContain("100P-<1>");
+  });
+
+  it("다른 컨텍스트로 부르면 던진다", () => {
+    expect(() => renderEmailTemplate("admin.refund_requested", orderCtx)).toThrow();
+  });
+});
