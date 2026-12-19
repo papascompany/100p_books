@@ -8,10 +8,10 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-19 — PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-19 — PR #72 사용자 화면 확인창 공용 다이얼로그·resend 6.50·원격 브랜치 정리(§0-50) · PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
-> 운영 빌드: `cd13002`(2026-12-19, PR #71 화면 밖에서 끝난 업로드 사진을 편집기에 바로 반영 — P13 후속, §0-49) · `a53e258`(2026-12-18, PR #70 의존성 patch 묶음 next 16.5.3 + P11 마무리 — 주문 상세 확인창·출석 화면 공용 훅, §0-48) · `110145b`(2026-12-18, PR #69 UX P13 — 화면을 옮겨도 사진 업로드 계속 + 전역 진행 표시, §0-47) · `73d4ee6`(2026-12-17, PR #68 업로드 진행 패널·이탈 안내 + 관리자 공용화 P11·감사 로그·할인 사용 내역 P14, §0-46) · `d72298f`(2026-12-17, PR #67 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·"Untitled", §0-45) · `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
+> 운영 빌드: `20e6c3d`(2026-12-19, PR #72 휴지통·사진 보관함 확인창 → 공용 다이얼로그 + resend 6.50, §0-50) · `cd13002`(2026-12-19, PR #71 화면 밖에서 끝난 업로드 사진을 편집기에 바로 반영 — P13 후속, §0-49) · `a53e258`(2026-12-18, PR #70 의존성 patch 묶음 next 16.5.3 + P11 마무리 — 주문 상세 확인창·출석 화면 공용 훅, §0-48) · `110145b`(2026-12-18, PR #69 UX P13 — 화면을 옮겨도 사진 업로드 계속 + 전역 진행 표시, §0-47) · `73d4ee6`(2026-12-17, PR #68 업로드 진행 패널·이탈 안내 + 관리자 공용화 P11·감사 로그·할인 사용 내역 P14, §0-46) · `d72298f`(2026-12-17, PR #67 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·"Untitled", §0-45) · `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
@@ -26,6 +26,14 @@
 ---
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-17)
+
+### 0-50. 사용자 화면 확인창 공용 다이얼로그화 + resend 6.50 + 원격 브랜치 정리 (2026-12-19) — PR #72 `20e6c3d` squash 병합(PR CI 5체크 통과, main CI `50448901968` 3잡 success, 운영 배포 `dpl_J3QousLLEm5eHQ2rJ1r1g8KLQXf8` Ready — `/`·`/api/health` 200, `/mypage/trash`·`/mypage/photos` 비로그인 307) · 마이그레이션 없음
+- **ConfirmDialog 공용화**: `components/admin/ConfirmDialog.tsx` → `components/ui/ConfirmDialog.tsx`(동작 불변, 관리자 7곳 import 경로만).
+- **사용자 화면 `window.confirm` 교체**: 휴지통 영구 삭제(원본·썸네일 삭제·되돌릴 수 없음 안내, purge 라우트의 storage 삭제 확인) · 사진 보관함 휴지통 이동(빈 자리 표시·복원 가능 안내). 남은 `window.confirm` 은 편집기 "저장하지 않고 나가기" 2곳(브라우저 이탈 흐름에 묶여 유지).
+- **resend** 6.48.0 → 6.50.0. `pnpm audit --prod` 0건.
+- **원격 브랜치 정리**: PR #66~#71 의 병합 완료 브랜치 6개 삭제(각 원격 tip 이 PR head 와 일치 확인 후), #72 는 병합 시 삭제 → 원격은 `main` 만.
+- **검증**: typecheck 0 · lint 0/0 · vitest 128 files 1,848 / 1 skip(신규 2 — TrashClient 취소/확인·window.confirm 미사용) · build · test:pdf 5(baseline 불변) · e2e 12 · a11y 25 · gitleaks no leaks.
+- **미확인**: 로그인 상태 실제 확인(마이페이지 사진 보관함·휴지통 확인창) — 오너.
 
 ### 0-49. 화면 밖에서 끝난 업로드 사진을 편집기에 바로 반영 (P13 후속, 2026-12-19) — PR #71 `cd13002` squash 병합(PR CI 5체크 통과, main CI `50446827984` 3잡 success, 운영 배포 `dpl_GM2frLd3Cc2JeQXPGySGXwaR4dqV` Ready — `/`·`/api/health` 200, `/upload`·`/projects` 비로그인 307) · 마이그레이션 없음
 - **문제**: P13 으로 업로드가 화면 밖에서도 계속되지만, 편집 화면은 진입 시점 서버 데이터라 그 뒤에 끝난 사진이 새로고침 전까지 안 보였다.
@@ -1477,7 +1485,7 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = cd13002 (2026-12-19, PR #71 편집기 사진 자동 갱신 — 그 아래 #70 의존성 patch·P11 마무리) — 원격 브랜치 feat/p8-refund-request-timeline·feat/editor-ux-2-4·feat/upload-progress-admin-p11-p14·feat/p13-upload-continues·chore/deps-patch-p11-finish·feat/editor-photos-live-refresh 남음(병합 완료) (§0-49)
+운영 빌드:  main = 20e6c3d (2026-12-19, PR #72 사용자 화면 확인창·resend 6.50 — 그 아래 #71 편집기 사진 자동 갱신) — 원격 브랜치는 main 만(병합 완료 브랜치 정리, §0-50)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.5.3 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.3 2026-12-18 §0-48). pnpm audit --prod 0건(12-18 — exceljs 제거 §0-43 이후)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
@@ -1605,7 +1613,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 | @napi-rs/canvas | `1.0.13` | 1.0.13 | 1.0.13 2026-10-27(§0-27, 1.1 보류 §0-34) · 2026-09-28(§0-15) — 그림자가 Chromium 과 일치(인쇄 그림자 짙어짐은 의도) |
 | @supabase/ssr · supabase-js | `0.12.7` · `2.120.1` | 0.12.7 · 2.120.1 | 2026-09-28(§0-15) — 쿠키 `getAll/setAll`, Database 타입 GenericSchema 화. 카카오 OAuth 실제 왕복 1회 확인은 오너 대기 |
 | pdf-lib | `^1.17.1` | 1.17.1 | 최신 |
-| resend | `^6.48.0` | 6.48.0 | 2026-12-18(§0-48) — 실제 발송 미확인(Resend 키 미설정) |
+| resend | `^6.50.0` | 6.50.0 | 2026-12-19(§0-50) — 실제 발송 미확인(Resend 키 미설정) |
 | zod | `^4.6.7` | 4.6.7 | 2026-10-12 v4(§0-23). `z.record` 는 키 스키마 필수 · `.uuid()` 는 RFC 엄격 |
 | zustand | `^5.1.0` | 5.1.0 | 2026-10-12 v5. selector 는 참조 안정 값만 반환할 것(새 객체 반환 시 무한 렌더 — `useShallow`) |
 | sharp | `^0.35.6` | **0.35.6** | 2026-09-17 승격(SEC-1). vips 8.18.6 / heif 1.23.2. `next` 가 따로 끌어오지 않는다 |
