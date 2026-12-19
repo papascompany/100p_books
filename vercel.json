@@ -40,6 +40,9 @@
     },
     "app/api/cron/reap-pdf-jobs/route.ts": {
       "maxDuration": 60
+    },
+    "app/api/cron/pii-retention/route.ts": {
+      "maxDuration": 60
     }
   },
   "crons": [
@@ -66,6 +69,10 @@
     {
       "path": "/api/cron/reap-pdf-jobs",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/pii-retention",
+      "schedule": "30 18 * * *"
     }
   ],
   "headers": [

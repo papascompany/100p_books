@@ -1,4 +1,5 @@
 import type { EmailJob } from "@/lib/db/types";
+import { isRedactedEmail } from "@/lib/privacy/retention";
 
 /**
  * 이메일 잡 재시도·복구 정책 — 순수 함수(DB·SDK 의존 없음). 워커(lib/email/worker.ts)와
@@ -71,15 +72,27 @@ export function isStaleSending(job: JobState, nowMs: number): boolean {
 
 export type AdminEmailRetryDecision =
   | { ok: true; staleSending: boolean }
-  | { ok: false; code: "ALREADY_SENT" | "IN_PROGRESS"; message: string };
+  | { ok: false; code: "ALREADY_SENT" | "IN_PROGRESS" | "EMAIL_REDACTED"; message: string };
 
 /**
  * 관리자 재시도 허용 여부.
  *   - sent → 거절(중복 발송 방지).
  *   - sending → 오래된 것(발송 호출이 죽음)만 허용, 진행 중이면 거절.
  *   - pending·failed·cancelled → 허용.
+ *   - 보관 기간이 지나 가린 잡 → 거절(받는 주소가 없다).
  */
-export function decideAdminEmailRetry(job: JobState, nowMs: number): AdminEmailRetryDecision {
+export function decideAdminEmailRetry(
+  job: JobState & { to_email?: string | null },
+  nowMs: number,
+): AdminEmailRetryDecision {
+  // 보관 기간이 지나 받는 주소·본문을 가린 잡(lib/privacy/retention.ts)은 다시 보낼 수 없다.
+  if (isRedactedEmail(job.to_email)) {
+    return {
+      ok: false,
+      code: "EMAIL_REDACTED",
+      message: "보관 기간(90일)이 지나 받는 주소와 본문을 지운 메일이라 다시 보낼 수 없습니다.",
+    };
+  }
   if (job.status === "sent") {
     return { ok: false, code: "ALREADY_SENT", message: "이미 발송 완료된 잡입니다." };
   }
