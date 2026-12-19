@@ -8,7 +8,7 @@
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-19 — PR #73 환불·불량 신청 관리자 알림 메일(§0-51) · PR #72 사용자 화면 확인창 공용 다이얼로그·resend 6.50·원격 브랜치 정리(§0-50) · PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-19 — PR #74 개인정보 보관 기간 정리 cron(선물 수신자 이메일 30일·메일 기록 90일, §0-52) · PR #73 환불·불량 신청 관리자 알림 메일(§0-51) · PR #72 사용자 화면 확인창 공용 다이얼로그·resend 6.50·원격 브랜치 정리(§0-50) · PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
 > 운영 빌드: `09a121d`(2026-12-19, PR #73 환불·불량 신청 접수 시 관리자 알림 메일 — P8 후속, §0-51) · `20e6c3d`(2026-12-19, PR #72 휴지통·사진 보관함 확인창 → 공용 다이얼로그 + resend 6.50, §0-50) · `cd13002`(2026-12-19, PR #71 화면 밖에서 끝난 업로드 사진을 편집기에 바로 반영 — P13 후속, §0-49) · `a53e258`(2026-12-18, PR #70 의존성 patch 묶음 next 16.5.3 + P11 마무리 — 주문 상세 확인창·출석 화면 공용 훅, §0-48) · `110145b`(2026-12-18, PR #69 UX P13 — 화면을 옮겨도 사진 업로드 계속 + 전역 진행 표시, §0-47) · `73d4ee6`(2026-12-17, PR #68 업로드 진행 패널·이탈 안내 + 관리자 공용화 P11·감사 로그·할인 사용 내역 P14, §0-46) · `d72298f`(2026-12-17, PR #67 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·"Untitled", §0-45) · `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
@@ -26,6 +26,13 @@
 ---
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-17)
+
+### 0-52. 개인정보 보관 기간 정리 cron (2026-12-19) — PR #74 `1d69f1c` squash 병합(PR CI 5체크 통과, main CI `50455247404` success, 운영 배포 `dpl_4EZ8nvWJaer8cpkqd38a2WUnF3kj` Ready — `/`·`/api/health`·`/privacy` 200, `/api/cron/pii-retention` 무인증 401) · 마이그레이션 없음
+- **결정(대표님, 12-19)**: 선물 받는 사람 이메일·메시지는 수령 또는 수령 기한(expires_at) 후 **30일**, 메일 기록(받는 주소·이름·본문·템플릿 변수)은 생성 후 **90일**에 가린다. 방침 문구도 반영.
+- **변경**: `lib/privacy/retention.ts`(기간 상수·가림 패치·`REDACTED_EMAIL = redacted@redacted.invalid`) · `/api/cron/pii-retention`(매일 18:30 UTC = 03:30 KST, 테이블별 배치 500, `?dryRun=1`) · 관리자 메일 재시도는 가린 잡을 `EMAIL_REDACTED`(409)로 거절 · `/privacy` 3절 두 문장 추가(최종 수정일 12-19, 시행일 12-10 유지).
+- **안전장치**: 행은 지우지 않고 값만 가림(선물 기록은 계약·결제 5년 보존). 수령 가능한 선물·`pending`·`sending` 메일은 대상 아님, 메일 UPDATE 는 상태 조건 재확인. 가린 주소가 "처리됨" 표시 겸용이라 재실행 멱등.
+- **검증**: vitest 131 files · 1,865 / 1 skip(신규 9 — 필터를 실제 평가하는 인메모리 테이블로 가림·비가림 양방향 고정) · build · pdf 5 · e2e 12 · a11y 25 · gitleaks clean.
+- **남은 것(대표님)**: `/privacy` 문구 법무 검토(`/refund` 와 함께, 시행일·사전 공지 여부 포함) · 원하면 첫 실행(12-20 03:30 KST) 전에 `?dryRun=1` 로 대상 건수 확인. 첫 실행부터 운영 값이 되돌릴 수 없게 바뀐다.
 
 ### 0-51. 환불·불량 신청 접수 시 관리자 알림 메일 (P8 후속, 2026-12-19) — PR #73 `09a121d` squash 병합(PR CI 5체크 통과, main CI `50452232962` 3잡 success, 운영 배포 `dpl_E3YtsVmYWpQie6T4SAz9Xv1hoE4B` Ready — `/`·`/api/health` 200, `/mypage/orders` 비로그인 307) · 마이그레이션 없음
 - **변경**: 템플릿 `admin.refund_requested`(주문 번호·신청 종류·사유 분류·관리자 주문 링크만 — 고객 이름·연락처·신청 본문 제외) · `lib/orders/refund-request-alert.ts`(활성 관리자 전원 `profiles.role='admin'`·탈퇴 제외·이메일 중복 제거 → `enqueueEmail`, `after()` 로 응답 뒤 실행, throw 없음) · `POST /api/orders/[id]/refund-request` 접수 성공 시에만 예약(`toss_order_id` 조회 추가).
@@ -1491,15 +1498,15 @@ Core Web Vitals(LCP/CLS/INP-대용 TBT) 모두 통과. Speed Index/TTI 는 클�
 ## 현재 배포 상태
 
 ```
-운영 빌드:  main = 09a121d (2026-12-19, PR #73 환불 신청 관리자 알림 메일 — 그 아래 #72 사용자 화면 확인창) — 원격 브랜치는 main 만 (§0-51)
+운영 빌드:  main = 1d69f1c (2026-12-19, PR #74 개인정보 보관 기간 정리 cron — 그 아래 #73 환불 신청 관리자 알림 메일) — 원격 브랜치는 main 만 (§0-52)
 Node.js:  26.x (2026-11-23 전환 — engines 26.x · .nvmrc 26 · CI 26, §0-40. Vercel 대시보드 설정은 24.x 로 남아 경고만)
 Next.js:  16.5.3 / React 19.3.1  (2026-09-21 16.x 전환 — §0-12, 16.5.3 2026-12-18 §0-48). pnpm audit --prod 0건(12-18 — exceljs 제거 §0-43 이후)
           proxy.ts(Node.js 런타임, 2026-09-28 전환) · Turbopack 빌드
 Supabase: vprifnztvlduhpuwgdau (Seoul / papascompany org)
 Vercel:   yohans-projects-de3234df / icn1 리전
 DB 마이그레이션: 0001 ~ 0033 운영 적용 (0029: 2026-07-31 / 0030: 2026-08-09 / 0031: 2026-08-11 / 0032·0033: 2026-09-28)
-Cron (6종, 전부 활성): process-emails */5 · attendance-reset 0 15 · storige-retention 0 18 ·
-                    orphan-photos 0 20 · expire-pending-orders 30 * · reap-pdf-jobs */10 (UTC)
+Cron (7종, 전부 활성): process-emails */5 · attendance-reset 0 15 · storige-retention 0 18 ·
+                    pii-retention 30 18 · orphan-photos 0 20 · expire-pending-orders 30 * · reap-pdf-jobs */10 (UTC)
                     전부 Bearer CRON_SECRET 필요(미설정이면 fail-closed)
 정적 라우트:    /terms, /privacy, /refund, /offline, /robots.txt, /sitemap.xml, /_not-found, /opengraph-image.png, /twitter-image.png
 PWA Service Worker: CACHE_NAME v4 (2026-10-05 — `_next/static` 는 2xx·비-HTML 만 캐시, §0-18)
