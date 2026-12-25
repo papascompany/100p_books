@@ -630,6 +630,11 @@ export interface DeleteResult {
   status: number;
   /** 삭제 API 미지원(405/501, 또는 `FILE_NOT_FOUND` 가 아닌 404 = 라우트 없음)으로 판단되면 false. */
   supported: boolean;
+  /**
+   * 403 `FILE_SITE_UNASSIGNED` — 소유 사이트가 기록되지 않은 옛 파일이라 Storige 가 삭제를 거부했다
+   * (2026-12-25 Storige 변경). 다시 시도해도 같은 결과이므로 재시도 대상이 아니다. 해당할 때만 true 로 붙는다.
+   */
+  siteUnassigned?: true;
 }
 
 /**
@@ -639,6 +644,7 @@ export interface DeleteResult {
  * 이 코드가 없다.
  */
 const STORIGE_FILE_NOT_FOUND = "FILE_NOT_FOUND";
+const STORIGE_FILE_SITE_UNASSIGNED = "FILE_SITE_UNASSIGNED";
 
 /**
  * DELETE {BASE}/files/{fileId}/external (best-effort).
@@ -669,6 +675,9 @@ export async function deleteFile(fileId: string): Promise<DeleteResult> {
   }
   if (resp.status === 405 || resp.status === 501) {
     return { ok: false, status: resp.status, supported: false };
+  }
+  if (resp.status === 403 && bodyCode(await safeText(resp)) === STORIGE_FILE_SITE_UNASSIGNED) {
+    return { ok: false, status: 403, supported: true, siteUnassigned: true };
   }
   return { ok: false, status: resp.status, supported: true };
 }
@@ -702,15 +711,18 @@ export function isNotS3Body(body: string): boolean {
 }
 
 function isFileNotFoundBody(body: string): boolean {
+  return bodyCode(body) === STORIGE_FILE_NOT_FOUND;
+}
+
+/** Storige 오류 본문의 `code` (JSON 이 아니거나 없으면 null). */
+function bodyCode(body: string): string | null {
   try {
     const parsed: unknown = JSON.parse(body);
-    return (
-      typeof parsed === "object" &&
-      parsed !== null &&
-      (parsed as { code?: unknown }).code === STORIGE_FILE_NOT_FOUND
-    );
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const code = (parsed as { code?: unknown }).code;
+    return typeof code === "string" ? code : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

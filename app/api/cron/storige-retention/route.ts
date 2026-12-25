@@ -30,6 +30,10 @@ export const maxDuration = 60;
  *   - delete 성공/이미없음(404) 일 때만 DB 컬럼 NULL 처리.
  *   - 삭제 API 미지원(405·501) 은 failedFiles 로 집계하고 DB 참조를 그대로 둔다
  *     (참조를 지우면 R2 파일이 영구 고아가 되므로 — 운영자 협의 대상).
+ *   - 403 FILE_SITE_UNASSIGNED(소유 사이트 기록 없는 옛 파일, 2026-12-25 Storige 변경)는 재시도해도
+ *     같은 결과라 failedFiles·unassignedFiles 로 집계하고, fileId 를 감사 로그(`storige.delete_unassigned`)에
+ *     남긴 뒤 DB 참조를 비운다 — 남겨 두면 같은 행이 delivered_at 순 배치 앞자리를 계속 차지해
+ *     뒤 주문의 정리가 막힌다. 감사 로그의 fileId 목록을 Storige 에 보내 처리한다.
  */
 export async function GET(req: Request) {
   try {
@@ -70,6 +74,33 @@ export async function GET(req: Request) {
     let cleared = 0;
     let deletedFiles = 0;
     let failedFiles = 0;
+    let unassignedFiles = 0;
+
+    // 소유 사이트 미기록 파일: 감사 로그에 남긴 뒤에만 참조를 비운다(기록 실패 시 참조 유지 → 다음 run 재시도).
+    const recordUnassigned = async (orderId: string, kind: "cover" | "interior", fileId: string) => {
+      const { error: logErr } = await (
+        admin as unknown as {
+          from: (t: "audit_logs") => {
+            insert: (v: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+          };
+        }
+      )
+        .from("audit_logs")
+        .insert({
+          actor_id: null,
+          actor_email: "system:cron/storige-retention",
+          action: "storige.delete_unassigned",
+          target_type: "order",
+          target_id: orderId,
+          details: { kind, fileId, storigeCode: "FILE_SITE_UNASSIGNED" },
+        });
+      if (logErr) {
+        console.warn(`[cron/storige-retention] 감사 로그 기록 실패 ${orderId} ${kind}: ${logErr.message}`);
+        return false;
+      }
+      console.warn(`[cron/storige-retention] FILE_SITE_UNASSIGNED order=${orderId} ${kind} fileId=${fileId}`);
+      return true;
+    };
 
     for (const o of orders) {
       scanned += 1;
@@ -88,6 +119,13 @@ export async function GET(req: Request) {
           deletedFiles += 1;
         } else {
           failedFiles += 1;
+          if (r.siteUnassigned) {
+            unassignedFiles += 1;
+            if (await recordUnassigned(o.id, "cover", o.storige_cover_file_id)) {
+              patch.storige_cover_file_id = null;
+              clearedCover = true;
+            }
+          }
         }
       } else {
         clearedCover = true; // 이미 없음
@@ -101,6 +139,13 @@ export async function GET(req: Request) {
           deletedFiles += 1;
         } else {
           failedFiles += 1;
+          if (r.siteUnassigned) {
+            unassignedFiles += 1;
+            if (await recordUnassigned(o.id, "interior", o.storige_interior_file_id)) {
+              patch.storige_interior_file_id = null;
+              clearedInterior = true;
+            }
+          }
         }
       } else {
         clearedInterior = true;
@@ -122,6 +167,7 @@ export async function GET(req: Request) {
       cleared,
       deletedFiles,
       failedFiles,
+      unassignedFiles,
       durationMs: Date.now() - start,
     });
   } catch (err) {
