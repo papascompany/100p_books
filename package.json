@@ -33,7 +33,7 @@
     "@tosspayments/payment-sdk": "^1.9.3",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
-    "@vercel/functions": "^4.0.5",
+    "@vercel/functions": "^4.0.7",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
