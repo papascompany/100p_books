@@ -610,10 +610,12 @@ read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https:/
 |---|---|---|---|
 | `gifts` | 수령(`claimed_at`) 또는 수령 기한(`expires_at`) 후 30일 | `recipient_email` → `redacted@redacted.invalid`, `message` → null | 발신자·주문·상태·일시 |
 | `email_jobs` | 생성 후 90일, `sent`·`failed`·`cancelled` 만 | `to_email`(위 주소)·`to_name`·`body_text`·`body_html`·`context` | `template`·`subject`·`status`·`sent_at` |
+| `audit_logs` (2026-12-25 추가) | 생성 후 1년 | `ip_address`·`user_agent` → null | 관리자·작업·대상·`details`·일시 |
 
 - **되돌릴 수 없다.** 행은 지우지 않고 값만 바꾼다. 테이블별 한 번에 500행, 남은 분량은 다음 날 이어서 처리한다(응답 `more: true`).
 - 가려진 메일은 관리자 화면 재시도가 `EMAIL_REDACTED`(409)로 거절된다 — 정상 동작이다.
 - 보관 기간을 바꾸려면 `lib/privacy/retention.ts` 상수와 `/privacy` 문구를 **함께** 고친다(방침과 실제가 어긋나면 안 된다).
+  감사 로그는 관리자(직원) 접속 정보라 고객용 `/privacy` 에는 적지 않는다(12-25 대표님 결정 1년).
 
 대상 건수 확인(바꾸지 않는다). `CRON_SECRET` 은 Vercel → Settings → Environment Variables 에서 확인:
 
@@ -621,9 +623,9 @@ read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https:/
 read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https://100pbooks.vercel.app/api/cron/pii-retention?dryRun=1" | python3 -m json.tool
 ```
 
-응답의 `giftsMatched`·`emailJobsMatched` 가 다음 실행에서 가릴 건수다. 401 `UNAUTHORIZED` 는 값이 틀린 경우다.
+응답의 `giftsMatched`·`emailJobsMatched`·`auditLogsMatched` 가 다음 실행에서 가릴 건수다. 401 `UNAUTHORIZED` 는 값이 틀린 경우다.
 
-**실행 로그**(2026-12-25 추가): 매 실행 Vercel 런타임 로그에 `[cron/pii-retention] gifts=가림/대상 email_jobs=가림/대상 more=…` 한 줄이 남는다(건수만, 개인정보 없음).
+**실행 로그**(2026-12-25 추가): 매 실행 Vercel 런타임 로그에 `[cron/pii-retention] gifts=가림/대상 email_jobs=가림/대상 audit_logs=가림/대상 more=…` 한 줄이 남는다(건수만, 개인정보 없음).
 dryRun 이면 `dryRun ` 이 앞에 붙고 가림 수는 0 이다. 실패는 `[cron/pii-retention] 실패 <코드>: <메시지>` warn 한 줄. 런타임 로그에서 `cron/pii-retention` 으로 검색한다.
 
 > 2026-12-19~25 실행분은 이 로그가 생기기 전이라 기록이 없다(로그 검색 0건, 12-25 확인). 그 기간 처리 여부는 dryRun(남은 대상 0 이면 처리됨)으로만 확인할 수 있다.

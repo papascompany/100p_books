@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { decideAdminEmailRetry } from "@/lib/email/retry-policy";
 
 import {
+  AUDIT_LOG_NETWORK_RETENTION_DAYS,
   EMAIL_JOB_RETENTION_DAYS,
   GIFT_RECIPIENT_RETENTION_DAYS,
   isRedactedEmail,
@@ -10,10 +11,11 @@ import {
   retentionCutoffIso,
 } from "./retention";
 
-describe("개인정보 보관 기간 (12-19 결정)", () => {
+describe("개인정보 보관 기간 (12-19·12-25 결정)", () => {
   it("선물 이메일 30일 · 메일 기록 90일", () => {
     expect(GIFT_RECIPIENT_RETENTION_DAYS).toBe(30);
     expect(EMAIL_JOB_RETENTION_DAYS).toBe(90);
+    expect(AUDIT_LOG_NETWORK_RETENTION_DAYS).toBe(365);
   });
 
   it("cutoff 는 now - N일", () => {
