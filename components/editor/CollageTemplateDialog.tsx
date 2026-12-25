@@ -158,7 +158,7 @@ export default function CollageTemplateDialog({
                   key={meta.id}
                   type="button"
                   onClick={() => handleSelect(meta.id)}
-                  className="flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <span
                     className="block aspect-square w-full overflow-hidden rounded-md border border-border/60 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"

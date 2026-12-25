@@ -204,7 +204,7 @@ export default async function SharePage(props: PageProps) {
       <main className="container max-w-4xl py-10 md:py-14">
         {/* 표지 카드 */}
         <section aria-labelledby="cover-heading" className="mb-10">
-          <div className="overflow-hidden rounded-2xl border border-hairline bg-gradient-to-br from-coral-50 via-peach to-white shadow-soft dark:from-coral-950/20 dark:via-coral-950/10 dark:to-card">
+          <div className="overflow-hidden rounded-2xl border border-hairline bg-linear-to-br/srgb from-coral-50 via-peach to-white shadow-soft dark:from-coral-950/20 dark:via-coral-950/10 dark:to-card">
             <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
               {/* 아이콘 */}
               <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-coral shadow-soft-lg sm:size-20">
@@ -217,7 +217,7 @@ export default async function SharePage(props: PageProps) {
                 </p>
                 <h1
                   id="cover-heading"
-                  className="mt-1 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl"
+                  className="mt-1 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl sm:leading-9"
                 >
                   {project.title}
                 </h1>
@@ -296,13 +296,13 @@ export default async function SharePage(props: PageProps) {
                     )}
 
                     {/* 페이지 번호 배지 */}
-                    <div className="absolute bottom-2 left-2 rounded-md bg-black/50 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                    <div className="absolute bottom-2 left-2 rounded-md bg-black/50 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
                       {page.pageNo}p
                     </div>
 
                     {/* 콜라주 페이지면 추가 사진 힌트 */}
                     {pagePhotos.length > 1 && (
-                      <div className="absolute bottom-2 right-2 rounded-md bg-black/50 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                      <div className="absolute bottom-2 right-2 rounded-md bg-black/50 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
                         +{pagePhotos.length - 1}
                       </div>
                     )}
@@ -315,7 +315,7 @@ export default async function SharePage(props: PageProps) {
 
         {/* 하단 CTA */}
         <section className="mt-14">
-          <div className="overflow-hidden rounded-2xl border border-hairline bg-gradient-to-br from-coral-50 via-peach/50 to-white p-8 shadow-soft dark:from-coral-950/30 dark:via-coral-950/20 dark:to-background">
+          <div className="overflow-hidden rounded-2xl border border-hairline bg-linear-to-br/srgb from-coral-50 via-peach/50 to-white p-8 shadow-soft dark:from-coral-950/30 dark:via-coral-950/20 dark:to-background">
             <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">

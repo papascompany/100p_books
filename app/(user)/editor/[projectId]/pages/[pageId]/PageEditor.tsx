@@ -866,7 +866,7 @@ export default function PageEditor({
       }
     >
       {/* 상단 — 페이지 번호 + 네비 + 저장 */}
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur md:px-6">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur-sm md:px-6">
         <Button
           variant="ghost"
           size="sm"
@@ -1021,7 +1021,7 @@ export default function PageEditor({
        *   padding-bottom: var(--toolbar-h) → MobileToolbar(퀵 바 포함) 아래 가림 방지.
        * 데스크탑: 3단 flex-row.
        */}
-      <div className="flex flex-1 flex-col gap-3 p-3 pb-[var(--toolbar-h)] md:flex-row md:gap-4 md:p-6 md:pb-6">
+      <div className="flex flex-1 flex-col gap-3 p-3 pb-(--toolbar-h) md:flex-row md:gap-4 md:p-6 md:pb-6">
         {/* 좌측 (데스크탑만) — Toolbar + Palette. 읽기 전용이면 편집 도구를 두지 않는다. */}
         {readOnly ? null : (
         <aside
@@ -1230,7 +1230,7 @@ export default function PageEditor({
                 "rounded-xl border border-border bg-background p-3",
                 "text-sm font-medium transition-colors",
                 "hover:border-coral-300 hover:bg-coral-50/40",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "active:scale-[0.97]",
               )}
               onClick={() => {
@@ -1251,7 +1251,7 @@ export default function PageEditor({
                 "rounded-xl border border-border bg-background p-3",
                 "text-sm font-medium transition-colors",
                 "hover:border-sky-300 hover:bg-sky-50/40",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "active:scale-[0.97]",
               )}
               onClick={() => {
@@ -1273,7 +1273,7 @@ export default function PageEditor({
                 "rounded-xl border border-border bg-background p-3",
                 "text-sm font-medium transition-colors",
                 "hover:border-violet-300 hover:bg-violet-50/40",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "active:scale-[0.97]",
               )}
               onClick={() => {
@@ -1294,7 +1294,7 @@ export default function PageEditor({
                 "rounded-xl border border-border bg-background p-3",
                 "text-sm font-medium transition-colors",
                 "hover:border-coral-300 hover:bg-coral-50/40",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "active:scale-[0.97]",
               )}
               onClick={() => {

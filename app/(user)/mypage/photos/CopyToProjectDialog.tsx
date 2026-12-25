@@ -81,7 +81,7 @@ export default function CopyToProjectDialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           className={cn(
-            "fixed inset-0 z-50 bg-black/40 backdrop-blur-sm",
+            "fixed inset-0 z-50 bg-black/40 backdrop-blur-xs",
             "data-[state=open]:animate-in data-[state=open]:fade-in-0",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           )}
@@ -92,7 +92,7 @@ export default function CopyToProjectDialog({
             "rounded-xl border bg-card p-5 shadow-soft-lg",
             "data-[state=open]:animate-dialog-in",
             "data-[state=closed]:animate-dialog-out",
-            "focus:outline-none",
+            "focus:outline-hidden",
           )}
         >
           <div className="flex items-start justify-between gap-3">
@@ -107,7 +107,7 @@ export default function CopyToProjectDialog({
             </div>
             <DialogPrimitive.Close
               aria-label="닫기"
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" />
             </DialogPrimitive.Close>

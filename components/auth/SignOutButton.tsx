@@ -27,7 +27,7 @@ export default function SignOutButton({
         type="submit"
         className={cn(
           "inline-flex items-center gap-2 text-sm font-medium transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >

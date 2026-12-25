@@ -199,7 +199,7 @@ export default function ReviewDialog({ orderId, trigger, onSuccess }: ReviewDial
                   onMouseEnter={() => setHovered(n)}
                   onMouseLeave={() => setHovered(0)}
                   /* p-1.5 → 32px 아이콘 + 12px 패딩 = 44px 터치 타깃 */
-                  className="rounded p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded p-1.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Star
                     className={
@@ -231,7 +231,7 @@ export default function ReviewDialog({ orderId, trigger, onSuccess }: ReviewDial
               onChange={(e) => setBody(e.target.value.slice(0, MAX_TEXT))}
               rows={4}
               placeholder="포토북 품질, 인쇄 색상, 배송 경험 등을 자유롭게 적어 주세요."
-              className="w-full resize-none rounded-lg border bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full resize-none rounded-lg border bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             />
             <p className="mt-1 text-right text-xs text-muted-foreground">
               {body.length}/{MAX_TEXT}
@@ -268,7 +268,7 @@ export default function ReviewDialog({ orderId, trigger, onSuccess }: ReviewDial
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   aria-label="이미지 추가"
-                  className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ImagePlus className="h-5 w-5" aria-hidden />
                   <span className="text-xs">추가</span>

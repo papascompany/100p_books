@@ -83,14 +83,20 @@ describe("다이얼로그 중앙 정렬", () => {
   });
 
   it("dialog-in / dialog-out 키프레임은 양 끝 프레임 모두 중앙 정렬을 유지한다", () => {
-    const cfg = readFileSync("tailwind.config.ts", "utf8");
+    // Tailwind v4 전환으로 키프레임은 tailwind.config.ts 가 아니라 globals.css 의 @theme 에 있다.
+    const cfg = readFileSync("app/globals.css", "utf8");
     for (const name of ["dialog-in", "dialog-out"]) {
-      const start = cfg.indexOf(`"${name}": {`);
+      const start = cfg.indexOf(`@keyframes ${name} {`);
       expect(start, `${name} 키프레임이 없습니다`).toBeGreaterThan(-1);
       const block = braceBlock(cfg, cfg.indexOf("{", start));
-      // from/to 두 프레임 모두에 translate(-50%, -50%) 가 있어야 유틸리티 정렬이 보존된다.
-      const matches = block.match(/translate\(-50%,\s*-50%\)/g) ?? [];
+      // from/to 두 프레임 모두에 translate: -50% -50% 가 있어야 유틸리티 정렬이 보존된다.
+      const matches = block.match(/translate:\s*-50%\s+-50%/g) ?? [];
       expect(matches.length, `${name} 프레임에 중앙 정렬 누락`).toBe(2);
+      // v4 는 -translate-x/y-1/2 를 별도 `translate` 속성으로 내보낸다. 키프레임이 `transform` 을
+      // 쓰면 그 translate 와 합성돼 다이얼로그가 두 배 밀린다 → 개별 속성만 써야 한다.
+      expect(block, `${name} 키프레임이 transform 을 쓰면 중앙 정렬이 깨진다`).not.toMatch(
+        /\btransform\s*:/,
+      );
     }
   });
 });

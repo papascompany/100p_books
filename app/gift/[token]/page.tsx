@@ -434,7 +434,7 @@ export default async function GiftTokenPage(props: PageProps) {
         {/* 헤더 */}
         <div className="mb-8 text-center">
           <span
-            className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30 mb-4"
+            className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br/srgb from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30 mb-4"
             aria-hidden="true"
           >
             <Gift className="h-8 w-8 text-rose-500" />
@@ -451,7 +451,7 @@ export default async function GiftTokenPage(props: PageProps) {
         {/* 사본 카드 */}
         <div className="rounded-2xl border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
           {/* 표지 영역 */}
-          <div className="relative h-48 bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50 dark:from-rose-950/20 dark:via-orange-950/20 dark:to-amber-950/20 flex items-center justify-center">
+          <div className="relative h-48 bg-linear-to-br/srgb from-rose-50 via-orange-50 to-amber-50 dark:from-rose-950/20 dark:via-orange-950/20 dark:to-amber-950/20 flex items-center justify-center">
             {gift.project.cover ? (
               <FrontCoverPreview
                 cover={gift.project.cover}

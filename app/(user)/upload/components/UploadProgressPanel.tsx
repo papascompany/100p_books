@@ -34,7 +34,7 @@ export default function UploadProgressPanel({ total, counts, overall, uploading 
   return (
     <div
       className={cn(
-        "sticky top-16 z-10 rounded-xl border bg-card/95 p-3 shadow-soft backdrop-blur sm:p-4",
+        "sticky top-16 z-10 rounded-xl border bg-card/95 p-3 shadow-soft backdrop-blur-sm sm:p-4",
         uploading && "border-coral-300",
       )}
       role="region"
@@ -75,7 +75,7 @@ export default function UploadProgressPanel({ total, counts, overall, uploading 
       >
         <div
           className={cn(
-            "h-full rounded-full bg-gradient-to-r from-coral-500 via-coral-400 to-coral-300 transition-[width] duration-300",
+            "h-full rounded-full bg-linear-to-r/srgb from-coral-500 via-coral-400 to-coral-300 transition-[width] duration-300",
             uploading && "animate-pulse",
           )}
           style={{ width: `${pct}%` }}

@@ -176,7 +176,7 @@ export default function DeleteAccountCard({
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay
             className={cn(
-              "fixed inset-0 z-50 bg-black/40 backdrop-blur-sm",
+              "fixed inset-0 z-50 bg-black/40 backdrop-blur-xs",
               "data-[state=open]:animate-in data-[state=open]:fade-in-0",
               "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
             )}
@@ -189,7 +189,7 @@ export default function DeleteAccountCard({
               "rounded-xl border bg-card p-5 shadow-soft-lg",
               "data-[state=open]:animate-dialog-in",
               "data-[state=closed]:animate-dialog-out",
-              "focus:outline-none",
+              "focus:outline-hidden",
             )}
           >
             <div className="flex items-start gap-3">
@@ -206,7 +206,7 @@ export default function DeleteAccountCard({
               </div>
               <DialogPrimitive.Close
                 aria-label="닫기"
-                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-4" />
               </DialogPrimitive.Close>
@@ -268,7 +268,7 @@ export default function DeleteAccountCard({
                   disabled={busy}
                   className={cn(
                     "h-11 rounded-md border border-input bg-background px-3 text-sm",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   )}
                 >
                   {REASONS.map((r) => (
@@ -287,7 +287,7 @@ export default function DeleteAccountCard({
                     placeholder="사유를 자유롭게 입력해 주세요 (최대 500자)"
                     className={cn(
                       "mt-1 rounded-md border border-input bg-background px-3 py-2 text-sm",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                     )}
                   />
                 ) : null}
@@ -335,11 +335,11 @@ export default function DeleteAccountCard({
             {/* 탈퇴 완료 전 최종 안내 모달 — 확인해야만 실제 요청을 보낸다. */}
             <DialogPrimitive.Root open={noticeOpen} onOpenChange={setNoticeOpen}>
               <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/50" />
+                <DialogPrimitive.Overlay className="fixed inset-0 z-60 bg-black/50" />
                 <DialogPrimitive.Content
                   className={cn(
-                    "fixed left-1/2 top-1/2 z-[60] w-[88vw] max-w-sm -translate-x-1/2 -translate-y-1/2",
-                    "rounded-xl border bg-card p-5 shadow-soft-lg focus:outline-none",
+                    "fixed left-1/2 top-1/2 z-60 w-[88vw] max-w-sm -translate-x-1/2 -translate-y-1/2",
+                    "rounded-xl border bg-card p-5 shadow-soft-lg focus:outline-hidden",
                     "data-[state=open]:animate-dialog-in",
                     "data-[state=closed]:animate-dialog-out",
                   )}

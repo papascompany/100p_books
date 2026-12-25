@@ -8,7 +8,7 @@ const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
     "text-base font-semibold transition-all duration-200",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     /* 모던 캐주얼: pill 형태 유지 */
@@ -35,7 +35,7 @@ const buttonVariants = cva(
           "bg-coral-50 text-coral-700 border border-coral-200 hover:bg-coral-100 hover:border-coral-300 active:scale-[0.98]",
         /* 위험 */
         destructive:
-          "bg-[#d30005] text-white shadow-soft hover:bg-[#d30005]/90 active:scale-[0.98]",
+          "bg-sale text-white shadow-soft hover:bg-sale/90 active:scale-[0.98]",
         /* 고스트 */
         ghost: "hover:bg-soft-cloud text-ink active:scale-[0.98]",
         /* 링크 — 소형 텍스트 AA (라이트 coral-700 ≈5.1:1 / 다크는 기존 coral-600 유지) */
