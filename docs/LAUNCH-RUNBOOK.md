@@ -602,6 +602,31 @@ read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https:/
 
 ---
 
+## §13. 개인정보 보관 기간 정리 cron (2026-12-19 추가, PR #74)
+
+`/api/cron/pii-retention` 은 매일 **18:30 UTC(03:30 KST)** 에 돈다(첫 실행 예정 2026-12-20 03:30 KST). 기준은 `lib/privacy/retention.ts`, 방침 문구는 `/privacy` 3절.
+
+| 대상 | 기준 | 가리는 값 | 남기는 값 |
+|---|---|---|---|
+| `gifts` | 수령(`claimed_at`) 또는 수령 기한(`expires_at`) 후 30일 | `recipient_email` → `redacted@redacted.invalid`, `message` → null | 발신자·주문·상태·일시 |
+| `email_jobs` | 생성 후 90일, `sent`·`failed`·`cancelled` 만 | `to_email`(위 주소)·`to_name`·`body_text`·`body_html`·`context` | `template`·`subject`·`status`·`sent_at` |
+
+- **되돌릴 수 없다.** 행은 지우지 않고 값만 바꾼다. 테이블별 한 번에 500행, 남은 분량은 다음 날 이어서 처리한다(응답 `more: true`).
+- 가려진 메일은 관리자 화면 재시도가 `EMAIL_REDACTED`(409)로 거절된다 — 정상 동작이다.
+- 보관 기간을 바꾸려면 `lib/privacy/retention.ts` 상수와 `/privacy` 문구를 **함께** 고친다(방침과 실제가 어긋나면 안 된다).
+
+대상 건수 확인(바꾸지 않는다). `CRON_SECRET` 은 Vercel → Settings → Environment Variables 에서 확인:
+
+```bash
+read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https://100pbooks.vercel.app/api/cron/pii-retention?dryRun=1" | python3 -m json.tool
+```
+
+응답의 `giftsMatched`·`emailJobsMatched` 가 다음 실행에서 가릴 건수다. 401 `UNAUTHORIZED` 는 값이 틀린 경우다.
+
+> ⚠️ **실행 결과가 런타임 로그에 남지 않는다**(2026-12-25 확인). 이 라우트는 결과를 JSON 응답으로만 돌려주고 `console` 출력이 없어,
+> Vercel 런타임 로그 검색(12-19~25)에 `pii-retention` 기록이 0건이다 — 12-20 이후 실행 여부·가린 건수를 로그로 확인할 수 없다.
+> 확인은 위 dryRun(남은 대상 0 이면 정상 처리 중)으로 한다. 후속: `orphan-photos` 처럼 매 실행 한 줄 로그(건수만, 개인정보 없이)를 추가.
+
 ## 운영 규칙 (오픈 후 지켜야 할 것)
 
 - **환불은 `/admin` 주문 상세의 "전액 환불" 버튼을 쓴다.**

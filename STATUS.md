@@ -25,7 +25,7 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-17)
+## 🆕 최근 작업 (2026-09-17 ~ 12-19)
 
 ### 0-52. 개인정보 보관 기간 정리 cron (2026-12-19) — PR #74 `1d69f1c` squash 병합(PR CI 5체크 통과, main CI `50455247404` success, 운영 배포 `dpl_4EZ8nvWJaer8cpkqd38a2WUnF3kj` Ready — `/`·`/api/health`·`/privacy` 200, `/api/cron/pii-retention` 무인증 401) · 마이그레이션 없음
 - **결정(대표님, 12-19)**: 선물 받는 사람 이메일·메시지는 수령 또는 수령 기한(expires_at) 후 **30일**, 메일 기록(받는 주소·이름·본문·템플릿 변수)은 생성 후 **90일**에 가린다. 방침 문구도 반영.
@@ -33,6 +33,7 @@
 - **안전장치**: 행은 지우지 않고 값만 가림(선물 기록은 계약·결제 5년 보존). 수령 가능한 선물·`pending`·`sending` 메일은 대상 아님, 메일 UPDATE 는 상태 조건 재확인. 가린 주소가 "처리됨" 표시 겸용이라 재실행 멱등.
 - **검증**: vitest 131 files · 1,865 / 1 skip(신규 9 — 필터를 실제 평가하는 인메모리 테이블로 가림·비가림 양방향 고정) · build · pdf 5 · e2e 12 · a11y 25 · gitleaks clean.
 - **남은 것(대표님)**: `/privacy` 문구 법무 검토(`/refund` 와 함께, 시행일·사전 공지 여부 포함) · 원하면 첫 실행(12-20 03:30 KST) 전에 `?dryRun=1` 로 대상 건수 확인. 첫 실행부터 운영 값이 되돌릴 수 없게 바뀐다.
+- **12-25 확인 — 실행 결과가 로그에 남지 않는다**: 라우트에 `console` 출력이 없어 Vercel 런타임 로그(12-19~25)에 `pii-retention` 기록 0건(같은 기간 로그가 남는 cron 은 `process-emails`·`orphan-photos` 뿐). 실행 여부·가린 건수는 dryRun 으로만 확인 가능(런북 §13). **후속**: 매 실행 건수 한 줄 로그 추가(개인정보 없이).
 
 ### 0-51. 환불·불량 신청 접수 시 관리자 알림 메일 (P8 후속, 2026-12-19) — PR #73 `09a121d` squash 병합(PR CI 5체크 통과, main CI `50452232962` 3잡 success, 운영 배포 `dpl_E3YtsVmYWpQie6T4SAz9Xv1hoE4B` Ready — `/`·`/api/health` 200, `/mypage/orders` 비로그인 307) · 마이그레이션 없음
 - **변경**: 템플릿 `admin.refund_requested`(주문 번호·신청 종류·사유 분류·관리자 주문 링크만 — 고객 이름·연락처·신청 본문 제외) · `lib/orders/refund-request-alert.ts`(활성 관리자 전원 `profiles.role='admin'`·탈퇴 제외·이메일 중복 제거 → `enqueueEmail`, `after()` 로 응답 뒤 실행, throw 없음) · `POST /api/orders/[id]/refund-request` 접수 성공 시에만 예약(`toss_order_id` 조회 추가).
@@ -1636,6 +1637,8 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 ---
 
 ## 테스트 현황
+
+**최신 로컬 실측 — 2026-12-19 PR #74 브랜치(→ `1d69f1c`)**: typecheck 0 · lint 0/0 · vitest **131 파일 1,865 passed / 1 skipped** · build · test:pdf 5 · e2e 12 · a11y 25 · gitleaks clean(§0-52). 아래 표는 12-07 전체 기준선(`e2e:auth` 포함)이다.
 
 **기준선 — `main`(`2c25303`, 운영 배포본) 에서 2026-12-07 로컬 실측(D17, darwin-arm64·Node 26.13.1)** — e2e 는 운영 URL 대상, a11y 는 로컬 dev 대상. 이전 기준선 11-24 `4a16c26`(108파일 / 1,709)
 
