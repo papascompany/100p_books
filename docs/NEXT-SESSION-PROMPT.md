@@ -68,11 +68,12 @@ Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 
   · #69 P13 화면을 옮겨도 업로드 계속(전역 `useUploadStore`·`UploadActivity`, §0-47) · #71 끝난 업로드를 편집기·표지·사진 선택창에 자동 반영(`lib/image/use-upload-refresh.ts`, §0-49).
   · #70 의존성 patch·minor(next 16.5.3 · supabase-js 2.120.1 · Playwright 1.66.1 등)·P11 마무리(§0-48) · #72 확인창 공용화(`components/ui/ConfirmDialog.tsx`, 남은 `window.confirm` 은 편집기 "저장 안 하고 나가기" 2곳 — 의도적 유지)·resend 6.50(§0-50).
   · #74 개인정보 보관 정리 cron(매일 18:30 UTC) — 선물 수신자 이메일·메시지 수령/만료 후 30일, 메일 기록 생성 후 90일에 가림. `/privacy` 3절 문구 초안 포함(§0-52, 런북 §13).
-    ⚠️ **실행 결과가 런타임 로그에 남지 않는다**(12-25 확인 — 로그 0건). 확인은 dryRun 으로만. **후속 후보: 건수 한 줄 로그 추가.**
+    12-25 실행 로그 추가 브랜치 `fix/pii-retention-log` — 매 실행 `[cron/pii-retention] gifts=…/… email_jobs=…/… more=…` 한 줄(실패는 warn). 12-19~25 실행분은 로그 없음(dryRun 으로만 확인).
 - **최신 검증(12-19 로컬)**: typecheck 0 · lint 0/0 · vitest 131 파일 1,865 / 1 skip · build · pdf 5 · e2e 12 · a11y 25. Playwright 1.66.1 은 로컬에 chromium headless shell 1260 이 필요하다(`pnpm exec playwright install chromium`).
 - **사용자 쪽 남은 것(코드 없음)**: 이번 주 반영분 실제 화면 확인(로그인·개인정보 화면이라 세션이 못 함) · 관리자 계정 이메일이 실제 메일함인지(환불 알림 수신처) · `/refund`(12-16)·`/privacy`(12-19) 법무 검토 · "Untitled" 표지 인쇄 시 처리 결정 ·
   0034 트리거 확인 SQL `select tgname from pg_trigger where tgrelid = 'public.orders'::regclass;` · O1 라이브 결제 키 · O2 실물 인쇄 · O3 Resend 키 · 21×21 책등 값 · 결제 리허설 · GO/NO-GO.
-- **코드 후보(사용자 지시 시)**: pii-retention 실행 로그 · 관리자 감사 로그(`audit_logs` 의 관리자 IP·브라우저 정보) 보관 기간 — 기간은 사용자 결정 · 인쇄 자동 발주 1단계(O2 이후).
+- **patch·minor 묶음은 2027-01-01 이후**(12-25 사용자 결정 — vite 8.4.6·zustand 5.1.1·supabase-js 2.121.0·lucide 1.96·resend 6.51.2 가 모두 12-21~24 릴리스라 1주 경과 후). 그때 `pnpm outdated` 로 다시 고른다.
+- **코드 후보(사용자 지시 시)**: 관리자 감사 로그(`audit_logs` 의 관리자 IP·브라우저 정보) 보관 기간 — 기간은 사용자 결정 · 인쇄 자동 발주 1단계(O2 이후).
   **미룸**: 메이저 6종(TypeScript 7·ESLint 10·Tailwind 4·tailwind-merge 3·@vercel/functions 4·@napi-rs/canvas 1.2 — canvas 는 PDF 결과가 바뀔 수 있어 O2 이후) · staging Supabase · 에러 추적(보류) · Vercel CLI 69.
 - 작업 리듬(사용자가 정착시킨 순서): "CTO는 다음 개발 이슈를 정리해서 보고해주세요" → 항목 선택 → 브랜치 구현·검증 → "커밋·PR 진행" → "통과하면 병합"(CI 통과 후 squash 병합·main CI·배포 확인·STATUS 기록 커밋은 로컬) → "push".
 

@@ -623,9 +623,10 @@ read -rs CRON_SECRET && curl -s -H "Authorization: Bearer $CRON_SECRET" "https:/
 
 응답의 `giftsMatched`·`emailJobsMatched` 가 다음 실행에서 가릴 건수다. 401 `UNAUTHORIZED` 는 값이 틀린 경우다.
 
-> ⚠️ **실행 결과가 런타임 로그에 남지 않는다**(2026-12-25 확인). 이 라우트는 결과를 JSON 응답으로만 돌려주고 `console` 출력이 없어,
-> Vercel 런타임 로그 검색(12-19~25)에 `pii-retention` 기록이 0건이다 — 12-20 이후 실행 여부·가린 건수를 로그로 확인할 수 없다.
-> 확인은 위 dryRun(남은 대상 0 이면 정상 처리 중)으로 한다. 후속: `orphan-photos` 처럼 매 실행 한 줄 로그(건수만, 개인정보 없이)를 추가.
+**실행 로그**(2026-12-25 추가): 매 실행 Vercel 런타임 로그에 `[cron/pii-retention] gifts=가림/대상 email_jobs=가림/대상 more=…` 한 줄이 남는다(건수만, 개인정보 없음).
+dryRun 이면 `dryRun ` 이 앞에 붙고 가림 수는 0 이다. 실패는 `[cron/pii-retention] 실패 <코드>: <메시지>` warn 한 줄. 런타임 로그에서 `cron/pii-retention` 으로 검색한다.
+
+> 2026-12-19~25 실행분은 이 로그가 생기기 전이라 기록이 없다(로그 검색 0건, 12-25 확인). 그 기간 처리 여부는 dryRun(남은 대상 0 이면 처리됨)으로만 확인할 수 있다.
 
 ## 운영 규칙 (오픈 후 지켜야 할 것)
 

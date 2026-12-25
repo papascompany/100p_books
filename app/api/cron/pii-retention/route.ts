@@ -20,6 +20,14 @@ export const maxDuration = 60;
 /** 한 번에 가리는 최대 행 수(테이블별) — 밀린 분량은 다음 날 이어서 처리한다. */
 const BATCH = 500;
 
+const LOG_TAG = "[cron/pii-retention]";
+
+/** 실패도 런타임 로그에 남긴다 — 응답 본문은 로그에 없어 실패한 실행을 사후에 알 수 없다. */
+function failLogged(code: string, message: string) {
+  console.warn(`${LOG_TAG} 실패 ${code}: ${message}`);
+  return fail(code, message, 500);
+}
+
 /**
  * GET /api/cron/pii-retention — 개인정보 보관 기간 정리 (매일, lib/privacy/retention.ts).
  *
@@ -29,6 +37,7 @@ const BATCH = 500;
  *      pending·sending 은 건드리지 않는다. 가린 잡은 관리자 재시도도 막힌다(retry-policy).
  *
  * 행은 지우지 않고 값만 바꾼다(되돌릴 수 없음). `?dryRun=1` 이면 대상 건수만 센다.
+ * 매 실행 `[cron/pii-retention] gifts=가림/대상 email_jobs=가림/대상 more=…` 한 줄을 남긴다(실패는 warn).
  * 인증: lib/security/cron-auth.ts (배포 환경은 Bearer CRON_SECRET 만).
  */
 export async function GET(req: Request) {
@@ -50,7 +59,7 @@ export async function GET(req: Request) {
       .or(`expires_at.lt.${giftCutoff},claimed_at.lt.${giftCutoff}`)
       .order("created_at", { ascending: true })
       .limit(BATCH);
-    if (giftErr) return fail("GIFT_QUERY_FAILED", giftErr.message, 500);
+    if (giftErr) return failLogged("GIFT_QUERY_FAILED", giftErr.message);
     const giftIds = (giftRows ?? []).map((r) => r.id as string);
 
     // ── 2) 메일 기록 ──
@@ -62,7 +71,7 @@ export async function GET(req: Request) {
       .neq("to_email", REDACTED_EMAIL)
       .order("created_at", { ascending: true })
       .limit(BATCH);
-    if (jobErr) return fail("EMAIL_JOB_QUERY_FAILED", jobErr.message, 500);
+    if (jobErr) return failLogged("EMAIL_JOB_QUERY_FAILED", jobErr.message);
     const jobIds = (jobRows ?? []).map((r) => r.id as string);
 
     let giftsRedacted = 0;
@@ -75,7 +84,7 @@ export async function GET(req: Request) {
           .in("id", giftIds)
           .neq("recipient_email", REDACTED_EMAIL)
           .select("id");
-        if (error) return fail("GIFT_REDACT_FAILED", error.message, 500);
+        if (error) return failLogged("GIFT_REDACT_FAILED", error.message);
         giftsRedacted = data?.length ?? 0;
       }
       if (jobIds.length > 0) {
@@ -86,10 +95,18 @@ export async function GET(req: Request) {
           .in("id", jobIds)
           .in("status", [...EMAIL_JOB_REDACTABLE_STATUSES])
           .select("id");
-        if (error) return fail("EMAIL_JOB_REDACT_FAILED", error.message, 500);
+        if (error) return failLogged("EMAIL_JOB_REDACT_FAILED", error.message);
         emailJobsRedacted = data?.length ?? 0;
       }
     }
+
+    const more = giftIds.length === BATCH || jobIds.length === BATCH;
+    // 되돌릴 수 없는 변경이라 매 실행 건수를 런타임 로그에 남긴다(개인정보 없이 건수만) —
+    // cron 응답 본문은 로그에 없어, 이 한 줄이 "언제 몇 건을 가렸나"의 유일한 사후 근거다(런북 §13).
+    console.info(
+      `${LOG_TAG} ${dryRun ? "dryRun " : ""}gifts=${giftsRedacted}/${giftIds.length}` +
+        ` email_jobs=${emailJobsRedacted}/${jobIds.length} more=${more}`,
+    );
 
     return ok({
       dryRun,
@@ -100,7 +117,7 @@ export async function GET(req: Request) {
       emailJobsMatched: jobIds.length,
       emailJobsRedacted,
       // 배치 상한에 닿았으면 남은 분량이 있다 — 다음 실행에서 이어서 처리.
-      more: giftIds.length === BATCH || jobIds.length === BATCH,
+      more,
       durationMs: Date.now() - start,
     });
   } catch (err) {
