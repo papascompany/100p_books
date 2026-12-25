@@ -54,6 +54,18 @@ describe("deleteFile — 404 구분", () => {
     expect(await deleteFile("f1")).toEqual({ ok: false, status: 404, supported: false });
   });
 
+  it("403 FILE_SITE_UNASSIGNED → 실패 + siteUnassigned(재시도 대상 아님)", async () => {
+    const deleteFile = await loadDeleteFile();
+    mockFetch(403, JSON.stringify({ code: "FILE_SITE_UNASSIGNED", message: "소유 사이트가 없는 파일" }));
+    expect(await deleteFile("f1")).toEqual({ ok: false, status: 403, supported: true, siteUnassigned: true });
+  });
+
+  it("다른 403 → 일반 실패(재시도 대상)", async () => {
+    const deleteFile = await loadDeleteFile();
+    mockFetch(403, JSON.stringify({ code: "FORBIDDEN" }));
+    expect(await deleteFile("f1")).toEqual({ ok: false, status: 403, supported: true });
+  });
+
   it("404 HTML(프록시) → 미지원", async () => {
     const deleteFile = await loadDeleteFile();
     mockFetch(404, "<html><body>404 Not Found</body></html>");
