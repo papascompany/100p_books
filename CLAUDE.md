@@ -38,7 +38,7 @@ Next 16 전환 경위는 STATUS.md §0-12.
 | E2E 스모크 | `pnpm e2e` | Playwright, desktop + mobile 390px |
 | 접근성 | `pnpm test:a11y` | axe-core WCAG 2.1 AA, 공개 라우트 + 다크 모드 |
 | PDF 회귀 | `pnpm test:pdf` | 페이지 수·페이지 크기 + 첫 페이지 SHA-256 |
-| 인증 + 편집 무결성 | `pnpm e2e:auth` | ⚠️ **운영 Supabase** 에 임시 계정·프로젝트를 만든다(afterAll 정리). CI 미포함 |
+| 인증 + 편집 무결성 | `pnpm e2e:auth` | ⚠️ **운영 Supabase** 에 임시 계정·프로젝트를 만든다(afterAll 정리). CI 는 별도 워크플로 `e2e-auth.yml`(main push·수동, environment `e2e-production` 시크릿) |
 | 타입·린트·빌드 | `pnpm typecheck && pnpm lint && pnpm build` | lint 는 **ESLint 9 flat config**(`eslint.config.mjs`) — `eslint .`(저장소 전체). 빌드는 Turbopack |
 
 - PDF 회귀 baseline: `test/fixtures/pdf-baseline.json`. 구조(페이지 수·크기)는 플랫폼 무관하게

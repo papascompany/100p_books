@@ -1,0 +1,101 @@
+name: E2E auth (production Supabase)
+
+# 인증 + 편집 무결성 E2E(`pnpm e2e:auth`)를 CI 에서 돌린다.
+#
+# ⚠️ **운영 Supabase** 에 임시 계정·프로젝트를 만들고 afterAll 에서 지운다(e2e/fixtures/test-user.ts).
+#    staging DB 를 따로 두지 않고 운영 DB 를 쓰기로 했다(2026-12-25 대표님 결정).
+#    그래서 PR 마다 돌리지 않고 main push 와 수동 실행에서만, 한 번에 하나씩 돈다.
+#
+# 시크릿은 GitHub → Settings → Environments → `e2e-production` 에 넣는다(저장소 시크릿 아님):
+#   NEXT_PUBLIC_SUPABASE_URL · NEXT_PUBLIC_SUPABASE_ANON_KEY · SUPABASE_SERVICE_ROLE_KEY ·
+#   NEXT_PUBLIC_TOSS_CLIENT_KEY(테스트 키 — 결제창은 열지 않는다)
+# 시크릿이 없으면 잡은 실패하지 않고 "건너뜀" 요약만 남긴다.
+#
+# 산출물은 올리지 않는다 — 리포트·trace 에 임시 계정 세션 쿠키(e2e/.auth)가 담길 수 있다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "e2e/**"
+      - "proxy.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "playwright.config.ts"
+      - ".github/workflows/e2e-auth.yml"
+  workflow_dispatch:
+
+# 운영 DB 를 쓰므로 동시에 두 번 돌지 않게 한다(진행 중인 실행은 끊지 않고 다음을 기다리게 한다).
+concurrency:
+  group: e2e-auth-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-auth:
+    name: e2e:auth (golden flow + editor integrity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: e2e-production
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      NEXT_PUBLIC_TOSS_CLIENT_KEY: ${{ secrets.NEXT_PUBLIC_TOSS_CLIENT_KEY }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "## e2e:auth 건너뜀 — environment \`e2e-production\` 시크릿이 없다" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.present == 'true'
+
+      # 버전은 package.json 의 packageManager 를 따른다.
+      - uses: pnpm/action-setup@v6
+        if: steps.secrets.outputs.present == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.present == 'true'
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.secrets.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        if: steps.secrets.outputs.present == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      # NEXT_PUBLIC_* 는 빌드 시 인라인되므로 운영 빌드로 띄운다(STATUS §0-34 함정 메모).
+      - name: Build
+        if: steps.secrets.outputs.present == 'true'
+        run: pnpm build
+
+      - name: Start server
+        if: steps.secrets.outputs.present == 'true'
+        run: |
+          pnpm start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:3000/; then exit 0; fi
+            sleep 2
+          done
+          echo "server did not start"; tail -n 50 "$RUNNER_TEMP/next.log"; exit 1
+
+      - name: Run e2e:auth
+        if: steps.secrets.outputs.present == 'true'
+        run: pnpm e2e:auth
