@@ -24,6 +24,7 @@ vi.mock("server-only", () => ({}));
 type Pred = (r: Row) => boolean;
 
 function cmp(v: unknown, op: string, x: string): boolean {
+  if (op === "not" && x === "is.null") return v !== null && v !== undefined;
   if (v === null || v === undefined) return false;
   if (op === "lt") return String(v) < x;
   if (op === "eq") return String(v) === x;
@@ -110,6 +111,18 @@ function job(id: string, over: Record<string, unknown>) {
     ...over,
   };
 }
+function audit(id: string, over: Record<string, unknown>) {
+  return {
+    id,
+    actor_email: "admin@example.com",
+    action: "order.transition",
+    target_type: "order",
+    ip_address: "203.0.113.7",
+    user_agent: "Mozilla/5.0",
+    created_at: ago(1),
+    ...over,
+  };
+}
 const row = (t: string, id: string) => state.tables[t]!.find((r) => r.id === id)!;
 
 beforeEach(() => {
@@ -126,6 +139,12 @@ beforeEach(() => {
       gift("g-claimed-recent", { expires_at: ahead(5), claimed_at: ago(3) }),
       gift("g-pending", { expires_at: ahead(20) }), // 아직 수령 가능 — 링크를 깨면 안 된다
       gift("g-done", { expires_at: ago(60), recipient_email: REDACTED_EMAIL, message: null }),
+    ],
+    audit_logs: [
+      audit("a-old", { created_at: ago(366) }), // 1년 경과 → IP·UA 지움
+      audit("a-old-ua-only", { created_at: ago(400), ip_address: null }),
+      audit("a-recent", { created_at: ago(364) }), // 1년 안 됨
+      audit("a-done", { created_at: ago(500), ip_address: null, user_agent: null }),
     ],
     email_jobs: [
       job("j-sent-old", { created_at: ago(91) }),
@@ -184,8 +203,23 @@ describe("GET /api/cron/pii-retention", () => {
       giftsRedacted: 2,
       emailJobsMatched: 3,
       emailJobsRedacted: 3,
+      auditLogsMatched: 2,
+      auditLogsRedacted: 2,
       more: false,
     });
+  });
+
+  it("1년 지난 감사 로그의 IP·브라우저 정보만 지우고, 누가·무엇을 했는지는 남긴다", async () => {
+    await GET(req());
+    for (const id of ["a-old", "a-old-ua-only"]) {
+      expect(row("audit_logs", id)).toMatchObject({
+        ip_address: null,
+        user_agent: null,
+        actor_email: "admin@example.com",
+        action: "order.transition",
+      });
+    }
+    expect(row("audit_logs", "a-recent")).toMatchObject({ ip_address: "203.0.113.7", user_agent: "Mozilla/5.0" });
   });
 
   it("dryRun 은 건수만 세고 바꾸지 않는다", async () => {
@@ -197,10 +231,12 @@ describe("GET /api/cron/pii-retention", () => {
 
   it("매 실행 건수만 담은 한 줄을 로그에 남긴다 — 이메일·이름은 넣지 않는다", async () => {
     await GET(req());
-    expect(infoLines()).toEqual(["[cron/pii-retention] gifts=2/2 email_jobs=3/3 more=false"]);
+    expect(infoLines()).toEqual([
+      "[cron/pii-retention] gifts=2/2 email_jobs=3/3 audit_logs=2/2 more=false",
+    ]);
     await GET(req("?dryRun=1"));
-    expect(infoLines()[1]).toBe("[cron/pii-retention] dryRun gifts=0/0 email_jobs=0/0 more=false");
-    expect(infoLines().join(" ")).not.toMatch(/@|홍길동/);
+    expect(infoLines()[1]).toBe("[cron/pii-retention] dryRun gifts=0/0 email_jobs=0/0 audit_logs=0/0 more=false");
+    expect(infoLines().join(" ")).not.toMatch(/@|홍길동|203\.0\.113/);
   });
 
   it("조회 실패는 500 이고 warn 로그를 남기며 아무것도 바꾸지 않는다", async () => {
@@ -217,6 +253,6 @@ describe("GET /api/cron/pii-retention", () => {
   it("두 번 돌려도 이미 가린 행은 다시 대상이 되지 않는다", async () => {
     await GET(req());
     const body = (await (await GET(req())).json()) as { data: Record<string, number> };
-    expect(body.data).toMatchObject({ giftsMatched: 0, emailJobsMatched: 0 });
+    expect(body.data).toMatchObject({ giftsMatched: 0, emailJobsMatched: 0, auditLogsMatched: 0 });
   });
 });
