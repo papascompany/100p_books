@@ -15,6 +15,8 @@ type Row = Record<string, unknown> & { id: string };
 const state = vi.hoisted(() => ({
   tables: {} as Record<string, Array<Record<string, unknown> & { id: string }>>,
   updateCalls: 0,
+  /** 이 테이블 조회를 실패시킨다(실패 로그 검증용). */
+  failSelect: null as string | null,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -51,7 +53,15 @@ function builder(table: string) {
     },
     order: () => q,
     limit: (n: number) => ((limitN = n), q),
-    then: (resolve: (v: { data: Row[]; error: null }) => void) => {
+    then: (
+      resolve: (
+        v: { data: Row[]; error: null } | { data: null; error: { message: string } },
+      ) => void,
+    ) => {
+      if (!patch && state.failSelect === table) {
+        resolve({ data: null, error: { message: "boom" } });
+        return;
+      }
       const rows = (state.tables[table] ?? []).filter((r) => preds.every((p) => p(r)));
       if (patch) {
         state.updateCalls += 1;
@@ -105,6 +115,9 @@ const row = (t: string, id: string) => state.tables[t]!.find((r) => r.id === id)
 beforeEach(() => {
   vi.stubEnv("CRON_SECRET", "test-cron-secret");
   state.updateCalls = 0;
+  state.failSelect = null;
+  vi.spyOn(console, "info").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   state.tables = {
     gifts: [
       gift("g-expired-old", { expires_at: ago(31) }), // 기한 지나고 30일 경과 → 가림
@@ -127,7 +140,10 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
+
+const infoLines = () => vi.mocked(console.info).mock.calls.map((c) => String(c[0]));
 
 describe("GET /api/cron/pii-retention", () => {
   it("Bearer CRON_SECRET 가 없으면 401 이고 아무것도 바꾸지 않는다", async () => {
@@ -177,6 +193,25 @@ describe("GET /api/cron/pii-retention", () => {
     expect(body.data).toMatchObject({ dryRun: true, giftsMatched: 2, giftsRedacted: 0, emailJobsMatched: 3, emailJobsRedacted: 0 });
     expect(state.updateCalls).toBe(0);
     expect(row("gifts", "g-expired-old").recipient_email).toBe("g-expired-old@example.com");
+  });
+
+  it("매 실행 건수만 담은 한 줄을 로그에 남긴다 — 이메일·이름은 넣지 않는다", async () => {
+    await GET(req());
+    expect(infoLines()).toEqual(["[cron/pii-retention] gifts=2/2 email_jobs=3/3 more=false"]);
+    await GET(req("?dryRun=1"));
+    expect(infoLines()[1]).toBe("[cron/pii-retention] dryRun gifts=0/0 email_jobs=0/0 more=false");
+    expect(infoLines().join(" ")).not.toMatch(/@|홍길동/);
+  });
+
+  it("조회 실패는 500 이고 warn 로그를 남기며 아무것도 바꾸지 않는다", async () => {
+    state.failSelect = "email_jobs";
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(state.updateCalls).toBe(0);
+    expect(vi.mocked(console.warn).mock.calls.map((c) => String(c[0]))).toEqual([
+      "[cron/pii-retention] 실패 EMAIL_JOB_QUERY_FAILED: boom",
+    ]);
+    expect(infoLines()).toEqual([]);
   });
 
   it("두 번 돌려도 이미 가린 행은 다시 대상이 되지 않는다", async () => {
