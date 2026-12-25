@@ -4,7 +4,7 @@
 >
 > 갱신 **2026-12-25** · main `6007795`(docs, STATUS §0-52) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #74**(`1d69f1c` 개인정보 보관 기간 정리 cron) — 그 아래 #73(`09a121d` 환불 신청 관리자 알림 메일)·#72·#71·#70·#69·#68·#67·#66·#65. 마이그레이션 `0034` 까지 운영 적용(12-17), 이후 변화 없음.
 >   #74 PR CI 5체크·main CI `50455247404` success · 운영 배포 `dpl_4EZ8nvWJaer8cpkqd38a2WUnF3kj` Ready(200 확인) · `6007795` main CI success.
->   **열린 PR 0** · 원격 브랜치 main 만 · 로컬 브랜치 main 하나 · worktree 0 · **Dependabot 알림 0** · `pnpm audit --prod` 0 · 7일 런타임 오류 0(12-19). 미추적 파일 `AGENTS.md` 는 커밋하지 않는다(사용자 결정).
+>   **열린 PR 1 — Dependabot #75(12-21, `@vercel/functions` 3.13.0 → 4.0.4 메이저 — 오픈 뒤로 미룬 메이저라 미처리, 병합·닫기는 사용자 결정)** · 원격 브랜치 main + dependabot 1 · 로컬 브랜치 main 하나 · worktree 0 · **Dependabot 알림 0**(12-23 신규 #120 parse5 high 는 12-25 `fix/deps-fabric-jsdom` PR 로 해소 — 아래 §0-A) · `pnpm audit` 0(prod·dev) · 7일 런타임 오류 0(12-19). 미추적 파일 `AGENTS.md` 는 커밋하지 않는다(사용자 결정).
 >   오픈 여부·GO/NO-GO·O1~O3 결과는 여전히 저장소에 기록 없음 — 사용자에게 확인.
 >
 > ── 아래는 2026-12-15 기록(참고용) ──
@@ -57,7 +57,10 @@ Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 
 
 ### 0-A. 최신 상태 (2026-12-25) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
 
-- `main` = 이 문서 갱신 커밋(`6007795` 위). 운영 코드는 PR #74 `1d69f1c`. 열린 PR 0 · 원격 main 만 · worktree 0 · Dependabot 0 · audit --prod 0.
+- `main` = 이 문서 갱신 커밋(`6007795` 위). 운영 코드는 PR #74 `1d69f1c`. 열린 PR 1(Dependabot #75 `@vercel/functions` 4 메이저, 미처리) · 원격 main + dependabot 1 · worktree 0 · Dependabot 0 · audit 0(prod·dev).
+- **12-25 의존성 보안 정리(`fix/deps-fabric-jsdom`)**: Dependabot #120 `parse5` <8.1.1 DoS(GHSA-wp8c-jm64-5g84, high)는 `fabric 7.4.0 → jsdom 26.1.0(선택 의존성, fabric/node 전용) → parse5 7.3.0` 경로 —
+  앱은 브라우저용 `fabric` 만 쓰고 서버 빌드에 jsdom 로드가 없어 운영 도달 경로 없음. `pnpm.overrides` 에 `"fabric>jsdom": "-"`(기존 `fabric>canvas` 와 같은 방식)로 경로째 제거.
+  같은 PR 에서 dev 전용 moderate `postcss-selector-parser`(tailwindcss 3 → postcss-nested 경유) override 를 `^6.1.6` 으로 올림. 테스트용 jsdom 31 은 parse5 8.1.1 이라 무관.
 - **12-16~19 반영 — 재작업 금지(STATUS §0-43~§0-52 가 정본)**:
   · #65 송장 Excel 의 exceljs 제거(fflate 직접 조립) → glob·unzipper 알림 해소(§0-43). **12-15 절의 "남은 알림 2건" 은 끝난 일이다.**
   · #66 UX P8 환불·불량 신청(관리자 승인)·주문 진행 타임라인 + 마이그레이션 0034(12-17 운영 적용, §0-44) · #73 신청 접수 시 활성 관리자 전원에게 알림 메일 `admin.refund_requested`(개인정보 없이 주문 번호·종류·사유 분류·관리자 링크, §0-51).
