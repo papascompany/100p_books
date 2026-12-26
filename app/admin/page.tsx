@@ -131,7 +131,7 @@ export default async function AdminDashboardPage() {
           value={inProductionCount}
           hint={
             printJobCounts
-              ? `작업 지시 대기 ${printJobCounts.queued} · 접수 ${printJobCounts.accepted}`
+              ? `작업 지시 대기 ${printJobCounts.queued} · 접수 ${printJobCounts.accepted} · 출고 대기 ${printJobCounts.printedWaiting}`
               : "in_production 상태"
           }
         />

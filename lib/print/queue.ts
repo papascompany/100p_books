@@ -172,11 +172,24 @@ export async function loadPrintJob(admin: Admin, id: string): Promise<QueueJob |
   return toQueueJob(data as unknown as JobRow);
 }
 
-/** 대시보드 카운트 — 대기·접수. 테이블이 없으면(0035 미적용) null. */
-export async function countOpenPrintJobs(admin: Admin): Promise<{ queued: number; accepted: number } | null> {
+/**
+ * 대시보드 카운트 — 대기·접수·출고 대기(인쇄 완료 + 주문이 아직 제작 중). 테이블이 없으면(0035 미적용) null.
+ * 인쇄 완료는 발송 뒤에도 상태가 그대로라 주문 상태로 걸러야 '아직 안 보낸 것'만 센다.
+ */
+export async function countOpenPrintJobs(
+  admin: Admin,
+): Promise<{ queued: number; accepted: number; printedWaiting: number } | null> {
   const count = (status: PrintJobStatus) =>
     admin.from("print_jobs").select("id", { count: "exact", head: true }).eq("status", status);
-  const [q, a] = await Promise.all([count("queued"), count("accepted")]);
-  if (q.error || a.error) return null;
-  return { queued: q.count ?? 0, accepted: a.count ?? 0 };
+  const [q, a, p] = await Promise.all([
+    count("queued"),
+    count("accepted"),
+    admin
+      .from("print_jobs")
+      .select("id, orders!inner(status)", { count: "exact", head: true })
+      .eq("status", "printed")
+      .eq("orders.status", "in_production"),
+  ]);
+  if (q.error || a.error || p.error) return null;
+  return { queued: q.count ?? 0, accepted: a.count ?? 0, printedWaiting: p.count ?? 0 };
 }
