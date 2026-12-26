@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   blocksPdfRebuild,
+  blocksShipping,
   canManuallyTransition,
   isActivePrintJob,
   PRINT_JOB_STATUSES,
@@ -86,5 +87,14 @@ describe("제작 사양 스냅샷", () => {
   it("스냅샷에 배송지·연락처 키가 없다", () => {
     const keys = JSON.stringify(buildPrintJobSpec({ bookSize: size, pageCount: 1, qty: 1 }));
     for (const k of ["address", "phone", "zip", "email", "name\""]) expect(keys).not.toContain(k);
+  });
+});
+
+describe("blocksShipping", () => {
+  it("대기·접수는 출고를 막고, 인쇄 완료·취소는 막지 않는다", () => {
+    expect(blocksShipping("queued")).toBe(true);
+    expect(blocksShipping("accepted")).toBe(true);
+    expect(blocksShipping("printed")).toBe(false);
+    expect(blocksShipping("cancelled")).toBe(false);
   });
 });

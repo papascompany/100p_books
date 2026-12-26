@@ -31,6 +31,9 @@ const state = vi.hoisted(() => ({
   printEnabled: false,
   printCreates: [] as string[],
   printCancels: [] as Array<{ orderId: string; reason: string }>,
+  shipBlock: { blocked: false } as
+    | { blocked: false }
+    | { blocked: true; jobId: string; status: "queued" | "accepted" },
 }));
 
 vi.mock("@/lib/auth/session", () => ({
@@ -75,6 +78,7 @@ vi.mock("@/lib/print/jobs", () => ({
     state.printCancels.push({ orderId: args.orderId, reason: args.reason });
     return { cancelled: 1 };
   }),
+  printJobShippingBlock: vi.fn(async () => state.shipBlock),
 }));
 
 import { POST } from "./route";
@@ -86,6 +90,7 @@ beforeEach(() => {
   state.printEnabled = false;
   state.printCreates = [];
   state.printCancels = [];
+  state.shipBlock = { blocked: false };
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
@@ -127,11 +132,11 @@ function tossHas(order: Row, paymentKey: string, status: string) {
   });
 }
 
-function transition(order: Row, to: string) {
+function transition(order: Row, to: string, extra: Record<string, unknown> = {}) {
   const req = new Request(`https://100pbooks.vercel.app/api/admin/orders/${String(order.id)}/transition`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ to }),
+    body: JSON.stringify({ to, ...extra }),
   });
   return POST(req as unknown as NextRequest, { params: Promise.resolve({ id: String(order.id) }) });
 }
@@ -300,5 +305,24 @@ describe("사내 인쇄 작업 지시 연동 (0035)", () => {
     expect(res.status).not.toBe(200);
     expect(state.printCreates).toHaveLength(0);
     expect(state.printCancels).toHaveLength(0);
+  });
+
+  it("발송 — 작업 지시가 '접수'면 409 PRINT_JOB_NOT_PRINTED, 주문은 그대로", async () => {
+    state.shipBlock = { blocked: true, jobId: "pj-1", status: "accepted" };
+    const { db, order } = setup({ status: "in_production" });
+    const res = await transition(order, "shipped", { trackingNo: "1234", trackingCarrier: "cj" });
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe("PRINT_JOB_NOT_PRINTED");
+    const after = db.table("orders").find((o) => o.id === order.id);
+    expect(after?.status).toBe("in_production");
+    expect(after?.tracking_no ?? null).toBeNull();
+    expect(state.audits).toHaveLength(0);
+  });
+
+  it("발송 — 작업 지시가 인쇄 완료이거나 없으면 송장과 함께 전이", async () => {
+    const { order } = setup({ status: "in_production" });
+    const res = await transition(order, "shipped", { trackingNo: "1234", trackingCarrier: "logen" });
+    expect(res.status).toBe(200);
+    expect(state.audits[0]?.details).toMatchObject({ to: "shipped", trackingCarrier: "logen" });
   });
 });

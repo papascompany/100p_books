@@ -3,10 +3,11 @@ import "server-only";
 import { after } from "next/server";
 
 import type { createAdminSupabase } from "@/lib/db/admin";
-import type { PrintJob } from "@/lib/db/types";
+import type { PrintJob, PrintJobStatus } from "@/lib/db/types";
 import { enqueueEmail } from "@/lib/email/queue";
 
 import { buildPrintJobSpec, specSummary, parsePrintJobSpec } from "./spec";
+import { blocksShipping } from "./state";
 
 /**
  * 사내 인쇄 작업 지시 (0035) — 생성·취소와 제작팀 알림.
@@ -143,6 +144,30 @@ export async function cancelPrintJobsForOrder(
   } catch (err) {
     console.warn(`${LOG} 취소 예외 order=${args.orderId}:`, err instanceof Error ? err.message : String(err));
     return { cancelled: 0 };
+  }
+}
+
+/**
+ * 출고 전 확인 — 활성 작업 지시가 '대기'·'접수'면 출고를 막는다. 작업 지시가 없거나
+ * (플래그 off·0035 적용 전 포함) 조회에 실패하면 막지 않는다 — 기존 출고 흐름을 깨지 않는다.
+ */
+export async function printJobShippingBlock(
+  admin: Admin,
+  orderId: string,
+): Promise<{ blocked: false } | { blocked: true; jobId: string; status: PrintJobStatus }> {
+  try {
+    const { job, error } = await findActiveJob(admin, orderId);
+    if (error) {
+      console.warn(`${LOG} 출고 전 확인 실패 order=${orderId}: ${error}`);
+      return { blocked: false };
+    }
+    if (job && blocksShipping(job.status)) {
+      return { blocked: true, jobId: job.id, status: job.status };
+    }
+    return { blocked: false };
+  } catch (err) {
+    console.warn(`${LOG} 출고 전 확인 예외 order=${orderId}:`, err instanceof Error ? err.message : String(err));
+    return { blocked: false };
   }
 }
 

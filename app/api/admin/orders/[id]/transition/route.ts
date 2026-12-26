@@ -12,8 +12,10 @@ import { restoreOrderCredits } from "@/lib/orders/refund";
 import {
   cancelPrintJobsForOrder,
   createPrintJobForOrder,
+  printJobShippingBlock,
   printJobsEnabled,
 } from "@/lib/print/jobs";
+import { PRINT_JOB_STATUS_LABEL } from "@/lib/print/state";
 import { TEMPLATE_BY_ORDER_STATUS } from "@/lib/email/templates";
 import {
   ALL_ORDER_STATUSES,
@@ -144,6 +146,18 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
         "MISSING_TRACKING",
         "송장번호와 배송사를 입력하세요.",
         400,
+      );
+    }
+    // 사내 인쇄 작업 지시(0035)가 아직 '대기'·'접수'면 출고하지 않는다 — 인쇄 전 발송 실수 방지.
+    // 작업 지시가 없거나 조회에 실패하면 기존처럼 진행한다(플래그 off·0035 적용 전).
+    const block = await printJobShippingBlock(admin, row.id);
+    if (block.blocked) {
+      return fail(
+        "PRINT_JOB_NOT_PRINTED",
+        `인쇄 작업 지시가 '${PRINT_JOB_STATUS_LABEL[block.status]}' 상태예요. ` +
+          "제작 대기열에서 '인쇄 완료'로 바꾼 뒤 발송하세요.",
+        409,
+        { printJobId: block.jobId, printJobStatus: block.status },
       );
     }
     update.tracking_no = trackingNo;

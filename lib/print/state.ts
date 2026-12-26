@@ -46,6 +46,11 @@ export function blocksPdfRebuild(status: PrintJobStatus): boolean {
   return status === "accepted" || status === "printed";
 }
 
+/** 출고(발송) 전이를 막는 상태 — 작업 지시가 있으면 '인쇄 완료' 뒤에만 송장을 넣는다. */
+export function blocksShipping(status: PrintJobStatus): boolean {
+  return status === "queued" || status === "accepted";
+}
+
 /** 전이에 맞춰 함께 기록할 시각 컬럼. 되돌릴 때는 뒤 단계 시각을 비운다. */
 export function timestampPatch(
   from: PrintJobStatus,
