@@ -306,7 +306,7 @@ export default function PhotoLibraryClient({ photos, projects }: Props) {
                   aria-pressed={isSelected}
                   className={cn(
                     "group relative block w-full overflow-hidden rounded-lg border bg-card text-left shadow-soft transition-all",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isSelected
                       ? "border-rose-500 ring-2 ring-rose-400"
                       : "hover:border-foreground/30",
@@ -331,7 +331,7 @@ export default function PhotoLibraryClient({ photos, projects }: Props) {
                     )}
 
                     {isSelected ? (
-                      <span className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-rose-500 text-xs font-semibold text-white shadow">
+                      <span className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-rose-500 text-xs font-semibold text-white shadow-sm">
                         ✓
                       </span>
                     ) : null}
@@ -366,7 +366,7 @@ export default function PhotoLibraryClient({ photos, projects }: Props) {
       {/* 선택 액션 바 — 긴 그리드에서도 항상 닿는 하단 고정 (UP-12) */}
       {selected.size > 0 ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-card/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-soft backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-card/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-soft backdrop-blur-sm"
           role="region"
           aria-label="선택한 사진 작업"
         >

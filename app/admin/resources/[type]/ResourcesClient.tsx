@@ -344,7 +344,7 @@ export default function ResourcesClient({ type }: { type: ResourceType }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[400px,1fr]">
+    <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
       {/* 업로드 폼 */}
       <form
         onSubmit={submit}

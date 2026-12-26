@@ -378,7 +378,7 @@ export default function PreviewGrid({
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className="aspect-[3/4] animate-pulse rounded-md bg-muted/60"
+            className="aspect-3/4 animate-pulse rounded-md bg-muted/60"
           />
         ))}
       </div>
@@ -388,7 +388,7 @@ export default function PreviewGrid({
   // 빈 상태 — 자동 편집 안내 + 빈 페이지 추가 버튼
   if (orderedPages.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed bg-white/40 p-10 text-center dark:bg-white/[0.03]">
+      <div className="rounded-xl border border-dashed bg-white/40 p-10 text-center dark:bg-white/3">
         <p className="text-base text-muted-foreground">
           아직 생성된 페이지가 없어요.
         </p>
@@ -404,7 +404,7 @@ export default function PreviewGrid({
             className={cn(
               "mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium md:min-h-0",
               "transition-colors hover:bg-accent hover:text-accent-foreground",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               "disabled:opacity-50",
             )}
           >
@@ -471,10 +471,10 @@ export default function PreviewGrid({
             disabled={busy}
             data-preview-cell
             className={cn(
-              "flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-white/40 dark:bg-white/[0.03]",
+              "flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-white/40 dark:bg-white/3",
               "text-muted-foreground transition-colors",
               "hover:border-primary/60 hover:text-primary",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               "disabled:opacity-50",
             )}
             style={{
@@ -583,7 +583,7 @@ const PreviewCell = memo(function PreviewCell({
       className={cn(
         // select-none + touch-callout 억제 — long-press 드래그가 iOS 링크
         // 프리뷰/Android 컨텍스트 메뉴·텍스트 선택과 경합하지 않게.
-        "group relative select-none [-webkit-touch-callout:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative select-none [-webkit-touch-callout:none] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         isDragging && "z-30 scale-105 opacity-80 shadow-soft-lg",
         isDropTarget && "ring-2 ring-primary/70",
         "transition-transform",
@@ -629,7 +629,7 @@ const PreviewCell = memo(function PreviewCell({
                   "transition-opacity",
                   "[@media(hover:hover)]:opacity-0",
                   "group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 )}
               >
                 <MoreVertical className="size-4" aria-hidden />
@@ -668,7 +668,7 @@ const PreviewCell = memo(function PreviewCell({
           draggable={false}
           className={cn(
             "absolute inset-0 flex items-center justify-center rounded-md bg-black/0 opacity-0 transition-opacity",
-            "focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
             "group-hover:bg-black/30 group-hover:opacity-100",
             // hover 가 없는 터치 기기 — "편집" 배지를 항상 보여 탭하면 편집된다는 것을 알린다.
             "[@media(hover:none)]:opacity-100",
@@ -716,7 +716,7 @@ function DeleteDialog({
           className={cn(
             "fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2",
             "rounded-xl border bg-background p-5 shadow-soft-lg",
-            "focus:outline-none",
+            "focus:outline-hidden",
           )}
         >
           <DialogPrimitive.Title className="text-base font-semibold">
@@ -729,14 +729,14 @@ function DeleteDialog({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex h-11 items-center justify-center rounded-md px-3 text-sm md:h-9 font-medium text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 items-center justify-center rounded-md px-3 text-sm md:h-9 font-medium text-muted-foreground hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               취소
             </button>
             <button
               type="button"
               onClick={onConfirm}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-destructive px-3 md:h-9 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 items-center justify-center rounded-md bg-destructive px-3 md:h-9 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               삭제
             </button>

@@ -304,7 +304,7 @@ export default function EditorClient({
         <section
           role="status"
           aria-live="polite"
-          className="flex items-center gap-3 rounded-xl border bg-white/70 p-5 text-sm shadow-soft dark:bg-white/[0.03]"
+          className="flex items-center gap-3 rounded-xl border bg-white/70 p-5 text-sm shadow-soft dark:bg-white/3"
         >
           <Loader2 className="size-5 shrink-0 animate-spin text-coral" aria-hidden />
           <span>

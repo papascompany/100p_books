@@ -111,7 +111,7 @@ export default function KeyboardShortcutsHelp({
             "max-h-[85vh] overflow-y-auto rounded-xl border bg-background p-5 shadow-soft-lg",
             "data-[state=open]:animate-dialog-in",
             "data-[state=closed]:animate-dialog-out",
-            "focus:outline-none",
+            "focus:outline-hidden",
           )}
         >
           <div className="flex items-start justify-between gap-3">
@@ -125,7 +125,7 @@ export default function KeyboardShortcutsHelp({
             </div>
             <DialogPrimitive.Close
               aria-label="닫기"
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" />
             </DialogPrimitive.Close>
@@ -155,7 +155,7 @@ export default function KeyboardShortcutsHelp({
                             {combo.map((key, ki) => (
                               <kbd
                                 key={`${ci}-${ki}`}
-                                className="inline-flex min-w-[1.5rem] items-center justify-center rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium font-mono text-foreground"
+                                className="inline-flex min-w-6 items-center justify-center rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium font-mono text-foreground"
                               >
                                 {key}
                               </kbd>

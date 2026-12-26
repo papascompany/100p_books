@@ -69,14 +69,14 @@ export default async function LandingPage() {
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-white/50 mb-3">
               {hero.kicker}
             </p>
-            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl text-shadow-lg">
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl sm:leading-none md:text-6xl text-shadow-lg">
               {hero.titleLine1}
               <br />
               <span className="text-gradient-coral">{hero.titleAccent}</span>
               <br />
               <span className="text-white">{hero.titleLine2}</span>
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-white/70 max-w-[38ch] sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-white/70 max-w-[38ch] sm:text-base sm:leading-6">
               {hero.sub}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white/55">
@@ -137,7 +137,7 @@ export default async function LandingPage() {
           <div className="grid grid-cols-2 divide-x divide-hairline md:grid-cols-4">
             {stats.map(({ num, label }) => (
               <div key={label} className="py-4 px-4 text-center md:py-5">
-                <p className="font-display-num text-2xl font-bold text-ink md:text-3xl">
+                <p className="font-display-num text-2xl leading-none font-bold text-ink md:text-3xl md:leading-9">
                   {num}
                 </p>
                 <p className="mt-0.5 text-xs text-mute">{label}</p>
@@ -229,7 +229,7 @@ export default async function LandingPage() {
           sizes="100vw"
         />
         <div className="container relative z-10 text-center">
-          <h2 className="text-3xl font-bold text-white md:text-4xl lg:text-5xl leading-tight">
+          <h2 className="text-3xl font-bold text-white md:text-4xl md:leading-10 lg:text-5xl lg:leading-none leading-tight">
             {cta.title}{" "}
             <span className="text-coral-300">{cta.accent}</span>
           </h2>

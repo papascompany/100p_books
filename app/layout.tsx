@@ -17,7 +17,7 @@ import "./globals.css";
  * 통짜 2,009KB 를 preload 하던 시절, 운영 Lighthouse 는 TBT 80ms 로 낮은데도
  * TTI 가 12.4s 였다. 병목은 JS 가 아니라 이 폰트의 네트워크 점유였다.
  *
- * unicode-range 를 직접 쓰지 않고 font-family 폴백 체인(tailwind fontFamily.sans)에
+ * unicode-range 를 직접 쓰지 않고 font-family 폴백 체인(globals.css @theme --font-sans)에
  * core → ext 순으로 나열한다. 브라우저는 core 에 없는 글리프를 만날 때만 ext 를 요청하므로
  * next/font 의 자동 fallback 메트릭(size-adjust, CLS 방지)을 그대로 유지할 수 있다.
  */

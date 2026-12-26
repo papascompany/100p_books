@@ -43,7 +43,7 @@ export default function DataTable<T>({
     >
       <div className="max-h-[70vh] overflow-auto">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-muted/60 backdrop-blur">
+          <thead className="sticky top-0 z-10 bg-muted/60 backdrop-blur-sm">
             <tr>
               {columns.map((c) => (
                 <th

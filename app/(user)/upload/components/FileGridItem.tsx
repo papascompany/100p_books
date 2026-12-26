@@ -112,17 +112,17 @@ export default function FileGridItem({
           onClick={() => onToggleSelect?.(item.id)}
           aria-pressed={selected}
           aria-label={`${item.file.name} 선택`}
-          className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
       ) : null}
 
       {selectionMode ? (
         <span
           className={cn(
-            "pointer-events-none absolute right-2 top-2 z-20 inline-flex size-7 items-center justify-center rounded-full border text-xs font-semibold shadow",
+            "pointer-events-none absolute right-2 top-2 z-20 inline-flex size-7 items-center justify-center rounded-full border text-xs font-semibold shadow-sm",
             selected
               ? "bg-rose-500 text-white border-rose-500"
-              : "bg-card/85 text-foreground border-white/85 backdrop-blur",
+              : "bg-card/85 text-foreground border-white/85 backdrop-blur-sm",
           )}
         >
           {selected ? "✓" : ""}
@@ -169,7 +169,7 @@ export default function FileGridItem({
         <div className="absolute left-2 top-2">
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-sm",
+              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-xs",
               item.status === "done" && "bg-emerald-500/90 text-white",
               item.status === "error" && "bg-rose-500/90 text-white",
               item.status === "cancelled" && "bg-slate-500/90 text-white",
@@ -190,7 +190,7 @@ export default function FileGridItem({
           <button
             type="button"
             onClick={() => onRemove(item.id)}
-            className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full bg-black/55 text-white transition-opacity hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+            className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full bg-black/55 text-white transition-opacity hover:bg-black/75 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/80 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
             aria-label={`${item.file.name} 제거`}
           >
             <X className="size-4" aria-hidden />
@@ -214,7 +214,7 @@ export default function FileGridItem({
             type="button"
             onClick={() => onRemove(item.id)}
             aria-label={`${item.file.name} 목록에서 제거`}
-            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Trash2 className="size-3.5" aria-hidden /> 제거
           </button>
@@ -223,7 +223,7 @@ export default function FileGridItem({
           <button
             type="button"
             onClick={() => onRetry(item.id)}
-            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
           >
             <RotateCcw className="size-3.5" aria-hidden /> 재시도
           </button>

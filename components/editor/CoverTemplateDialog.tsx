@@ -181,7 +181,7 @@ export default function CoverTemplateDialog({
                 type="button"
                 onClick={() => requestApply(meta.id)}
                 className={cn(
-                  "flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "flex flex-col items-stretch gap-2 rounded-xl border border-input bg-card p-2 text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   pendingId === meta.id && "ring-2 ring-ring",
                 )}
               >

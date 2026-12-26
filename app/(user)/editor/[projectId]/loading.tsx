@@ -18,7 +18,7 @@ export default function EditorLoading() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-[3/4] border border-hairline bg-soft-cloud rounded-xl"
+              className="aspect-3/4 border border-hairline bg-soft-cloud rounded-xl"
             />
           ))}
         </div>

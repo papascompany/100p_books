@@ -222,7 +222,7 @@ export default function PhotoPickerDialog({
             // (공용 fade-in 은 fill-mode both 로 -translate-*-1/2 를 덮어써 중앙을 깨뜨린다.)
             "data-[state=open]:animate-fade-plain-in",
             "sm:data-[state=open]:animate-dialog-in",
-            "focus:outline-none flex flex-col",
+            "focus:outline-hidden flex flex-col",
           )}
         >
           <div className="flex items-start justify-between gap-3 border-b p-4">
@@ -241,7 +241,7 @@ export default function PhotoPickerDialog({
                 "-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md",
                 "[@media(hover:hover)]:m-0 [@media(hover:hover)]:size-auto [@media(hover:hover)]:p-1",
                 "text-muted-foreground transition-colors hover:bg-accent",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               )}
             >
               <X className="size-4" />
@@ -258,7 +258,7 @@ export default function PhotoPickerDialog({
                   "rounded-[5px] px-3 py-2.5 text-xs font-medium transition-colors",
                   "[@media(hover:hover)]:py-1",
                   scope === "project"
-                    ? "bg-background shadow"
+                    ? "bg-background shadow-sm"
                     : "text-muted-foreground",
                 )}
               >
@@ -271,7 +271,7 @@ export default function PhotoPickerDialog({
                   "rounded-[5px] px-3 py-2.5 text-xs font-medium transition-colors",
                   "[@media(hover:hover)]:py-1",
                   scope === "library"
-                    ? "bg-background shadow"
+                    ? "bg-background shadow-sm"
                     : "text-muted-foreground",
                 )}
               >
@@ -279,7 +279,7 @@ export default function PhotoPickerDialog({
               </button>
             </div>
 
-            <label className="relative ml-auto min-w-[12rem] flex-1 sm:max-w-[18rem]">
+            <label className="relative ml-auto min-w-48 flex-1 sm:max-w-[18rem]">
               <Search
                 className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
@@ -354,7 +354,7 @@ export default function PhotoPickerDialog({
                         className={cn(
                           "group relative block w-full overflow-hidden rounded-lg border bg-card text-left shadow-soft transition-all",
                           "hover:border-foreground/30",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                           "disabled:opacity-60",
                         )}
                       >

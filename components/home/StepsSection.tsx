@@ -88,7 +88,7 @@ export default function StepsSection() {
           {/* 데스크탑 연결선 */}
           <div
             aria-hidden
-            className="hidden md:block absolute top-[52px] left-[calc(16.66%+40px)] right-[calc(16.66%+40px)] h-px bg-white/8 overflow-hidden"
+            className="hidden md:block absolute top-[52px] left-[calc(16.66%+40px)] right-[calc(16.66%+40px)] h-px overflow-hidden"
           >
             <div
               className="h-full origin-left animate-line-grow-x"
@@ -103,7 +103,7 @@ export default function StepsSection() {
           {/* 모바일 수직 연결선 */}
           <div
             aria-hidden
-            className="md:hidden absolute left-6 top-[52px] bottom-[52px] w-px bg-white/8 overflow-hidden"
+            className="md:hidden absolute left-6 top-[52px] bottom-[52px] w-px overflow-hidden"
           >
             <div
               className="w-full origin-top animate-line-grow-y"
@@ -124,7 +124,7 @@ export default function StepsSection() {
               >
                 {/* 번호 배지 */}
                 <div
-                  className="relative mb-5 flex-shrink-0 self-start animate-badge-pop"
+                  className="relative mb-5 shrink-0 self-start animate-badge-pop"
                   style={{ animationDelay: `${400 + i * 200}ms` }}
                 >
                   {/* Outer glow ring — 호버 시 */}

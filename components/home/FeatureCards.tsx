@@ -41,7 +41,7 @@ export default function FeatureCards({ items }: { items?: FeatureItem[] }) {
           {data.map((f, i) => (
             <article
               key={f.num}
-              className="group relative isolate overflow-hidden rounded-2xl aspect-[4/5] md:aspect-[3/4] cursor-default animate-fade-up motion-safe:hover:-translate-y-1 transition-transform duration-300 ease-out"
+              className="group relative isolate overflow-hidden rounded-2xl aspect-4/5 md:aspect-3/4 cursor-default animate-fade-up motion-safe:hover:-translate-y-1 transition-transform duration-300 ease-out"
               style={{ animationDelay: `${120 + i * 120}ms` }}
             >
               <Image
@@ -69,11 +69,11 @@ export default function FeatureCards({ items }: { items?: FeatureItem[] }) {
               />
 
               <div className="relative z-10 flex h-full flex-col justify-between p-6 text-white">
-                <span className="font-display-num text-xs tracking-[0.3em] text-white/70">
+                <span className="font-display-num text-xs leading-none text-white/70">
                   {f.num} / {String(data.length).padStart(2, "0")}
                 </span>
                 <div className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                  <h3 className="text-xl font-bold leading-tight md:text-2xl">
+                  <h3 className="text-xl font-bold leading-tight md:text-2xl md:leading-8">
                     {f.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-white/75">

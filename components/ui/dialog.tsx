@@ -18,7 +18,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitives.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm",
+      "fixed inset-0 z-50 bg-black/50 backdrop-blur-xs",
       "data-[state=open]:animate-fade-plain-in data-[state=closed]:animate-fade-plain-out",
       className,
     )}
@@ -39,7 +39,7 @@ const DialogContent = React.forwardRef<
         "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2",
         "w-full max-w-lg max-h-[90dvh] overflow-y-auto",
         "rounded-2xl border border-border bg-background",
-        "p-6 focus:outline-none",
+        "p-6 focus:outline-hidden",
         /**
          * ⚠️ 여기에 `animate-fade-in`(또는 transform 을 건드리는 다른 공용 애니메이션)을
          * 쓰면 안 된다. fill-mode `both` 의 마지막 프레임이 위 -translate-*-1/2 를 덮어써
@@ -59,7 +59,7 @@ const DialogContent = React.forwardRef<
           /* 44px 히트 슬롭 — 시각 크기는 유지 (24px + inset 10px*2) */
           "after:absolute after:-inset-2.5 after:content-['']",
           "transition-colors hover:text-foreground",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         )}
         aria-label="닫기"
       >

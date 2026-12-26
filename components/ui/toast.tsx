@@ -23,9 +23,9 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse gap-2 p-4",
+      "fixed top-0 z-100 flex max-h-screen w-full flex-col-reverse gap-2 p-4",
       "sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:max-w-[420px]",
-      "outline-none",
+      "outline-hidden",
       className,
     )}
     {...props}
@@ -37,11 +37,11 @@ const toastVariants = cva(
   cn(
     "group pointer-events-auto relative flex w-full items-start gap-3",
     "overflow-hidden rounded-lg border p-4 pr-8",
-    "shadow-soft-lg backdrop-blur",
+    "shadow-soft-lg backdrop-blur-sm",
     "transition-all",
     "data-[swipe=cancel]:translate-x-0",
-    "data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
-    "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
+    "data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)",
+    "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none",
     "data-[state=open]:animate-fade-in",
     "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-right-full",
     "data-[swipe=end]:animate-out",
@@ -87,8 +87,8 @@ const ToastAction = React.forwardRef<
     className={cn(
       "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-input bg-transparent px-3 text-xs font-medium",
       "transition-colors hover:bg-accent hover:text-accent-foreground",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      "group-[.destructive]:border-destructive/40 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground",
+      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "group-[.destructive]:border-destructive/40 hover:group-[.destructive]:bg-destructive hover:group-[.destructive]:text-destructive-foreground",
       className,
     )}
     {...props}
@@ -103,11 +103,11 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-2 top-2 rounded-md p-1 text-current/70 opacity-70",
+      "absolute right-2 top-2 rounded-md p-1 opacity-70",
       /* 44px 히트 슬롭 — 시각 크기는 유지 (24px + inset 10px*2) */
       "after:absolute after:-inset-2.5 after:content-['']",
       "transition-opacity hover:opacity-100",
-      "focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
     aria-label="알림 닫기"

@@ -198,7 +198,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           className={cn(
-            "fixed inset-0 z-50 bg-black/40 backdrop-blur-sm",
+            "fixed inset-0 z-50 bg-black/40 backdrop-blur-xs",
             "data-[state=open]:animate-in data-[state=open]:fade-in-0",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           )}
@@ -209,7 +209,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
             "rounded-xl border bg-card p-5 shadow-soft-lg",
             "data-[state=open]:animate-dialog-in",
             "data-[state=closed]:animate-dialog-out",
-            "focus:outline-none",
+            "focus:outline-hidden",
           )}
           aria-describedby="share-dialog-desc"
         >
@@ -234,7 +234,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
                 "-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md",
                 "[@media(hover:hover)]:m-0 [@media(hover:hover)]:size-auto [@media(hover:hover)]:p-1",
                 "text-muted-foreground transition-colors hover:bg-accent",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               )}
             >
               <X className="size-4" />
@@ -261,7 +261,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
                   onClick={() => setExpiry(opt.value)}
                   className={cn(
                     "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     expiry === opt.value
                       ? "border-coral-400 bg-coral-50 text-coral-700 ring-1 ring-coral-300 dark:bg-coral-950/30 dark:text-coral-300"
                       : "border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -341,7 +341,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
                               aria-label="링크 복사"
                               className={cn(
                                 "flex size-11 shrink-0 items-center justify-center rounded-md transition-colors [@media(hover:hover)]:size-8",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                 "border border-input bg-background hover:bg-accent disabled:pointer-events-none disabled:opacity-50",
                               )}
                             >
@@ -359,7 +359,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
                               className={cn(
                                 "flex size-11 shrink-0 items-center justify-center rounded-md transition-colors [@media(hover:hover)]:size-8",
                                 "border border-input bg-background hover:bg-accent",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                 expired && "pointer-events-none opacity-40",
                               )}
                               tabIndex={expired ? -1 : 0}
@@ -374,7 +374,7 @@ export default function ShareDialog({ open, onOpenChange, projectId }: ShareDial
                               className={cn(
                                 "flex size-11 shrink-0 items-center justify-center rounded-md transition-colors [@media(hover:hover)]:size-8",
                                 "border border-input bg-background text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                 "disabled:pointer-events-none disabled:opacity-50",
                               )}
                             >

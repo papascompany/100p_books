@@ -135,7 +135,7 @@ export default function MobileToolbar({
       aria-label="에디터 모바일 도구바"
       className={cn(
         "fixed bottom-0 left-0 right-0 z-50",
-        "border-t border-border bg-background/95 backdrop-blur",
+        "border-t border-border bg-background/95 backdrop-blur-sm",
         "pb-[env(safe-area-inset-bottom)]",
         className,
       )}
@@ -155,7 +155,7 @@ export default function MobileToolbar({
             className={cn(
               "flex min-h-11 min-w-11 items-center justify-center rounded-md",
               "transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               "disabled:opacity-35",
               destructive
                 ? "text-destructive hover:bg-destructive/10"
@@ -181,7 +181,7 @@ export default function MobileToolbar({
               className={cn(
                 "flex flex-1 min-h-[56px] flex-col items-center justify-center gap-1",
                 "py-2 text-[11px] font-medium transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 isActive
                   ? "text-coral"
                   : "text-muted-foreground hover:text-foreground",
