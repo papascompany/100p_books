@@ -312,6 +312,24 @@ export type RefundRequest = {
   created_at: string;
 };
 
+export type PrintJobStatus = "queued" | "accepted" | "printed" | "cancelled";
+
+/** 사내 인쇄 작업 지시 (0035). spec 은 생성 시점 사양 스냅샷 — lib/print/spec.ts `PrintJobSpec`. */
+export type PrintJob = {
+  id: string;
+  order_id: string;
+  status: PrintJobStatus;
+  spec: Record<string, unknown>;
+  cancel_reason: string | null;
+  accepted_at: string | null;
+  printed_at: string | null;
+  cancelled_at: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type DiscountType = "percent" | "amount";
 
 export type DiscountCode = {
@@ -499,6 +517,12 @@ export type Database = {
         Insert: Omit<PointLedger, "id" | "created_at"> &
           Partial<Pick<PointLedger, "id" | "created_at">>;
         Update: Partial<PointLedger>;
+        Relationships: [];
+      };
+      print_jobs: {
+        Row: PrintJob;
+        Insert: InsertOf<PrintJob, "order_id">;
+        Update: Partial<PrintJob>;
         Relationships: [];
       };
       refund_requests: {

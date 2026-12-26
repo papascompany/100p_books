@@ -16,6 +16,7 @@ export const NAV: NavItem[] = [
   { href: "/admin", label: "대시보드", match: "exact" },
   { href: "/admin/orders", label: "주문", match: "prefix" },
   { href: "/admin/orders/export", label: "송장 Excel", match: "exact" },
+  { href: "/admin/print-jobs", label: "제작 대기열", match: "prefix" },
   { href: "/admin/book-sizes", label: "책 사이즈", match: "prefix" },
   { href: "/admin/resources/font", label: "폰트", match: "prefix" },
   { href: "/admin/resources/clipart", label: "클립아트", match: "prefix" },

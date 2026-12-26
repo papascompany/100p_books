@@ -11,6 +11,7 @@ import { refundCapturedPaymentOfCancelledOrder } from "@/lib/orders/cancelled-or
 import { finalizePaidOrder, isPaidLikeStatus } from "@/lib/orders/finalize-paid";
 import { enqueueOrderRefundedEmail } from "@/lib/orders/order-emails";
 import { releaseOrderCredits, restoreOrderCredits } from "@/lib/orders/refund";
+import { cancelPrintJobsForOrder } from "@/lib/print/jobs";
 import { canTransition } from "@/lib/orders/state";
 import {
   classifyTossPaymentStatus,
@@ -384,6 +385,10 @@ export async function POST(req: Request) {
       if (claimErr) return fail("ORDER_UPDATE_FAILED", claimErr.message, 500);
       // 환불·취소 전이 클레임 승자만 크레딧 복원(실제로 잡혀 있던 것만) + 환불 메일 1회.
       if (claimed && (mapped === "refunded" || mapped === "cancelled")) {
+        await cancelPrintJobsForOrder(admin, {
+          orderId: order.id,
+          reason: mapped === "refunded" ? "결제 환불(토스)" : "결제 취소(토스)",
+        });
         await restoreOrderCredits(admin, {
           id: order.id,
           user_id: order.user_id,

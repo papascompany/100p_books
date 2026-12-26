@@ -11,6 +11,7 @@ import type { Database, OrderStatus } from "@/lib/db/types";
 import { enqueueEmail } from "@/lib/email/queue";
 import { enqueueOrderRefundedEmail } from "@/lib/orders/order-emails";
 import { restoreOrderCredits } from "@/lib/orders/refund";
+import { cancelPrintJobsForOrder } from "@/lib/print/jobs";
 import { TossError } from "@/lib/payments/toss";
 import {
   cancelTossPaymentFully,
@@ -313,6 +314,8 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
   let creditRestoreError: string | null = null;
   let creditsRestored: { pointsRestored: number; discountUsesRestored: number } | null = null;
   if (claimed) {
+    // 사내 인쇄 작업 지시 취소 + 제작팀 알림 (0035). 실패해도 환불 결과는 그대로(throw 안 함).
+    await cancelPrintJobsForOrder(admin, { orderId: order.id, reason: "주문 환불", actorId: user.id });
     // 클레임 승자만 1회 — 사용 포인트·할인 복원 (refunded 전이 **뒤** 호출 — P1 계약).
     // restoreOrderCredits 는 실패를 throw 하지 않고 ok=false 로 돌려준다. 이 시점엔 결제 취소·refunded
     // 전이가 이미 끝났으므로 500 으로 뒤집지 않고 경고·감사로 남긴다(재요청은 ALREADY_REFUNDED →

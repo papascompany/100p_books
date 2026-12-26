@@ -27,11 +27,13 @@ export default async function AdminLayout({
   const session = await getSession().catch(() => null);
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/20 md:flex-row">
-      <AdminSidebar email={session?.user.email ?? null} />
+    <div className="flex min-h-screen flex-col bg-muted/20 md:flex-row print:block print:min-h-0 print:bg-white">
+      <div className="contents print:hidden">
+        <AdminSidebar email={session?.user.email ?? null} />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {/* 모바일 상단 바 (사이드바 미노출 환경) */}
-        <header className="flex items-center justify-between border-b bg-card px-4 py-3 md:hidden">
+        <header className="flex items-center justify-between border-b bg-card px-4 py-3 md:hidden print:hidden">
           <span className="font-display text-lg font-semibold">
             100p <span className="text-rose-500">Admin</span>
           </span>
@@ -39,8 +41,10 @@ export default async function AdminLayout({
             {session?.user.email ?? ""}
           </span>
         </header>
-        <AdminMobileNav />
-        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <div className="contents print:hidden">
+          <AdminMobileNav />
+        </div>
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8 print:p-0">{children}</main>
       </div>
     </div>
   );

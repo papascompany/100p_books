@@ -8,6 +8,7 @@ import { kstToday } from "@/lib/attendance/perfect-month";
 import { kstDayStartIso } from "@/lib/date/kst";
 import { createAdminSupabase } from "@/lib/db/admin";
 import type { OrderStatus } from "@/lib/db/types";
+import { countOpenPrintJobs } from "@/lib/print/queue";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export default async function AdminDashboardPage() {
     weekUsersRes,
     inProductionRes,
     recentOrdersRes,
+    printJobCounts,
   ] = await Promise.all([
     admin
       .from("orders")
@@ -72,6 +74,7 @@ export default async function AdminDashboardPage() {
       )
       .order("created_at", { ascending: false })
       .limit(5),
+    countOpenPrintJobs(admin),
   ]);
 
   const todayOrderCount = todayOrdersRes.count ?? 0;
@@ -126,7 +129,11 @@ export default async function AdminDashboardPage() {
           tone="violet"
           label="제작 중"
           value={inProductionCount}
-          hint="in_production 상태"
+          hint={
+            printJobCounts
+              ? `작업 지시 대기 ${printJobCounts.queued} · 접수 ${printJobCounts.accepted}`
+              : "in_production 상태"
+          }
         />
       </section>
 

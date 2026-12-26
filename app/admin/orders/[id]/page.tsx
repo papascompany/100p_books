@@ -12,6 +12,7 @@ import type {
 } from "@/lib/db/types";
 import { carrierLabel } from "@/lib/orders/carriers";
 import { getValidationBlocks } from "@/lib/orders/validation-gate";
+import { PRINT_JOB_STATUS_LABEL } from "@/lib/print/state";
 
 import OrderActions from "./OrderActions";
 import RefundRequestsAdmin, { type AdminRefundRequestView } from "./RefundRequestsAdmin";
@@ -86,6 +87,15 @@ export default async function AdminOrderDetailPage(props: {
     .order("created_at", { ascending: false });
   const refundRequests = (refundRows ?? []) as AdminRefundRequestView[];
   const hasOpenRefundRequest = refundRequests.some((r) => r.status === "requested");
+
+  // 사내 인쇄 작업 지시 (0035) — 가장 최근 1건. 테이블이 없으면(미적용) 조회 오류 → 숨김.
+  const { data: printJob } = await admin
+    .from("print_jobs")
+    .select("id, status, cancel_reason, created_at")
+    .eq("order_id", params.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   // 가장 최근 PDF 빌드 잡 — 실패 잡이 있으면 재시도 버튼 노출
   const { data: latestJob } = await (
@@ -244,6 +254,26 @@ export default async function AdminOrderDetailPage(props: {
             )}
           </div>
         </Section>
+
+        {printJob ? (
+          <Section title="인쇄 작업 지시">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>
+                {PRINT_JOB_STATUS_LABEL[printJob.status]}
+                {printJob.cancel_reason ? ` (${printJob.cancel_reason})` : ""}
+              </span>
+              <Link
+                href={`/admin/print-jobs/${printJob.id}/sheet`}
+                className="text-coral-700 underline-offset-4 hover:underline dark:text-coral-600"
+              >
+                작업 지시서
+              </Link>
+              <Link href="/admin/print-jobs" className="text-muted-foreground hover:underline">
+                제작 대기열
+              </Link>
+            </div>
+          </Section>
+        ) : null}
 
         {o.storige_validation ? (
           <Section title="인쇄 검증 (Storige)">

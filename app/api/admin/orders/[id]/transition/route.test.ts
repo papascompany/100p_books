@@ -28,6 +28,9 @@ const state = vi.hoisted(() => ({
   probe: { kind: "no_payment", reason: "not_found" } as TossOrderProbe,
   probeCalls: [] as Array<string | null>,
   audits: [] as Array<{ action: string; details?: Record<string, unknown> }>,
+  printEnabled: false,
+  printCreates: [] as string[],
+  printCancels: [] as Array<{ orderId: string; reason: string }>,
 }));
 
 vi.mock("@/lib/auth/session", () => ({
@@ -61,12 +64,28 @@ vi.mock("@/lib/email/queue", async () => {
   return { enqueueEmail: fakes.enqueueEmail };
 });
 
+// 사내 인쇄 작업 지시 (0035) — 호출 계약만 본다(생성·취소 자체는 lib/print/jobs.test.ts).
+vi.mock("@/lib/print/jobs", () => ({
+  printJobsEnabled: () => state.printEnabled,
+  createPrintJobForOrder: vi.fn(async (_admin: unknown, args: { orderId: string }) => {
+    state.printCreates.push(args.orderId);
+    return { ok: true, job: { id: "pj-1", status: "queued" }, created: true };
+  }),
+  cancelPrintJobsForOrder: vi.fn(async (_admin: unknown, args: { orderId: string; reason: string }) => {
+    state.printCancels.push({ orderId: args.orderId, reason: args.reason });
+    return { cancelled: 1 };
+  }),
+}));
+
 import { POST } from "./route";
 
 beforeEach(() => {
   state.probe = { kind: "no_payment", reason: "not_found" };
   state.probeCalls = [];
   state.audits = [];
+  state.printEnabled = false;
+  state.printCreates = [];
+  state.printCancels = [];
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
@@ -243,5 +262,43 @@ describe("paid 이후 전이", () => {
     const res = await transition(order, "in_production");
     expect(res.status).toBe(200);
     expect(state.audits[0]?.details).not.toHaveProperty("creditRestore");
+  });
+});
+
+describe("사내 인쇄 작업 지시 연동 (0035)", () => {
+  it("플래그 off — 제작 시작해도 작업 지시를 만들지 않음", async () => {
+    const { order } = setup({ status: "paid" });
+    const res = await transition(order, "in_production");
+    expect(res.status).toBe(200);
+    expect(state.printCreates).toHaveLength(0);
+    expect(state.audits[0]?.details).not.toHaveProperty("printJob");
+  });
+
+  it("플래그 on — 제작 시작 클레임 승자가 만들고 감사 로그·응답에 남긴다", async () => {
+    state.printEnabled = true;
+    const { order } = setup({ status: "paid" });
+    const res = await transition(order, "in_production");
+    expect(res.status).toBe(200);
+    expect(state.printCreates).toEqual([order.id]);
+    expect(state.audits[0]?.details).toMatchObject({ printJob: { id: "pj-1", created: true } });
+    expect(((await res.json()) as { data?: { printJob?: unknown } }).data?.printJob ?? null).not.toBeNull();
+  });
+
+  it("환불 전이 → 작업 지시 취소(사유 '주문 환불'), 생성은 안 함", async () => {
+    state.printEnabled = true;
+    const { order } = setup({ status: "paid" });
+    const res = await transition(order, "refunded");
+    expect(res.status).toBe(200);
+    expect(state.printCancels).toEqual([{ orderId: order.id, reason: "주문 환불" }]);
+    expect(state.printCreates).toHaveLength(0);
+  });
+
+  it("전이가 거부되면(409) 작업 지시를 건드리지 않음", async () => {
+    state.printEnabled = true;
+    const { order } = setup({ status: "shipped" });
+    const res = await transition(order, "in_production");
+    expect(res.status).not.toBe(200);
+    expect(state.printCreates).toHaveLength(0);
+    expect(state.printCancels).toHaveLength(0);
   });
 });

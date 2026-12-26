@@ -8,6 +8,7 @@ import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminSupabase } from "@/lib/db/admin";
 import type { OrderStatus } from "@/lib/db/types";
 import { runProjectPdfBuild } from "@/lib/pdf/build-job";
+import { blocksPdfRebuild } from "@/lib/print/state";
 import { storigeOrderPatch } from "@/lib/storige/order-fields";
 
 export const runtime = "nodejs";
@@ -64,6 +65,23 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
       "이 주문 상태에서는 PDF 를 재생성할 수 없습니다.",
       409,
       { status: order.status },
+    );
+  }
+
+  // 사내 인쇄 작업 지시 (0035) — 제작팀이 접수·인쇄한 뒤에는 파일이 바뀌면 안 된다.
+  // 테이블이 아직 없는 환경(0035 미적용)이면 조회 오류 → 차단하지 않는다(기존 동작 유지).
+  const { data: activeJob } = await admin
+    .from("print_jobs")
+    .select("id, status")
+    .eq("order_id", order.id)
+    .neq("status", "cancelled")
+    .maybeSingle();
+  if (activeJob && blocksPdfRebuild(activeJob.status)) {
+    return fail(
+      "PRINT_JOB_IN_PROGRESS",
+      "제작팀이 이미 접수한 주문이라 PDF 를 다시 만들 수 없습니다. 제작 대기열에서 작업 지시를 '대기'로 되돌린 뒤 다시 시도하세요.",
+      409,
+      { printJobId: activeJob.id, printJobStatus: activeJob.status },
     );
   }
 
