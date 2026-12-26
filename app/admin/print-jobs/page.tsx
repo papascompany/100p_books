@@ -7,7 +7,7 @@ import { loadPrintQueue, type QueueJob } from "@/lib/print/queue";
 import { specSummary, unknownMaterialCount } from "@/lib/print/spec";
 import { PRINT_JOB_STATUS_LABEL } from "@/lib/print/state";
 
-import { CreatePrintJobButton, PrintJobStepButtons } from "./PrintJobButtons";
+import { CreatePrintJobButton, PrintJobStepButtons, ShipOrderForm } from "./PrintJobButtons";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,7 +25,7 @@ const fmt = (iso: string | null) => (iso ? DT.format(new Date(iso)) : "—");
 const SECTIONS: Array<{ status: PrintJobStatus; title: string; hint: string }> = [
   { status: "queued", title: "대기", hint: "작업 지시서를 출력해 접수해 주세요." },
   { status: "accepted", title: "접수 · 인쇄 중", hint: "접수 뒤에는 PDF 재생성이 막혀요. 다시 만들려면 '대기로'를 누르세요." },
-  { status: "printed", title: "인쇄 완료 · 출고 대기", hint: "출고는 주문 화면에서 송장 입력(발송)으로 처리해요." },
+  { status: "printed", title: "인쇄 완료 · 출고 대기", hint: "택배사(CJ대한통운·로젠택배)와 송장번호를 넣고 발송하면 대기열에서 빠지고 고객에게 발송 안내가 나가요. 다른 택배사는 주문 화면에서 입력하세요." },
 ];
 
 const TONE: Record<PrintJobStatus, string> = {
@@ -73,6 +73,9 @@ function JobRow({ job, actions = true }: { job: QueueJob; actions?: boolean }) {
             작업 지시서
           </Link>
           <PrintJobStepButtons id={job.id} status={job.status} />
+          {job.status === "printed" ? (
+            <ShipOrderForm orderId={job.orderId} orderNumber={job.orderNumber} />
+          ) : null}
         </div>
       ) : null}
     </li>

@@ -24,6 +24,8 @@ export default defineConfig([
     "tmp/**",
     "test-results/**",
     "playwright-report/**",
+    // Claude Code 서브에이전트·세션 worktree — 저장소 사본이라 `eslint .` 가 중복 검사한다.
+    ".claude/**",
   ]),
 
   ...nextCoreWebVitals,
