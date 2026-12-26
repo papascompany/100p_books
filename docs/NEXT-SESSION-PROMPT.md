@@ -2,6 +2,10 @@
 
 > 새 세션 첫 메시지로 아래 **■ 붙여넣기 블록**을 그대로 붙여넣으세요.
 >
+> 갱신 **2026-12-26** · 운영 코드 기준 **작업 지시서 QR·최근 출고 칸·이 문서 갱신 PR** 아래 #84(`7bf0d15` 대기열 바로 발송·인쇄 전 발송 차단)·#83(`cda56a7` 사내 인쇄 작업 지시 대기열, 마이그레이션 0035 **운영 미적용·플래그 off**)·#78~#81·#77·#76.
+>   열린 PR: #82 Tailwind 4(로그인 화면 확인 대기) · Dependabot #75(2027-01-01 이후 정리). 미추적 `AGENTS.md` 는 커밋하지 않는다(사용자 결정).
+>
+> ── 아래는 2026-12-25 기록(참고용) ──
 > 갱신 **2026-12-25** · main `6007795`(docs, STATUS §0-52) 위 이 문서 갱신 커밋 · 운영 코드 기준 **PR #74**(`1d69f1c` 개인정보 보관 기간 정리 cron) — 그 아래 #73(`09a121d` 환불 신청 관리자 알림 메일)·#72·#71·#70·#69·#68·#67·#66·#65. 마이그레이션 `0034` 까지 운영 적용(12-17), 이후 변화 없음.
 >   #74 PR CI 5체크·main CI `50455247404` success · 운영 배포 `dpl_4EZ8nvWJaer8cpkqd38a2WUnF3kj` Ready(200 확인) · `6007795` main CI success.
 >   **열린 PR 1 — Dependabot #75(12-21, `@vercel/functions` 3.13.0 → 4.0.4 메이저 — 오픈 뒤로 미룬 메이저라 미처리, 병합·닫기는 사용자 결정)** · 원격 브랜치 main + dependabot 1 · 로컬 브랜치 main 하나 · worktree 0 · **Dependabot 알림 0**(12-23 신규 #120 parse5 high 는 12-25 `fix/deps-fabric-jsdom` PR 로 해소 — 아래 §0-A) · `pnpm audit` 0(prod·dev) · 7일 런타임 오류 0(12-19). 미추적 파일 `AGENTS.md` 는 커밋하지 않는다(사용자 결정).
@@ -55,7 +59,18 @@
 Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 개발/CTO다.
 모든 사고과정과 대화는 한글로.
 
-### 0-A. 최신 상태 (2026-12-25) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
+### 0-A. 최신 상태 (2026-12-26) — 아래 본문의 옛 날짜 상태보다 이 절이 우선
+
+- **인쇄는 자사가 직접 한다**(대표님 12-25). 외부 발주(Storige 경유·메일 반자동) 전제를 쓰지 말 것 — Storige 는 발주 API 가 없다. 결정 기록 `docs/PRINT-ORDER-DECISIONS.md`(내지 아르떼 160g · 종이 작업 지시서 · CJ대한통운 + 로젠택배 · 처음 5건 그림자 운영).
+- **사내 작업 지시 대기열(#83, STATUS §0-56)**: `print_jobs`(0035) queued → accepted → printed / cancelled, 주문당 활성 1건, 사양 스냅샷 jsonb(배송지·연락처 없음). 제작 시작 시 자동 생성은 `PRINT_JOBS_ENABLED=1` 일 때만(기본 off). 환불·취소는 자동 취소 + 제작팀 메일. 접수 뒤 PDF 재생성 409.
+  화면 `/admin/print-jobs`·`/admin/print-jobs/:id/sheet`(A4, 주문 상세 QR 포함). **켜는 순서 필수(런북 §14)**: 0035 적용 → postcheck → 플래그 → 재배포.
+- **출고(#84, §0-57)**: 대기열 '인쇄 완료' 줄에서 CJ·로젠 + 송장번호로 바로 발송(기존 전이 API). 활성 작업 지시가 대기·접수면 발송 409 `PRINT_JOB_NOT_PRINTED`, 작업 지시 없으면 예전처럼. 발송분은 '최근 7일 출고' 칸에 남는다.
+- `pnpm lint`(`eslint .`)는 `.claude/**` 를 제외한다 — worktree 사본 때문에 18,040건이 나오던 문제(#84).
+- **남은 것(오너)**: 0035 적용·플래그·화면 확인·5건 대조 · 표지 용지·후가공·제본·인쇄 색상·색공간 → `lib/print/spec.ts` · #82 로그인 화면 확인 · e2e:auth 시크릿 4개(GitHub environment `e2e-production`) · O1 라이브 키 · O2 실물 인쇄 · O3 Resend · 21×21 책등 · 결제 리허설 · GO/NO-GO.
+- **남은 것(개발, 조건부)**: 송장 Excel 택배사별 업로드 양식(CJ·로젠 실제 양식 수령 후) · 이용약관 99행 "결제·인쇄·배송 위탁사" 표현(법무) · 2027-01-01 이후 patch·minor 묶음 + #75 닫기 · canvas 1.2(O2 후) · TypeScript 7·ESLint 10(플러그인 미지원).
+- 작업 리듬은 아래 12-25 절 마지막 줄 그대로. 대화·진행 안내는 전부 한국어.
+
+### 0-A″. 2026-12-25 상태 (참고용 — 위 절이 우선)
 
 - `main` = 이 문서 갱신 커밋(`6007795` 위). 운영 코드는 PR #74 `1d69f1c`. 열린 PR 1(Dependabot #75 `@vercel/functions` 4 메이저, 미처리) · 원격 main + dependabot 1 · worktree 0 · Dependabot 0 · audit 0(prod·dev).
 - **12-25 의존성 보안 정리(`fix/deps-fabric-jsdom`)**: Dependabot #120 `parse5` <8.1.1 DoS(GHSA-wp8c-jm64-5g84, high)는 `fabric 7.4.0 → jsdom 26.1.0(선택 의존성, fabric/node 전용) → parse5 7.3.0` 경로 —

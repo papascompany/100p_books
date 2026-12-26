@@ -1,7 +1,9 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { createAdminSupabase } from "@/lib/db/admin";
+import { adminOrderUrl, qrPath } from "@/lib/print/qr";
 import { loadPrintJob } from "@/lib/print/queue";
 import { PRINT_MATERIAL_LABEL, SPEC_UNKNOWN_LABEL, type PrintMaterialSpec } from "@/lib/print/spec";
 import { PRINT_JOB_STATUS_LABEL } from "@/lib/print/state";
@@ -37,6 +39,13 @@ export default async function PrintJobSheetPage({ params }: { params: Promise<{ 
   const cancelled = job.status === "cancelled";
   const materials = Object.keys(PRINT_MATERIAL_LABEL) as Array<keyof PrintMaterialSpec>;
 
+  // 현장에서 휴대폰으로 찍어 주문 상세(관리자)를 연다 — 로그인한 관리자만 열린다.
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  const orderUrl = adminOrderUrl(job.orderId, host ? `${proto}://${host}` : null);
+  const qr = orderUrl ? qrPath(orderUrl) : null;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
@@ -69,9 +78,25 @@ export default async function PrintJobSheetPage({ params }: { params: Promise<{ 
               작업 지시 {DT.format(new Date(job.createdAt))} · 상태 {PRINT_JOB_STATUS_LABEL[job.status]}
             </p>
           </div>
-          <div className="text-right text-xs text-muted-foreground print:text-black">
-            <p>지시 번호</p>
-            <p className="font-mono">{job.id.slice(0, 8)}</p>
+          <div className="flex shrink-0 items-start gap-3 text-right text-xs text-muted-foreground print:text-black">
+            <div>
+              <p>지시 번호</p>
+              <p className="font-mono">{job.id.slice(0, 8)}</p>
+            </div>
+            {qr ? (
+              <figure className="flex flex-col items-center gap-1">
+                <svg
+                  viewBox={`0 0 ${qr.size} ${qr.size}`}
+                  className="h-24 w-24 bg-white"
+                  shapeRendering="crispEdges"
+                  role="img"
+                  aria-label="주문 상세 바로가기 QR"
+                >
+                  <path d={qr.d} fill="#000" />
+                </svg>
+                <figcaption className="text-[10px]">주문 상세</figcaption>
+              </figure>
+            ) : null}
           </div>
         </header>
 

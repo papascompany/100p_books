@@ -32,8 +32,21 @@ export interface MissingJobOrder {
   inProductionAt: string | null;
 }
 
+/** 최근 출고 — 발송(송장 입력)으로 대기열에서 빠진 작업 지시. 송장 확인·재출력용. */
+export interface ShippedJob extends QueueJob {
+  shippedAt: string | null;
+  trackingNo: string | null;
+  trackingCarrier: string | null;
+}
+
 export type PrintQueue =
-  | { ok: true; active: QueueJob[]; recentCancelled: QueueJob[]; missing: MissingJobOrder[] }
+  | {
+      ok: true;
+      active: QueueJob[];
+      recentCancelled: QueueJob[];
+      recentShipped: ShippedJob[];
+      missing: MissingJobOrder[];
+    }
   | { ok: false; message: string };
 
 const JOB_COLUMNS =
@@ -41,6 +54,10 @@ const JOB_COLUMNS =
 
 /** orders!inner — 주문 상태로 거르기 위해 내부 조인. */
 const ACTIVE_JOB_COLUMNS = JOB_COLUMNS.replace("orders(", "orders!inner(");
+
+/** 최근 출고 — 주문의 발송 정보까지(배송지·연락처는 읽지 않는다). */
+const SHIPPED_JOB_COLUMNS =
+  "id, order_id, status, spec, cancel_reason, created_at, accepted_at, printed_at, cancelled_at, orders!inner(toss_order_id, status, shipped_at, tracking_no, tracking_carrier)";
 
 interface JobRow {
   id: string;
@@ -53,6 +70,30 @@ interface JobRow {
   printed_at: string | null;
   cancelled_at: string | null;
   orders: { toss_order_id: string | null; status: string } | null;
+}
+
+interface ShippedJobRow extends JobRow {
+  orders: {
+    toss_order_id: string | null;
+    status: string;
+    shipped_at: string | null;
+    tracking_no: string | null;
+    tracking_carrier: string | null;
+  } | null;
+}
+
+function toShippedJob(r: ShippedJobRow): ShippedJob {
+  return {
+    ...toQueueJob(r),
+    shippedAt: r.orders?.shipped_at ?? null,
+    trackingNo: r.orders?.tracking_no ?? null,
+    trackingCarrier: r.orders?.tracking_carrier ?? null,
+  };
+}
+
+/** 발송 시각 최신순(없으면 뒤로). PostgREST 의 내장 정렬은 중첩 행에만 걸려 여기서 정렬한다. */
+export function sortByShippedDesc<T extends { shippedAt: string | null }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (b.shippedAt ?? "").localeCompare(a.shippedAt ?? ""));
 }
 
 function toQueueJob(r: JobRow): QueueJob {
@@ -71,10 +112,10 @@ function toQueueJob(r: JobRow): QueueJob {
   };
 }
 
-/** 활성 작업 지시(오래된 순) + 최근 7일 취소 + 작업 지시 없는 제작 중 주문. */
+/** 활성 작업 지시(오래된 순) + 최근 7일 출고·취소 + 작업 지시 없는 제작 중 주문. */
 export async function loadPrintQueue(admin: Admin, now: Date = new Date()): Promise<PrintQueue> {
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  const [activeRes, cancelledRes, inProdRes] = await Promise.all([
+  const [activeRes, cancelledRes, inProdRes, shippedRes] = await Promise.all([
     // 활성 = 취소 아님 + 주문이 아직 제작 중. 발송(송장 입력)되면 대기열에서 빠진다.
     admin
       .from("print_jobs")
@@ -96,10 +137,18 @@ export async function loadPrintQueue(admin: Admin, now: Date = new Date()): Prom
       .eq("status", "in_production")
       .order("in_production_at", { ascending: true })
       .limit(200),
+    admin
+      .from("print_jobs")
+      .select(SHIPPED_JOB_COLUMNS)
+      .neq("status", "cancelled")
+      .in("orders.status", ["shipped", "delivered"])
+      .gte("orders.shipped_at", weekAgo)
+      .limit(100),
   ]);
   if (activeRes.error) return { ok: false, message: activeRes.error.message };
   if (cancelledRes.error) return { ok: false, message: cancelledRes.error.message };
   if (inProdRes.error) return { ok: false, message: inProdRes.error.message };
+  if (shippedRes.error) return { ok: false, message: shippedRes.error.message };
 
   const active = ((activeRes.data ?? []) as unknown as JobRow[]).map(toQueueJob);
   const withJob = new Set(active.map((j) => j.orderId));
@@ -107,7 +156,13 @@ export async function loadPrintQueue(admin: Admin, now: Date = new Date()): Prom
     .filter((o) => !withJob.has(o.id))
     .map((o) => ({ orderId: o.id, orderNumber: o.toss_order_id ?? o.id, inProductionAt: o.in_production_at ?? null }));
 
-  return { ok: true, active, recentCancelled: ((cancelledRes.data ?? []) as unknown as JobRow[]).map(toQueueJob), missing };
+  return {
+    ok: true,
+    active,
+    recentCancelled: ((cancelledRes.data ?? []) as unknown as JobRow[]).map(toQueueJob),
+    recentShipped: sortByShippedDesc(((shippedRes.data ?? []) as unknown as ShippedJobRow[]).map(toShippedJob)),
+    missing,
+  };
 }
 
 /** 작업 지시서 1건. */
