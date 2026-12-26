@@ -9,6 +9,11 @@ import { createAdminSupabase } from "@/lib/db/admin";
 import type { Order, OrderStatus } from "@/lib/db/types";
 import { enqueueEmail } from "@/lib/email/queue";
 import { restoreOrderCredits } from "@/lib/orders/refund";
+import {
+  cancelPrintJobsForOrder,
+  createPrintJobForOrder,
+  printJobsEnabled,
+} from "@/lib/print/jobs";
 import { TEMPLATE_BY_ORDER_STATUS } from "@/lib/email/templates";
 import {
   ALL_ORDER_STATUSES,
@@ -183,6 +188,20 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
     creditRestore = restored.ok ? { ok: true } : { ok: false, code: restored.code };
   }
 
+  // 사내 인쇄 작업 지시 (0035) — 클레임 승자만. 실패해도 전이는 유지(대기열 화면에서 다시 만든다).
+  let printJob: { id: string; created: boolean } | { error: string } | null = null;
+  if (target === "in_production" && printJobsEnabled()) {
+    const r = await createPrintJobForOrder(admin, { orderId: row.id, actorId: user.id });
+    printJob = r.ok ? { id: r.job.id, created: r.created } : { error: r.code };
+  }
+  if (target === "refunded" || target === "cancelled") {
+    await cancelPrintJobsForOrder(admin, {
+      orderId: row.id,
+      reason: target === "refunded" ? "주문 환불" : "주문 취소",
+      actorId: user.id,
+    });
+  }
+
   // 감사 로그 — 상태 전이 + tracking 메타
   await logAdminAction({
     actor: { id: user.id, email: user.email },
@@ -200,6 +219,7 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
         ? { validationOverride: true, validationBlocks }
         : {}),
       ...(creditRestore ? { creditRestore } : {}),
+      ...(printJob ? { printJob } : {}),
     },
     request: req,
   });
@@ -283,5 +303,5 @@ export const POST = withAdmin<{ id: string }>(async (req, ctx, user) => {
     );
   }
 
-  return ok({ item: updated });
+  return ok({ item: updated, ...(printJob ? { printJob } : {}) });
 });

@@ -22,7 +22,8 @@ export type EmailTemplate =
   | "user.account_deleted"
   | "gift.received"
   | "gift.claimed"
-  | "admin.refund_requested";
+  | "admin.refund_requested"
+  | "admin.print_job";
 
 export interface EmailContent {
   subject: string;
@@ -84,11 +85,29 @@ export interface AdminRefundRequestContext {
   categoryLabel: string;
 }
 
+/**
+ * 제작팀 알림 — 사내 인쇄 작업 지시 생성·취소 (0035).
+ * 고객 이름·연락처·배송지는 담지 않는다 — 작업 지시서(관리자 화면, 로그인 필요)에서 본다.
+ */
+export interface AdminPrintJobContext {
+  kind: "admin_print_job";
+  event: "created" | "cancelled";
+  printJobId: string;
+  orderId: string;
+  /** 표시용 주문 번호 (toss_order_id, 없으면 주문 id) */
+  orderNumber: string;
+  /** 예: "20×20cm · 40쪽 · 1부" */
+  summary: string;
+  /** 취소 사유(취소일 때만) */
+  reason?: string;
+}
+
 export type TemplateContext =
   | OrderContext
   | UserContext
   | GiftContext
-  | AdminRefundRequestContext;
+  | AdminRefundRequestContext
+  | AdminPrintJobContext;
 
 /** 천 단위 콤마 + "원" */
 function formatKRW(n: number | undefined): string {
@@ -433,6 +452,51 @@ function tplAdminRefundRequested(c: AdminRefundRequestContext): EmailContent {
   return { subject, text, html };
 }
 
+function tplAdminPrintJob(c: AdminPrintJobContext): EmailContent {
+  const created = c.event === "created";
+  const subject = created
+    ? `[100p 제작] 새 작업 지시 — 주문 ${c.orderNumber} · ${c.summary}`
+    : `[100p 제작] 작업 중지 — 주문 ${c.orderNumber} (주문 취소·환불)`;
+  const sheetHref = appUrl(`/admin/print-jobs/${c.printJobId}/sheet`);
+  const queueHref = appUrl(`/admin/print-jobs`);
+  const lead = created
+    ? `새 인쇄 작업 지시가 대기열에 들어왔어요. 작업 지시서를 출력해 접수해 주세요.`
+    : `이 주문이 취소·환불돼 작업 지시가 취소됐어요. 인쇄 중이면 멈추고, 출력물은 폐기해 주세요.`;
+  const rows: Array<[string, string]> = [
+    ["주문 번호", c.orderNumber],
+    ["사양", c.summary],
+    ...(c.reason ? ([["사유", c.reason]] as Array<[string, string]>) : []),
+  ];
+  const text = [
+    lead,
+    ``,
+    ...rows.map(([k, v]) => `· ${k}: ${v}`),
+    ``,
+    created ? `작업 지시서: ${sheetHref}` : `제작 대기열: ${queueHref}`,
+    ``,
+    `이 메일은 관리자 계정으로 자동 발송됐어요. 배송지·연락처는 관리자 화면에서만 볼 수 있어요.`,
+  ].join("\n");
+  const html = htmlShell({
+    preheader: created ? `새 작업 지시 — 주문 ${c.orderNumber}` : `작업 중지 — 주문 ${c.orderNumber}`,
+    heading: created ? "새 인쇄 작업 지시가 들어왔어요" : "작업 지시가 취소됐어요",
+    bodyHtml: [
+      `<p style="margin:0 0 12px 0;">${escapeHtml(lead)}</p>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;border-collapse:collapse;background:#faf9f5;border-radius:8px;">`,
+      rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:8px 14px;color:#7d7666;font-size:13px;width:120px;">${escapeHtml(k)}</td><td style="padding:8px 14px;font-size:14px;font-weight:500;color:#2b2b2b;">${escapeHtml(v)}</td></tr>`,
+        )
+        .join(""),
+      `</table>`,
+      `<p style="margin:0;color:#7d7666;font-size:12px;">배송지·연락처는 관리자 화면에서만 볼 수 있어요.</p>`,
+    ].join(""),
+    ctaLabel: created ? "작업 지시서 열기" : "제작 대기열 보기",
+    ctaHref: created ? sheetHref : queueHref,
+  });
+  return { subject, text, html };
+}
+
 function tplUserWelcome(c: UserContext): EmailContent {
   const subject = `[100p Books] 100p Books 에 오신 걸 환영해요`;
   const text = [
@@ -595,6 +659,8 @@ export function renderEmailTemplate(
       return tplGiftClaimed(asGift(context));
     case "admin.refund_requested":
       return tplAdminRefundRequested(asAdminRefundRequest(context));
+    case "admin.print_job":
+      return tplAdminPrintJob(asAdminPrintJob(context));
     default: {
       // unreachable — TS exhaustiveness
       const _x: never = template;
@@ -625,6 +691,15 @@ function asAdminRefundRequest(c: TemplateContext): AdminRefundRequestContext {
   if (c.kind !== "admin_refund_request") {
     throw new Error(
       `이 템플릿은 AdminRefundRequestContext 가 필요합니다 (받은 kind: ${c.kind}).`,
+    );
+  }
+  return c;
+}
+
+function asAdminPrintJob(c: TemplateContext): AdminPrintJobContext {
+  if (c.kind !== "admin_print_job") {
+    throw new Error(
+      `이 템플릿은 AdminPrintJobContext 가 필요합니다 (받은 kind: ${c.kind}).`,
     );
   }
   return c;
