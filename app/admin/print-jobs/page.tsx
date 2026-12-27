@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createAdminSupabase } from "@/lib/db/admin";
 import type { PrintJobStatus } from "@/lib/db/types";
 import { carrierLabel } from "@/lib/orders/carriers";
+import { ageLabel, jobAge, PRINT_JOB_DUE_BUSINESS_DAYS } from "@/lib/print/aging";
 import { printJobsEnabled } from "@/lib/print/jobs";
 import { loadPrintQueue, type QueueJob } from "@/lib/print/queue";
 import { specSummary, unknownMaterialCount } from "@/lib/print/spec";
@@ -23,7 +24,7 @@ const DT = new Intl.DateTimeFormat("ko-KR", {
 
 const fmt = (iso: string | null) => (iso ? DT.format(new Date(iso)) : "—");
 
-const SECTIONS: Array<{ status: PrintJobStatus; title: string; hint: string }> = [
+const SECTIONS: Array<{ status: Exclude<PrintJobStatus, "cancelled">; title: string; hint: string }> = [
   { status: "queued", title: "대기", hint: "작업 지시서를 출력해 접수해 주세요." },
   { status: "accepted", title: "접수 · 인쇄 중", hint: "접수 뒤에는 PDF 재생성이 막혀요. 다시 만들려면 '대기로'를 누르세요." },
   { status: "printed", title: "인쇄 완료 · 출고 대기", hint: "택배사(CJ대한통운·로젠택배)와 송장번호를 넣고 발송하면 '최근 7일 출고'로 옮겨지고 고객에게 발송 안내가 나가요. 다른 택배사는 주문 화면에서 입력하세요." },
@@ -36,8 +37,9 @@ const TONE: Record<PrintJobStatus, string> = {
   cancelled: "bg-rose-100 text-rose-900",
 };
 
-function JobRow({ job, actions = true }: { job: QueueJob; actions?: boolean }) {
+function JobRow({ job, actions = true, now }: { job: QueueJob; actions?: boolean; now?: Date }) {
   const unknown = unknownMaterialCount(job.spec);
+  const age = now ? jobAge(job, now) : null;
   return (
     <li className="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0 space-y-1">
@@ -51,6 +53,16 @@ function JobRow({ job, actions = true }: { job: QueueJob; actions?: boolean }) {
           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE[job.status]}`}>
             {PRINT_JOB_STATUS_LABEL[job.status]}
           </span>
+          {age ? (
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                age.overdue ? "bg-rose-100 text-rose-900" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {ageLabel(age.days)}
+              {age.overdue ? " · 지연" : ""}
+            </span>
+          ) : null}
           {unknown > 0 && job.status !== "cancelled" ? (
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               사양 확인 필요 {unknown}
@@ -86,6 +98,7 @@ function JobRow({ job, actions = true }: { job: QueueJob; actions?: boolean }) {
 export default async function AdminPrintJobsPage() {
   const queue = await loadPrintQueue(createAdminSupabase());
   const autoOn = printJobsEnabled();
+  const now = new Date();
 
   return (
     <div className="space-y-6">
@@ -119,11 +132,22 @@ export default async function AdminPrintJobsPage() {
                   </h2>
                   <p className="text-xs text-muted-foreground">{sec.hint}</p>
                 </div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span>{PRINT_JOB_DUE_BUSINESS_DAYS[sec.status]}영업일을 넘기면 &lsquo;지연&rsquo;으로 표시돼요.</span>
+                  {sec.status !== "printed" && jobs.length > 0 ? (
+                    <Link
+                      href={`/admin/print-jobs/sheets?status=${sec.status}`}
+                      className="text-sm text-coral-700 underline-offset-4 hover:underline dark:text-coral-600"
+                    >
+                      {sec.title} 작업 지시서 한 번에 인쇄 ({jobs.length}장)
+                    </Link>
+                  ) : null}
+                </div>
                 <ul className="divide-y rounded-2xl border bg-card shadow-soft">
                   {jobs.length === 0 ? (
                     <li className="px-4 py-5 text-center text-sm text-muted-foreground">없어요.</li>
                   ) : (
-                    jobs.map((j) => <JobRow key={j.id} job={j} />)
+                    jobs.map((j) => <JobRow key={j.id} job={j} now={now} />)
                   )}
                 </ul>
               </section>

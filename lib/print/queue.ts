@@ -3,6 +3,7 @@ import "server-only";
 import type { createAdminSupabase } from "@/lib/db/admin";
 import type { PrintJobStatus } from "@/lib/db/types";
 
+import { jobAge } from "./aging";
 import { parsePrintJobSpec, type PrintJobSpec } from "./spec";
 
 /**
@@ -172,24 +173,58 @@ export async function loadPrintJob(admin: Admin, id: string): Promise<QueueJob |
   return toQueueJob(data as unknown as JobRow);
 }
 
+/** 묶음 인쇄 상한 — 한 번에 출력할 작업 지시서 수. */
+export const BATCH_SHEET_LIMIT = 50;
+
+/** 묶음 인쇄용 — 한 단계(대기·접수)의 활성 작업 지시, 오래된 순. 대기열 화면과 같은 기준. */
+export async function loadActivePrintJobsByStatus(
+  admin: Admin,
+  status: "queued" | "accepted",
+): Promise<{ ok: true; jobs: QueueJob[]; truncated: boolean } | { ok: false; message: string }> {
+  const { data, error } = await admin
+    .from("print_jobs")
+    .select(ACTIVE_JOB_COLUMNS)
+    .eq("status", status)
+    .eq("orders.status", "in_production")
+    .order("created_at", { ascending: true })
+    .limit(BATCH_SHEET_LIMIT + 1);
+  if (error) return { ok: false, message: error.message };
+  const rows = ((data ?? []) as unknown as JobRow[]).map(toQueueJob);
+  return { ok: true, jobs: rows.slice(0, BATCH_SHEET_LIMIT), truncated: rows.length > BATCH_SHEET_LIMIT };
+}
+
 /**
- * 대시보드 카운트 — 대기·접수·출고 대기(인쇄 완료 + 주문이 아직 제작 중). 테이블이 없으면(0035 미적용) null.
- * 인쇄 완료는 발송 뒤에도 상태가 그대로라 주문 상태로 걸러야 '아직 안 보낸 것'만 센다.
+ * 대시보드 카운트 — 대기·접수·출고 대기(인쇄 완료) + 지연(단계 기준 영업일 초과). 테이블이 없으면(0035 미적용) null.
+ * 대기열 화면과 같은 기준: 취소 아님 + 주문이 아직 제작 중. 인쇄 완료는 발송 뒤에도 상태가 그대로라
+ * 주문 상태로 걸러야 '아직 안 보낸 것'만 센다.
  */
 export async function countOpenPrintJobs(
   admin: Admin,
-): Promise<{ queued: number; accepted: number; printedWaiting: number } | null> {
-  const count = (status: PrintJobStatus) =>
-    admin.from("print_jobs").select("id", { count: "exact", head: true }).eq("status", status);
-  const [q, a, p] = await Promise.all([
-    count("queued"),
-    count("accepted"),
-    admin
-      .from("print_jobs")
-      .select("id, orders!inner(status)", { count: "exact", head: true })
-      .eq("status", "printed")
-      .eq("orders.status", "in_production"),
-  ]);
-  if (q.error || a.error || p.error) return null;
-  return { queued: q.count ?? 0, accepted: a.count ?? 0, printedWaiting: p.count ?? 0 };
+  now: Date = new Date(),
+): Promise<{ queued: number; accepted: number; printedWaiting: number; overdue: number } | null> {
+  const { data, error } = await admin
+    .from("print_jobs")
+    .select("id, status, created_at, accepted_at, printed_at, orders!inner(status)")
+    .neq("status", "cancelled")
+    .eq("orders.status", "in_production")
+    .limit(1000);
+  if (error) return null;
+  const rows = (data ?? []) as unknown as Array<{
+    status: PrintJobStatus;
+    created_at: string;
+    accepted_at: string | null;
+    printed_at: string | null;
+  }>;
+  const out = { queued: 0, accepted: 0, printedWaiting: 0, overdue: 0 };
+  for (const r of rows) {
+    if (r.status === "queued") out.queued += 1;
+    else if (r.status === "accepted") out.accepted += 1;
+    else if (r.status === "printed") out.printedWaiting += 1;
+    const age = jobAge(
+      { status: r.status, createdAt: r.created_at, acceptedAt: r.accepted_at, printedAt: r.printed_at },
+      now,
+    );
+    if (age?.overdue) out.overdue += 1;
+  }
+  return out;
 }
