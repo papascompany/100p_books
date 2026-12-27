@@ -43,6 +43,9 @@
     },
     "app/api/cron/pii-retention/route.ts": {
       "maxDuration": 60
+    },
+    "app/api/cron/print-overdue/route.ts": {
+      "maxDuration": 60
     }
   },
   "crons": [
@@ -73,6 +76,10 @@
     {
       "path": "/api/cron/pii-retention",
       "schedule": "30 18 * * *"
+    },
+    {
+      "path": "/api/cron/print-overdue",
+      "schedule": "30 23 * * 0-4"
     }
   ],
   "headers": [

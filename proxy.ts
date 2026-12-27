@@ -108,10 +108,9 @@ export async function proxy(req: NextRequest) {
           { status: 401, headers: { "content-type": "application/json" } },
         );
       }
-      const url = req.nextUrl.clone();
-      url.pathname = "/login";
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
+      // 원래 쿼리(`?status=paid` 등)는 next 안에 담는다 — 예전에는 쿼리가 /login 쪽에 붙고 next 에서 빠져
+      // 로그인 뒤 필터 없는 화면으로 돌아왔다. 사용자 페이지와 같은 형식.
+      return NextResponse.redirect(new URL(loginRedirectTarget(pathname, req.nextUrl.search), req.url));
     }
 
     const { data: profile } = await supabase

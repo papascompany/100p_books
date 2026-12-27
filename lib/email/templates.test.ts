@@ -142,3 +142,22 @@ describe("renderEmailTemplate — admin.refund_requested (P8 후속)", () => {
     expect(() => renderEmailTemplate("admin.refund_requested", orderCtx)).toThrow();
   });
 });
+
+describe("admin.print_overdue", () => {
+  it("건수·줄·나머지 수를 싣고 배송지는 없다", () => {
+    const out = renderEmailTemplate("admin.print_overdue", {
+      kind: "admin_print_overdue",
+      dateLabel: "2월 10일 (수)",
+      total: 3,
+      items: [
+        { orderNumber: "100P-1", stage: "대기", days: 5, summary: "20×20cm · 40쪽 · 1부" },
+        { orderNumber: "100P-<2>", stage: "접수", days: 3, summary: "21×21cm · 60쪽 · 2부" },
+      ],
+    });
+    expect(out.subject).toBe("[100p 제작] 지연 작업 지시 3건 — 2월 10일 (수)");
+    expect(out.text).toContain("· 100P-1 · 대기 5일째 · 20×20cm · 40쪽 · 1부");
+    expect(out.text).toContain("· 외 1건");
+    expect(out.html).toContain("100P-&lt;2&gt;");
+    expect(out.html).toContain("외 1건");
+  });
+});

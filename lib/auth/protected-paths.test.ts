@@ -37,3 +37,11 @@ describe("loginRedirectTarget", () => {
     );
   });
 });
+
+describe("loginRedirectTarget — 관리자 경로(proxy 관리자 분기)", () => {
+  it("필터 쿼리까지 next 에 담는다", () => {
+    expect(loginRedirectTarget("/admin/print-jobs/sheets", "?status=accepted")).toBe(
+      "/login?next=/admin/print-jobs/sheets%3Fstatus%3Daccepted",
+    );
+  });
+});
