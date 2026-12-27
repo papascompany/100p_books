@@ -3,7 +3,7 @@ import "server-only";
 import type { createAdminSupabase } from "@/lib/db/admin";
 import type { PrintJobStatus } from "@/lib/db/types";
 
-import { jobAge } from "./aging";
+import { jobAge, type JobAge } from "./aging";
 import { parsePrintJobSpec, type PrintJobSpec } from "./spec";
 
 /**
@@ -191,6 +191,27 @@ export async function loadActivePrintJobsByStatus(
   if (error) return { ok: false, message: error.message };
   const rows = ((data ?? []) as unknown as JobRow[]).map(toQueueJob);
   return { ok: true, jobs: rows.slice(0, BATCH_SHEET_LIMIT), truncated: rows.length > BATCH_SHEET_LIMIT };
+}
+
+/** 지연 작업 지시 — 대기열과 같은 기준(취소 아님 + 주문 제작 중) 중 단계 기준 영업일을 넘긴 것, 오래 머문 순. */
+export async function loadOverduePrintJobs(
+  admin: Admin,
+  now: Date = new Date(),
+): Promise<{ ok: true; jobs: Array<{ job: QueueJob; age: JobAge }> } | { ok: false; message: string }> {
+  const { data, error } = await admin
+    .from("print_jobs")
+    .select(ACTIVE_JOB_COLUMNS)
+    .neq("status", "cancelled")
+    .eq("orders.status", "in_production")
+    .order("created_at", { ascending: true })
+    .limit(1000);
+  if (error) return { ok: false, message: error.message };
+  const jobs = ((data ?? []) as unknown as JobRow[])
+    .map(toQueueJob)
+    .map((job) => ({ job, age: jobAge(job, now) }))
+    .filter((x): x is { job: QueueJob; age: JobAge } => Boolean(x.age?.overdue))
+    .sort((a, b) => a.age.since.localeCompare(b.age.since));
+  return { ok: true, jobs };
 }
 
 /**

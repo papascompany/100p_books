@@ -23,7 +23,8 @@ export type EmailTemplate =
   | "gift.received"
   | "gift.claimed"
   | "admin.refund_requested"
-  | "admin.print_job";
+  | "admin.print_job"
+  | "admin.print_overdue";
 
 export interface EmailContent {
   subject: string;
@@ -102,12 +103,29 @@ export interface AdminPrintJobContext {
   reason?: string;
 }
 
+/**
+ * 제작팀 알림 — 단계 기준 영업일을 넘긴 작업 지시 목록(평일 아침 1회, cron/print-overdue).
+ * 주문 번호·단계·경과일·사양 요약만 — 고객 이름·연락처·배송지는 담지 않는다.
+ */
+export interface AdminPrintOverdueContext {
+  kind: "admin_print_overdue";
+  /** 예: "12월 28일(월)" */
+  dateLabel: string;
+  total: number;
+  /** 본문에 싣는 줄(최대 PRINT_OVERDUE_MAIL_ROWS) — total 보다 적을 수 있다. */
+  items: Array<{ orderNumber: string; stage: string; days: number; summary: string }>;
+}
+
+/** 지연 알림 메일 본문 최대 줄 수 — 나머지는 대기열에서. */
+export const PRINT_OVERDUE_MAIL_ROWS = 30;
+
 export type TemplateContext =
   | OrderContext
   | UserContext
   | GiftContext
   | AdminRefundRequestContext
-  | AdminPrintJobContext;
+  | AdminPrintJobContext
+  | AdminPrintOverdueContext;
 
 /** 천 단위 콤마 + "원" */
 function formatKRW(n: number | undefined): string {
@@ -497,6 +515,47 @@ function tplAdminPrintJob(c: AdminPrintJobContext): EmailContent {
   return { subject, text, html };
 }
 
+function tplAdminPrintOverdue(c: AdminPrintOverdueContext): EmailContent {
+  const subject = `[100p 제작] 지연 작업 지시 ${c.total}건 — ${c.dateLabel}`;
+  const queueHref = appUrl(`/admin/print-jobs`);
+  const lead = `단계 기준 영업일을 넘긴 작업 지시가 ${c.total}건 있어요. 제작 대기열에서 '지연' 표시된 줄을 확인해 주세요.`;
+  const rest = c.total - c.items.length;
+  const line = (i: AdminPrintOverdueContext["items"][number]) =>
+    `${i.orderNumber} · ${i.stage} ${i.days}일째 · ${i.summary}`;
+  const text = [
+    lead,
+    ``,
+    ...c.items.map((i) => `· ${line(i)}`),
+    ...(rest > 0 ? [`· 외 ${rest}건`] : []),
+    ``,
+    `제작 대기열: ${queueHref}`,
+    ``,
+    `평일 아침 한 번, 지연이 있을 때만 자동 발송돼요. 배송지·연락처는 관리자 화면에서만 볼 수 있어요.`,
+  ].join("\n");
+  const html = htmlShell({
+    preheader: `지연 작업 지시 ${c.total}건`,
+    heading: `지연 작업 지시 ${c.total}건`,
+    bodyHtml: [
+      `<p style="margin:0 0 12px 0;">${escapeHtml(lead)}</p>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;border-collapse:collapse;background:#faf9f5;border-radius:8px;">`,
+      c.items
+        .map(
+          (i) =>
+            `<tr><td style="padding:8px 14px;font-size:14px;font-weight:500;color:#2b2b2b;white-space:nowrap;">${escapeHtml(i.orderNumber)}</td><td style="padding:8px 14px;color:#b42318;font-size:13px;white-space:nowrap;">${escapeHtml(`${i.stage} ${i.days}일째`)}</td><td style="padding:8px 14px;color:#7d7666;font-size:13px;">${escapeHtml(i.summary)}</td></tr>`,
+        )
+        .join(""),
+      rest > 0
+        ? `<tr><td colspan="3" style="padding:8px 14px;color:#7d7666;font-size:13px;">${escapeHtml(`외 ${rest}건`)}</td></tr>`
+        : "",
+      `</table>`,
+      `<p style="margin:0;color:#7d7666;font-size:12px;">평일 아침 한 번, 지연이 있을 때만 자동 발송돼요.</p>`,
+    ].join(""),
+    ctaLabel: "제작 대기열 보기",
+    ctaHref: queueHref,
+  });
+  return { subject, text, html };
+}
+
 function tplUserWelcome(c: UserContext): EmailContent {
   const subject = `[100p Books] 100p Books 에 오신 걸 환영해요`;
   const text = [
@@ -661,6 +720,8 @@ export function renderEmailTemplate(
       return tplAdminRefundRequested(asAdminRefundRequest(context));
     case "admin.print_job":
       return tplAdminPrintJob(asAdminPrintJob(context));
+    case "admin.print_overdue":
+      return tplAdminPrintOverdue(asAdminPrintOverdue(context));
     default: {
       // unreachable — TS exhaustiveness
       const _x: never = template;
@@ -700,6 +761,15 @@ function asAdminPrintJob(c: TemplateContext): AdminPrintJobContext {
   if (c.kind !== "admin_print_job") {
     throw new Error(
       `이 템플릿은 AdminPrintJobContext 가 필요합니다 (받은 kind: ${c.kind}).`,
+    );
+  }
+  return c;
+}
+
+function asAdminPrintOverdue(c: TemplateContext): AdminPrintOverdueContext {
+  if (c.kind !== "admin_print_overdue") {
+    throw new Error(
+      `이 템플릿은 AdminPrintOverdueContext 가 필요합니다 (받은 kind: ${c.kind}).`,
     );
   }
   return c;

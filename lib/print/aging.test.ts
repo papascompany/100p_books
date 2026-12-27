@@ -1,18 +1,34 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { addBusinessDays, ageLabel, jobAge } from "./aging";
+import { addBusinessDays, ageLabel, HOLIDAYS_COVERED_THROUGH, isBusinessDayKst, jobAge } from "./aging";
 
 const base = { createdAt: "2026-12-21T01:00:00Z", acceptedAt: null, printedAt: null };
 
 describe("addBusinessDays", () => {
   it("한국 시간 주말을 건너뛴다", () => {
-    // 금 10:00 KST + 1영업일 → 월 10:00 KST
-    expect(addBusinessDays(new Date("2026-12-25T01:00:00Z"), 1).toISOString()).toBe("2026-12-28T01:00:00.000Z");
+    // 목 10:00 KST + 1영업일 → (금 12-25 성탄절) → 월 10:00 KST
+    expect(addBusinessDays(new Date("2026-12-24T01:00:00Z"), 1).toISOString()).toBe("2026-12-28T01:00:00.000Z");
     // 월 + 2영업일 → 수
     expect(addBusinessDays(new Date("2026-12-21T01:00:00Z"), 2).toISOString()).toBe("2026-12-23T01:00:00.000Z");
-    // 금 23:30 KST(UTC 로는 금 14:30) — 요일은 한국 시간 기준
-    expect(addBusinessDays(new Date("2026-12-25T14:30:00Z"), 1).toISOString()).toBe("2026-12-28T14:30:00.000Z");
+    // 목 23:30 KST(UTC 로는 목 14:30) — 날짜는 한국 시간 기준
+    expect(addBusinessDays(new Date("2026-12-03T14:30:00Z"), 1).toISOString()).toBe("2026-12-04T14:30:00.000Z");
+  });
+
+  it("공휴일·대체공휴일을 건너뛴다", () => {
+    // 2027 설 연휴(2/6~8) + 대체 2/9 → 금 2/5 + 1영업일 = 수 2/10
+    expect(addBusinessDays(new Date("2027-02-05T01:00:00Z"), 1).toISOString()).toBe("2027-02-10T01:00:00.000Z");
+    // 추석 9/14~16 → 월 9/13 + 2영업일 = 월 9/20
+    expect(addBusinessDays(new Date("2027-09-13T01:00:00Z"), 2).toISOString()).toBe("2027-09-20T01:00:00.000Z");
+    expect(isBusinessDayKst(new Date("2027-05-03T01:00:00Z"))).toBe(false); // 대체(노동절)
+    expect(isBusinessDayKst(new Date("2027-05-04T01:00:00Z"))).toBe(true);
+  });
+
+  it("공휴일 목록이 올해를 덮는다 — 덮인 해의 12월이면 다음 해 월력요항을 추가할 때", () => {
+    const now = new Date(Date.now() + 9 * 3600_000); // 한국 시간
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth() + 1;
+    expect(year < HOLIDAYS_COVERED_THROUGH || (year === HOLIDAYS_COVERED_THROUGH && month < 12)).toBe(true);
   });
 });
 
@@ -25,8 +41,9 @@ describe("jobAge", () => {
 
   it("접수는 접수 시각부터 2영업일", () => {
     const job = { ...base, status: "accepted" as const, acceptedAt: "2026-12-24T01:00:00Z" }; // 목
-    expect(jobAge(job, new Date("2026-12-28T00:00:00Z"))).toMatchObject({ days: 3, overdue: false }); // 월 09:00
-    expect(jobAge(job, new Date("2026-12-28T02:00:00Z"))?.overdue).toBe(true); // 월 11:00
+    // 금 12-25 는 성탄절 → 기한은 화 12-29 10:00
+    expect(jobAge(job, new Date("2026-12-28T02:00:00Z"))).toMatchObject({ days: 4, overdue: false }); // 월 11:00
+    expect(jobAge(job, new Date("2026-12-29T02:00:00Z"))?.overdue).toBe(true); // 화 11:00
   });
 
   it("인쇄 완료는 인쇄 시각부터 1영업일, 취소·시각 없음은 null", () => {

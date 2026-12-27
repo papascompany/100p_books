@@ -193,27 +193,37 @@ export interface PrintJobAlertInput {
   reason?: string;
 }
 
+type AdminClient = ReturnType<typeof createAdminSupabase>;
+
+/**
+ * 제작팀 받는 사람 = 활성 관리자 전원(소문자·중복 제거). 조회 실패면 null.
+ * 작업 지시 알림과 지연 알림(cron/print-overdue)이 같이 쓴다.
+ */
+export async function productionTeamEmails(admin: AdminClient): Promise<string[] | null> {
+  const { data, error } = await admin
+    .from("profiles")
+    .select("email")
+    .eq("role", "admin")
+    .is("deleted_at", null);
+  if (error) {
+    console.error(`${LOG} 관리자 조회 실패`, { code: error.code });
+    return null;
+  }
+  return Array.from(
+    new Set(
+      (data ?? [])
+        .map((r) => (typeof r.email === "string" ? r.email.trim().toLowerCase() : ""))
+        .filter((e) => e.length > 0),
+    ),
+  );
+}
+
 /** 제작팀(활성 관리자 전원)에게 알림 메일을 대기열에 넣는다. throw 하지 않는다. */
 export async function notifyProductionTeam(input: PrintJobAlertInput): Promise<{ recipients: number; queued: number }> {
   try {
     const { createAdminSupabase } = await import("@/lib/db/admin");
-    const admin = createAdminSupabase();
-    const { data, error } = await admin
-      .from("profiles")
-      .select("email")
-      .eq("role", "admin")
-      .is("deleted_at", null);
-    if (error) {
-      console.error(`${LOG} 관리자 조회 실패`, { code: error.code });
-      return { recipients: 0, queued: 0 };
-    }
-    const emails = Array.from(
-      new Set(
-        (data ?? [])
-          .map((r) => (typeof r.email === "string" ? r.email.trim().toLowerCase() : ""))
-          .filter((e) => e.length > 0),
-      ),
-    );
+    const emails = await productionTeamEmails(createAdminSupabase());
+    if (emails === null) return { recipients: 0, queued: 0 };
     if (emails.length === 0) {
       console.warn(`${LOG} 알림 받을 관리자 이메일이 없어요`);
       return { recipients: 0, queued: 0 };
