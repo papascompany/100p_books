@@ -25,7 +25,7 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-25)
+## 🆕 최근 작업 (2026-09-17 ~ 12-27)
 
 ### 0-61. 지연 작업 지시 아침 메일 + 공휴일 반영 + 관리자 로그인 후 쿼리 보존 (2026-12-27) — PR #88 squash 병합 `1b280eb` (PR CI 5체크 통과, main CI `52070627036` success, 운영 배포 `dpl_BMn3XNEj8jfJY51VDgEZMAJqkKc6` Ready — `/`·`/api/health`·`/privacy`·`/login` 200, `/api/cron/print-overdue`·`/api/admin/orders` 무인증 401, `/admin/orders?status=paid` → `/login?next=/admin/orders%3Fstatus%3Dpaid`) · 마이그레이션 없음
 
@@ -1631,7 +1631,12 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 
 ---
 
-## 다음 개발 우선순위 — 2026-10-05 갱신
+## 다음 개발 우선순위 — 2026-10-05 갱신 (2026-12-27 메모 추가)
+
+> **2026-12-27 CTO 점검**: `pnpm audit --prod` 0 · Dependabot 열린 알림 0 · 운영 런타임 오류 7일 0 · warning·error 로그 3일 0 · 코드 TODO 0.
+> 바로 착수할 코드 항목 없음. 조건부 다음 항목: ① 2027-01-01 이후 patch·minor 묶음(`@vercel/functions` 4.0.8 · supabase-js 2.121 · radix 4종 · zustand · lucide · vite, canvas 제외) + #75 닫기 ·
+> ② 0035 적용 뒤 인쇄 흐름(대기→접수→인쇄 완료→발송 차단·해제)을 `e2e:auth` 에 추가 · ③ CJ·로젠 업로드 양식 수령 뒤 송장 Excel 택배사별 양식 ·
+> ④ 법무 검토 뒤 이용약관 99행 · ⑤ O2 뒤 canvas 1.2 · ⑥ 사양 확정 시 `lib/print/spec.ts`. 아래 표 13번(인쇄소 자동 발주)은 사내 인쇄 결정(12-25)으로 §0-56~§0-61 작업 지시 대기열이 대신한다.
 
 > **운영 액션(키 발급·콘솔 클릭·SQL)과 백로그의 유일한 정본은
 > [docs/LAUNCH-RUNBOOK.md](docs/LAUNCH-RUNBOOK.md) 다.** 여기에 목록을 다시 만들지 말 것
@@ -1662,7 +1667,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 | 10 | 인증 E2E 의 CI 편입 | staging Supabase 신설이 선행 조건 |
 | 11 | PDF SSE 진행률 Redis 전환 | 멀티 인스턴스 라우팅 안정화 |
 | 12 | PDF CMYK / ICC 프로파일 | 인쇄소 요구 시 |
-| 13 | 인쇄소 자동 발주 연동 | `in_production` 진입 시 |
+| 13 | ~~인쇄소 자동 발주 연동~~ | 사내 인쇄로 결정(12-25) → 작업 지시 대기열 #83~#88(§0-56~§0-61)로 대체. 0035 운영 미적용·플래그 off |
 
 ### 로컬 개발 환경 — CLI 재인증 (선택)
 
@@ -1715,7 +1720,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 
 ## 테스트 현황
 
-**최신 로컬 실측 — 2026-12-19 PR #74 브랜치(→ `1d69f1c`)**: typecheck 0 · lint 0/0 · vitest **131 파일 1,865 passed / 1 skipped** · build · test:pdf 5 · e2e 12 · a11y 25 · gitleaks clean(§0-52). 아래 표는 12-07 전체 기준선(`e2e:auth` 포함)이다.
+**최신 로컬 실측 — 2026-12-27 PR #88 브랜치(→ `1b280eb`)**: typecheck 0 · lint 0/0 · vitest **139 파일 1,927 passed / 1 skipped** · build · e2e 12 · a11y 25(§0-61). test:pdf 는 PDF 경로 변경이 없어 이번엔 로컬 미실행 — CI verify 잡에서 통과. 직전 실측 12-19 PR #74(131 파일 / 1,865, test:pdf 5 포함, §0-52). 아래 표는 12-07 전체 기준선(`e2e:auth` 포함)이다.
 
 **기준선 — `main`(`2c25303`, 운영 배포본) 에서 2026-12-07 로컬 실측(D17, darwin-arm64·Node 26.13.1)** — e2e 는 운영 URL 대상, a11y 는 로컬 dev 대상. 이전 기준선 11-24 `4a16c26`(108파일 / 1,709)
 
