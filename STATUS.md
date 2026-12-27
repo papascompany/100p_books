@@ -4,11 +4,11 @@
 > [docs/LAUNCH-RUNBOOK.md](docs/LAUNCH-RUNBOOK.md) 한 곳에 있다.
 > 실시간 상태는 관리자 대시보드(`/admin`)의 "서비스 런치 체크" 카드.
 >
-> ✅ **마이그레이션 `0001~0034` 전부 운영 적용**(0034 = 2026-12-17 §0-44 · 0032·0033 = 2026-09-28 §0-14) — `0033`(결제 크레딧 선점)으로 SEC-7
+> ✅ **마이그레이션 `0001~0035` 전부 운영 적용**(0035 = 2026-12-27 §0-62, `PRINT_JOBS_ENABLED=1` · 0034 = 2026-12-17 §0-44 · 0032·0033 = 2026-09-28 §0-14) — `0033`(결제 크레딧 선점)으로 SEC-7
 > 이중 사용 창, `0032`(클라이언트 직접 쓰기 봉쇄)로 `profiles.role` 권한 상승 표면이 닫혔다.
 > postcheck 요약(`docs/sql/0032-postcheck-summary.sql`) 운영 실행 **27행 전부 `pass=true`**(2026-09-28).
 >
-> 최종 업데이트: 2026-12-27 — PR #88 지연 작업 지시 아침 메일·공휴일 반영·관리자 로그인 후 쿼리 보존(§0-61) · PR #87 작업 지시서 묶음 인쇄·경과·지연 표시(§0-60) · 2026-12-26 — PR #86 대시보드 출고 대기 수(§0-59) · PR #85 작업 지시서 QR·최근 7일 출고 칸(§0-58) · PR #84 제작 대기열에서 바로 발송 + 인쇄 전 발송 차단(§0-57) · PR #83 사내 인쇄 작업 지시 대기열(0035 print_jobs, **운영 DB 미적용·플래그 off**, §0-56) · 2026-12-25 — PR #78~#81 감사 로그 1년·@vercel/functions 4·e2e:auth CI·Storige 403(§0-55) · PR #77 개인정보 보관 정리 cron 실행 로그(§0-54) · PR #76 Dependabot #120 parse5(high) 해소(fabric>jsdom 제거, §0-53) · 2026-12-19 — PR #74 개인정보 보관 기간 정리 cron(선물 수신자 이메일 30일·메일 기록 90일, §0-52) · PR #73 환불·불량 신청 관리자 알림 메일(§0-51) · PR #72 사용자 화면 확인창 공용 다이얼로그·resend 6.50·원격 브랜치 정리(§0-50) · PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
+> 최종 업데이트: 2026-12-27 — **마이그레이션 0035 운영 적용 + `PRINT_JOBS_ENABLED=1` 재배포(§0-62)** · PR #88 지연 작업 지시 아침 메일·공휴일 반영·관리자 로그인 후 쿼리 보존(§0-61) · PR #87 작업 지시서 묶음 인쇄·경과·지연 표시(§0-60) · 2026-12-26 — PR #86 대시보드 출고 대기 수(§0-59) · PR #85 작업 지시서 QR·최근 7일 출고 칸(§0-58) · PR #84 제작 대기열에서 바로 발송 + 인쇄 전 발송 차단(§0-57) · PR #83 사내 인쇄 작업 지시 대기열(0035 print_jobs, **운영 DB 미적용·플래그 off**, §0-56) · 2026-12-25 — PR #78~#81 감사 로그 1년·@vercel/functions 4·e2e:auth CI·Storige 403(§0-55) · PR #77 개인정보 보관 정리 cron 실행 로그(§0-54) · PR #76 Dependabot #120 parse5(high) 해소(fabric>jsdom 제거, §0-53) · 2026-12-19 — PR #74 개인정보 보관 기간 정리 cron(선물 수신자 이메일 30일·메일 기록 90일, §0-52) · PR #73 환불·불량 신청 관리자 알림 메일(§0-51) · PR #72 사용자 화면 확인창 공용 다이얼로그·resend 6.50·원격 브랜치 정리(§0-50) · PR #71 편집기 사진 자동 갱신(P13 후속, §0-49) · PR #70 의존성 patch 묶음(next 16.5.3)·P11 마무리(§0-48) · PR #69 UX P13 화면을 옮겨도 업로드 계속(§0-47) · PR #68 업로드 진행 패널·이탈 안내 + UX P11·P14(§0-46) · PR #67 편집기 개선 ②~④(§0-45) · PR #66 UX P8 환불·불량 신청(관리자 승인) + 주문 진행 타임라인 병합, **마이그레이션 0034 운영 적용**(§0-44). 열린 보안 알림 0건(§0-43). 12/10 오픈 여부·GO/NO-GO 결과는 기록 없음 — 계획·남은 항목은 런북 "서비스 오픈 계획 — 2026-12-10"
 > 배포 URL: https://100pbooks.vercel.app
 > 레포지토리: https://github.com/papascompany/100p_books
 > 운영 빌드: `1b280eb`(2026-12-27, PR #88 — §0-61) · `a13022b`(2026-12-27, PR #87 — §0-60) · `f20c22f`(2026-12-26, PR #86 — §0-59) · `045f2fe`(2026-12-26, PR #85 — §0-58) · `7bf0d15`(2026-12-26, PR #84 — §0-57) · `cda56a7`(2026-12-26, PR #83 — §0-56) · `09a121d`(2026-12-19, PR #73 환불·불량 신청 접수 시 관리자 알림 메일 — P8 후속, §0-51) · `20e6c3d`(2026-12-19, PR #72 휴지통·사진 보관함 확인창 → 공용 다이얼로그 + resend 6.50, §0-50) · `cd13002`(2026-12-19, PR #71 화면 밖에서 끝난 업로드 사진을 편집기에 바로 반영 — P13 후속, §0-49) · `a53e258`(2026-12-18, PR #70 의존성 patch 묶음 next 16.5.3 + P11 마무리 — 주문 상세 확인창·출석 화면 공용 훅, §0-48) · `110145b`(2026-12-18, PR #69 UX P13 — 화면을 옮겨도 사진 업로드 계속 + 전역 진행 표시, §0-47) · `73d4ee6`(2026-12-17, PR #68 업로드 진행 패널·이탈 안내 + 관리자 공용화 P11·감사 로그·할인 사용 내역 P14, §0-46) · `d72298f`(2026-12-17, PR #67 편집기 개선 ②~④ — 템플릿 미리보기·텍스트 속성 이중 표시·"Untitled", §0-45) · `ef74dbe`(2026-12-17, PR #66 UX P8 환불 신청·진행 타임라인 + 마이그레이션 0034, §0-44) · `86a6aa9`(2026-12-16, PR #65 송장 Excel exceljs → fflate 직접 조립 — Dependabot #116·#119 해소, §0-43) · `aed83f5`(2026-12-15, PR #64 ws·cross-spawn overrides — Dependabot #112~#115 해소, §0-42) · `8bf5071`(2026-12-15, Dependabot #63 18종 — next 16.5.1 · supabase-js 2.120 · resend 6.43, §0-42) · `97fb3f5`(2026-12-05, PR #61 OG 공유 이미지 D16, §0-41) · `6f39410`(12-04, Dependabot #59 10종) · `6676692`(12-04, PR #60 오픈 준비 D12~D14 — 빈 사진 자리·인쇄 전 확인·비로그인 리다이렉트·법적 문서 시행일) · `4a16c26`(2026-11-24, Dependabot PR #58 — next 16.4.6 · supabase-js 2.119.2 · resend 6.39 등 14종, §0-40) · `753487b`·`3a4338f`(2026-11-23, **Node 26 LTS 전환** PR #56·#57, §0-40) · PR #39(2026-11-03, Dependabot #38 — next 16.4.3 등 8종 · postcss-selector-parser 6.1.5, §0-28) · PR #36(2026-10-27, Dependabot #33·#35 통합 — canvas 1.0.13 PDF baseline 갱신 · vite 8, §0-27) · `af92b5a`(2026-10-24, Dependabot #28·#29 통합 PR #30 — next 16.4.2 · react 19.3.1 · canvas 1.0.11 · vite 7.3.7 · axe 4.14 a11y 수정, §0-26) · `0804742`(2026-10-13, Storige 검증 결과 중첩 파싱·STORAGE_NOT_S3 — §0-24) · `44edc75`(2026-10-12, tailwindcss-animate devDeps 이동 → prod audit 0) · `5aed177`(2026-10-12) — **Dependabot 5건 통합: next 16.4.0 · zod 4 · zustand 5 · vitest 5 · jsdom 30(§0-23)** · 그 아래 코드 기준 `2360f3c`(2026-10-05) — PDF 사진 슬롯 축소 디코드(§0-20) · 결제 키 pending 수렴 도구(§0-19) · SW 캐시 오염 수정 v4 · UI 결함 5건 + 에디터 레이아웃 후속 4건(§0-18) · Storige DELETE 404 구분(§0-17) · fabric 7.4.0(§0-16) · supabase-js 2.117/ssr 0.12 · canvas 1.0.9 · react-hooks 경고 0(§0-15) ·
@@ -26,6 +26,16 @@
 ---
 
 ## 🆕 최근 작업 (2026-09-17 ~ 12-27)
+
+### 0-62. 마이그레이션 0035 운영 적용 + `PRINT_JOBS_ENABLED=1` (2026-12-27) — 코드 변경 없음
+
+- **0035 적용**: 대표님이 Supabase SQL Editor(프로젝트 `vprifnztvlduhpuwgdau`, 100p_books)에서 `supabase/migrations/0035_print_jobs.sql` 실행 → "Success. No rows returned".
+  Aside 브라우저의 Supabase 로그인(printcard&MD2books 조직)에는 100p 프로젝트 권한이 없고, Claude in Chrome 확장 미연결·Chrome "Apple Events 자바스크립트 허용" 꺼짐이라 SQL 은 클립보드로 전달해 대표님이 붙여 넣고 실행했다.
+- **postcheck**: `docs/sql/0035-postcheck.sql` 5개 항목을 한 쿼리로 묶어 실행 — 5행 전부 기대값 일치(RLS on · 정책 `admin select print jobs`/SELECT 1개 · anon/authenticated 쓰기 권한 0 · 인덱스 `print_jobs_one_active_per_order`·`print_jobs_status_created` · 트리거 `print_jobs_touch_updated_at`).
+- **플래그**: Vercel Production 환경변수 `PRINT_JOBS_ENABLED=1` 추가(CLI) → 운영 배포 `dpl_FD9JgvV5QXeetmamJh9uvbxrKPRN`(`fae5bad`) 재배포 → `dpl_3KnBBHozY7rXx5EkBRrJuekxHZ2g` Ready, `100pbooks.vercel.app` 연결.
+  `/`·`/api/health`·`/login` 200 · `/admin/print-jobs` 무인증 307 · `/api/cron/print-overdue` 무인증 401.
+- 이제 관리자 "제작 시작" 시 작업 지시가 자동 생성되고, 대기·접수 상태 주문은 발송이 막힌다(런북 §14-4). 평일 08:30 지연 메일 cron 도 `flag_off` 로 건너뛰지 않는다.
+- 미확인(대표님): 로그인 상태 대기열·묶음 인쇄·지연 표시 화면, 첫 실주문 작업 지시 생성, 아침 메일 실제 수신(Resend 키 O3 전에는 큐에만 쌓임), 처음 5건 그림자 대조.
 
 ### 0-61. 지연 작업 지시 아침 메일 + 공휴일 반영 + 관리자 로그인 후 쿼리 보존 (2026-12-27) — PR #88 squash 병합 `1b280eb` (PR CI 5체크 통과, main CI `52070627036` success, 운영 배포 `dpl_BMn3XNEj8jfJY51VDgEZMAJqkKc6` Ready — `/`·`/api/health`·`/privacy`·`/login` 200, `/api/cron/print-overdue`·`/api/admin/orders` 무인증 401, `/admin/orders?status=paid` → `/login?next=/admin/orders%3Fstatus%3Dpaid`) · 마이그레이션 없음
 
@@ -1635,7 +1645,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 
 > **2026-12-27 CTO 점검**: `pnpm audit --prod` 0 · Dependabot 열린 알림 0 · 운영 런타임 오류 7일 0 · warning·error 로그 3일 0 · 코드 TODO 0.
 > 바로 착수할 코드 항목 없음. 조건부 다음 항목: ① 2027-01-01 이후 patch·minor 묶음(`@vercel/functions` 4.0.8 · supabase-js 2.121 · radix 4종 · zustand · lucide · vite, canvas 제외) + #75 닫기 ·
-> ② 0035 적용 뒤 인쇄 흐름(대기→접수→인쇄 완료→발송 차단·해제)을 `e2e:auth` 에 추가 · ③ CJ·로젠 업로드 양식 수령 뒤 송장 Excel 택배사별 양식 ·
+> ② (0035 적용 완료 §0-62 — 착수 가능) 인쇄 흐름(대기→접수→인쇄 완료→발송 차단·해제)을 `e2e:auth` 에 추가 · ③ CJ·로젠 업로드 양식 수령 뒤 송장 Excel 택배사별 양식 ·
 > ④ 법무 검토 뒤 이용약관 99행 · ⑤ O2 뒤 canvas 1.2 · ⑥ 사양 확정 시 `lib/print/spec.ts`. 아래 표 13번(인쇄소 자동 발주)은 사내 인쇄 결정(12-25)으로 §0-56~§0-61 작업 지시 대기열이 대신한다.
 
 > **운영 액션(키 발급·콘솔 클릭·SQL)과 백로그의 유일한 정본은
@@ -1667,7 +1677,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 | 10 | 인증 E2E 의 CI 편입 | staging Supabase 신설이 선행 조건 |
 | 11 | PDF SSE 진행률 Redis 전환 | 멀티 인스턴스 라우팅 안정화 |
 | 12 | PDF CMYK / ICC 프로파일 | 인쇄소 요구 시 |
-| 13 | ~~인쇄소 자동 발주 연동~~ | 사내 인쇄로 결정(12-25) → 작업 지시 대기열 #83~#88(§0-56~§0-61)로 대체. 0035 운영 미적용·플래그 off |
+| 13 | ~~인쇄소 자동 발주 연동~~ | 사내 인쇄로 결정(12-25) → 작업 지시 대기열 #83~#88(§0-56~§0-61)로 대체. 0035 운영 적용·플래그 on(12-27, §0-62) |
 
 ### 로컬 개발 환경 — CLI 재인증 (선택)
 

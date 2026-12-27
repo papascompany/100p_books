@@ -2,7 +2,7 @@
 
 > 새 세션 첫 메시지로 아래 **■ 붙여넣기 블록**을 그대로 붙여넣으세요.
 >
-> 갱신 **2026-12-27** · 운영 코드 기준 **PR #88**(`1b280eb` 지연 작업 지시 아침 메일·공휴일·관리자 로그인 쿼리 보존) 아래 #87(`a13022b` 묶음 인쇄·경과·지연)·#86(`f20c22f` 대시보드 출고 대기 수)·#85(`045f2fe` 지시서 QR·최근 7일 출고). main = STATUS §0-61 커밋 `e385f0d` 위 이 문서 갱신 커밋. 마이그레이션 0035 **운영 미적용·플래그 off** 그대로.
+> 갱신 **2026-12-27** · 운영 코드 기준 **PR #88**(`1b280eb` 지연 작업 지시 아침 메일·공휴일·관리자 로그인 쿼리 보존) 아래 #87(`a13022b` 묶음 인쇄·경과·지연)·#86(`f20c22f` 대시보드 출고 대기 수)·#85(`045f2fe` 지시서 QR·최근 7일 출고). main = STATUS §0-61 커밋 `e385f0d` 위 이 문서 갱신 커밋. **마이그레이션 0035 운영 적용·`PRINT_JOBS_ENABLED=1` 재배포 완료(12-27, STATUS §0-62)**.
 >   열린 PR: #82 Tailwind 4(로그인 화면 확인 대기) · Dependabot #75(2027-01-01 이후 정리). 미추적 `AGENTS.md` 는 커밋하지 않는다(사용자 결정).
 >
 > ── 아래는 2026-12-26 기록(참고용) ──
@@ -75,8 +75,9 @@ Storige 인쇄 백엔드 + @napi-rs/canvas·pdf-lib PDF 렌더러)의 시니어 
   테스트 하네스 `MemoryDb`(`app/api/payments/_test/memory-supabase.ts`)는 `orders(...)`·`orders!inner(...)` 임베드와 `orders.status` 점 필터·`gte/lte/gt` 를 지원한다.
 - **12-27 점검**: audit 0 · Dependabot 0 · 운영 런타임 오류 7일 0 · 코드 TODO 0 → 바로 할 코드 항목 없음(STATUS '다음 개발 우선순위' 12-27 메모).
 - `pnpm lint`(`eslint .`)는 `.claude/**` 를 제외한다 — worktree 사본 때문에 18,040건이 나오던 문제(#84).
-- **남은 것(오너)**: 0035 적용·플래그·화면 확인·5건 대조 · 표지 용지·후가공·제본·인쇄 색상·색공간 → `lib/print/spec.ts` · #82 로그인 화면 확인 · e2e:auth 시크릿 4개(GitHub environment `e2e-production`) · O1 라이브 키 · O2 실물 인쇄 · O3 Resend · 21×21 책등 · 결제 리허설 · GO/NO-GO · 지연 기준(1·2·1영업일) 확정 · 2027 선거일·임시공휴일 지정 시 알려 주기(`KR_HOLIDAYS` 추가).
-- **남은 것(개발, 조건부)**: 0035 적용 뒤 인쇄 흐름 `e2e:auth` 확장 · 송장 Excel 택배사별 업로드 양식(CJ·로젠 실제 양식 수령 후) · 이용약관 99행 "결제·인쇄·배송 위탁사" 표현(법무) · 2027-01-01 이후 patch·minor 묶음 + #75 닫기 · canvas 1.2(O2 후) · TypeScript 7·ESLint 10(플러그인 미지원).
+- **0035 운영 적용 완료(12-27, §0-62)**: postcheck 5/5 · Production `PRINT_JOBS_ENABLED=1` · 재배포 `dpl_3KnBBHozY7rXx5EkBRrJuekxHZ2g`. 운영 Supabase 프로젝트 ref `vprifnztvlduhpuwgdau` — Aside 브라우저의 Supabase 로그인에는 이 프로젝트 권한이 없다(SQL 은 대표님 Chrome 에서 실행).
+- **남은 것(오너)**: 화면 확인·5건 대조 · 표지 용지·후가공·제본·인쇄 색상·색공간 → `lib/print/spec.ts` · #82 로그인 화면 확인 · e2e:auth 시크릿 4개(GitHub environment `e2e-production`) · O1 라이브 키 · O2 실물 인쇄 · O3 Resend · 21×21 책등 · 결제 리허설 · GO/NO-GO · 지연 기준(1·2·1영업일) 확정 · 2027 선거일·임시공휴일 지정 시 알려 주기(`KR_HOLIDAYS` 추가).
+- **남은 것(개발)**: 인쇄 흐름 `e2e:auth` 확장(0035 적용됨 — 착수 가능) · 송장 Excel 택배사별 업로드 양식(CJ·로젠 실제 양식 수령 후) · 이용약관 99행 "결제·인쇄·배송 위탁사" 표현(법무) · 2027-01-01 이후 patch·minor 묶음 + #75 닫기 · canvas 1.2(O2 후) · TypeScript 7·ESLint 10(플러그인 미지원).
 - 작업 리듬은 아래 12-25 절 마지막 줄 그대로. 대화·진행 안내는 전부 한국어.
 
 ### 0-A″. 2026-12-25 상태 (참고용 — 위 절이 우선)
