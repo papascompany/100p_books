@@ -1,8 +1,12 @@
 /**
  * 결제·주문 테스트용 인메모리 Supabase 흉내 (테스트 전용 — 앱 코드에서 import 금지).
  *
- *   - PostgREST 빌더: select/insert/update/delete + eq/neq/is/in/lt/gt/or/order/limit,
+ *   - PostgREST 빌더: select/insert/update/delete + eq/neq/is/in/lt/gt/gte/lte/or/order/limit,
  *     maybeSingle/single, count/head.
+ *   - select 의 임베드 `orders(a, b)` / `orders!inner(a, b)` — 외래키 `order_id` → `orders.id`
+ *     (이름 규칙: 끝 s 를 떼고 `_id`, 다르면 `relations` 옵션). 점 표기 필터(`orders.status`)는
+ *     임베드 행에 걸리고, `!inner` 면 임베드가 없거나 필터를 못 넘는 행을 뺀다. `!inner` 가 아니면
+ *     PostgREST 처럼 행은 남기고 임베드만 null.
  *   - 한 문장은 동기 실행(원자적)이지만 실행 직전 microtask 를 양보해 동시 요청이 섞인다.
  *   - unique 제약(23505), 없는 컬럼(42703/PGRST204), 없는 RPC(PGRST202) 흉내.
  *   - auth.admin.getUserById — authUsers 맵 조회.
@@ -24,7 +28,7 @@ export interface AuthUserStub {
   email?: string;
 }
 
-type FilterOp = "eq" | "neq" | "is" | "in" | "lt" | "gt";
+type FilterOp = "eq" | "neq" | "is" | "in" | "lt" | "gt" | "gte" | "lte";
 interface Filter {
   op: FilterOp;
   column: string;
@@ -36,6 +40,37 @@ export interface MemoryDbOptions {
   missingColumns?: Record<string, string[]>;
   /** table → unique 컬럼 묶음. */
   uniques?: Record<string, string[][]>;
+  /** table → 임베드 이름 → { 대상 테이블, 이 테이블의 외래키 컬럼 }. 이름 규칙과 다를 때만. */
+  relations?: Record<string, Record<string, { table: string; fk: string }>>;
+}
+
+interface Embed {
+  name: string;
+  inner: boolean;
+  columns: string[];
+}
+
+const EMBED_RE = /(\w+)(!inner)?\(([^)]*)\)/g;
+
+/** select 문자열에서 임베드를 뽑고, 남은 평범한 컬럼 목록을 돌려준다. */
+function parseSelect(cols: string): { plain: string[]; embeds: Embed[] } {
+  const embeds: Embed[] = [];
+  const rest = cols.replace(EMBED_RE, (_m, name: string, inner: string | undefined, inside: string) => {
+    embeds.push({
+      name,
+      inner: Boolean(inner),
+      columns: inside
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean),
+    });
+    return "";
+  });
+  const plain = rest
+    .split(",")
+    .map((c) => c.trim())
+    .filter((c) => c && c !== "*");
+  return { plain, embeds };
 }
 
 let idSeq = 0;
@@ -94,6 +129,10 @@ function matchFilter(row: Row, f: Filter): boolean {
       return v !== null && v !== undefined && compare(v, f.value) < 0;
     case "gt":
       return v !== null && v !== undefined && compare(v, f.value) > 0;
+    case "gte":
+      return v !== null && v !== undefined && compare(v, f.value) >= 0;
+    case "lte":
+      return v !== null && v !== undefined && compare(v, f.value) <= 0;
   }
 }
 
@@ -121,10 +160,17 @@ export class MemoryDb {
   authUsers = new Map<string, AuthUserStub>();
   readonly missingColumns: Record<string, string[]>;
   readonly uniques: Record<string, string[][]>;
+  readonly relations: Record<string, Record<string, { table: string; fk: string }>>;
 
   constructor(opts: MemoryDbOptions = {}) {
     this.missingColumns = opts.missingColumns ?? {};
     this.uniques = opts.uniques ?? {};
+    this.relations = opts.relations ?? {};
+  }
+
+  /** 임베드 이름 → 대상 테이블·외래키. 기본 규칙: `orders` → `orders` 테이블, `order_id`. */
+  relation(from: string, name: string): { table: string; fk: string } {
+    return this.relations[from]?.[name] ?? { table: name, fk: `${name.replace(/s$/, "")}_id` };
   }
 
   table(name: string): Row[] {
@@ -273,6 +319,18 @@ class QueryBuilder implements PromiseLike<Result> {
     this.filters.push({ op: "lt", column, value });
     return this;
   }
+  gt(column: string, value: unknown): this {
+    this.filters.push({ op: "gt", column, value });
+    return this;
+  }
+  gte(column: string, value: unknown): this {
+    this.filters.push({ op: "gte", column, value });
+    return this;
+  }
+  lte(column: string, value: unknown): this {
+    this.filters.push({ op: "lte", column, value });
+    return this;
+  }
   or(expr: string): this {
     this.orGroups.push(parseOr(expr));
     return this;
@@ -303,11 +361,8 @@ class QueryBuilder implements PromiseLike<Result> {
 
   private referencedColumns(): { read: string[]; write: string[] } {
     const read = [
-      ...this.columns
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => c && c !== "*"),
-      ...this.filters.map((f) => f.column),
+      ...parseSelect(this.columns).plain,
+      ...this.filters.filter((f) => !this.isEmbedFilter(f)).map((f) => f.column),
       ...this.orGroups.flat().map((f) => f.column),
     ];
     const write =
@@ -319,9 +374,49 @@ class QueryBuilder implements PromiseLike<Result> {
     return { read, write };
   }
 
+  /** `orders.status` 처럼 임베드를 가리키는 점 표기 필터인지. */
+  private isEmbedFilter(f: Filter): boolean {
+    if (!f.column.includes(".")) return false;
+    const prefix = f.column.split(".")[0]!;
+    return parseSelect(this.columns).embeds.some((e) => e.name === prefix);
+  }
+
+  /**
+   * select 전용 — 임베드를 붙이고 점 표기 필터를 적용한다.
+   * !inner: 임베드가 없거나 필터를 못 넘으면 행 제외. 아니면 행은 두고 임베드만 null.
+   */
+  private attachEmbeds(rows: Row[]): Row[] {
+    const { embeds } = parseSelect(this.columns);
+    if (embeds.length === 0) return rows.map((r) => ({ ...r }));
+    const out: Row[] = [];
+    for (const row of rows) {
+      const copy: Row = { ...row };
+      let keep = true;
+      for (const e of embeds) {
+        const rel = this.db.relation(this.tableName, e.name);
+        const target = this.db.find(rel.table, (t) => looseEqual(t.id, row[rel.fk]));
+        const subFilters = this.filters
+          .filter((f) => f.column.startsWith(`${e.name}.`))
+          .map((f) => ({ ...f, column: f.column.slice(e.name.length + 1) }));
+        const passes = Boolean(target) && subFilters.every((f) => matchFilter(target!, f));
+        if (!passes) {
+          if (e.inner) keep = false;
+          copy[e.name] = null;
+          continue;
+        }
+        const picked: Row = {};
+        const cols = e.columns.length > 0 && !e.columns.includes("*") ? e.columns : Object.keys(target!);
+        for (const c of cols) picked[c] = target![c] ?? null;
+        copy[e.name] = picked;
+      }
+      if (keep) out.push(copy);
+    }
+    return out;
+  }
+
   private matches(row: Row): boolean {
     return (
-      this.filters.every((f) => matchFilter(row, f)) &&
+      this.filters.filter((f) => !this.isEmbedFilter(f)).every((f) => matchFilter(row, f)) &&
       this.orGroups.every((g) => g.some((f) => matchFilter(row, f)))
     );
   }
@@ -378,7 +473,7 @@ class QueryBuilder implements PromiseLike<Result> {
       rows = table.filter((r) => this.matches(r));
       this.db.tables[this.tableName] = table.filter((r) => !rows.includes(r));
     } else {
-      rows = table.filter((r) => this.matches(r));
+      rows = this.attachEmbeds(table.filter((r) => this.matches(r)));
       if (this.orderBy) {
         const { column, ascending } = this.orderBy;
         rows = [...rows].sort((a, b) => compare(a[column], b[column]) * (ascending ? 1 : -1));
