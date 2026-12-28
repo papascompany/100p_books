@@ -15,7 +15,7 @@
 > `proxy.ts` · 보안 overrides(**prod audit 0**) · Next 16.3.6. 그 이전 `2d403ae` = Next 16 전환(§0-12)+리뷰 후속(§0-13).
 > 그 직전 `34a5897` 까지 2026-09-17~21 보안·결제·편집 무결성 작업 전량 반영(§0-11).
 > **미병합 브랜치 없음.**
-> 운영 URL `pnpm e2e:auth` 5 passed (골든 플로우 + 편집 무결성 QA-1/4/2) — **최신 2026-12-07 main `2c25303` 운영 배포본(D17, §0-41)**, 이전
+> 운영 URL `pnpm e2e:auth` **6 passed (골든 플로우 + 편집 무결성 QA-1/4/2 + 인쇄 흐름, 2026-12-28 §0-63)** — 그 전 5 passed 는 2026-12-07 main `2c25303` 운영 배포본(D17, §0-41), 이전
 > `bacadc1`·`34a5897`·`4346c0b`·0032 적용 후(09-28) 배포본, **그리고 10-05 변경분이 들어간 운영 배포본(2026-10-12, §0-22)** 에서 실측.
 > 단 e2e:auth 는 결제 직전에서 멈추므로 결제 수렴 도구·PDF 축소 디코드 경로는 이 테스트 범위 밖 — 유닛·CI·PDF 회귀(darwin+linux)로 검증.
 > 다음 세션 인계: [docs/NEXT-SESSION-PROMPT.md](docs/NEXT-SESSION-PROMPT.md) (붙여넣기 블록 그대로 사용)
@@ -25,7 +25,7 @@
 
 ---
 
-## 🆕 최근 작업 (2026-09-17 ~ 12-27)
+## 🆕 최근 작업 (2026-09-17 ~ 12-28)
 
 ### 0-63. 인쇄 흐름 e2e:auth 추가 (2026-12-28) — PR #90 squash 병합 `e64757a` (PR CI 5체크 통과, main CI `52317764850` success, 운영 배포 `dpl_BdxKD9xNrHz8JyjyuhTQB5Ts2Ev1` Ready — `/`·`/api/health`·`/login` 200) · 마이그레이션 없음 · 앱 코드 변경 없음
 
@@ -1651,7 +1651,7 @@ Router Cache:   staleTimes { dynamic: 30s, static: 180s }
 ## 다음 개발 우선순위 — 2026-10-05 갱신 (2026-12-27 메모 추가)
 
 > **2026-12-27 CTO 점검**: `pnpm audit --prod` 0 · Dependabot 열린 알림 0 · 운영 런타임 오류 7일 0 · warning·error 로그 3일 0 · 코드 TODO 0.
-> 바로 착수할 코드 항목 없음. 조건부 다음 항목: ① 2027-01-01 이후 patch·minor 묶음(`@vercel/functions` 4.0.8 · supabase-js 2.121 · radix 4종 · zustand · lucide · vite, canvas 제외) + #75 닫기 ·
+> 바로 착수할 코드 항목 없음. 조건부 다음 항목: ① Dependabot **#89**(12-28 생성, 6종 — supabase-js 2.121.0 · `@vercel/functions` 4.0.8 · lucide 1.96.0 · resend 6.51.2 · zustand 5.1.1 · vite 8.4.6, PR CI 5체크 통과) — 7일 규칙상 **2026-12-31 14:15 KST**(vite 8.4.6 공개 12-24 05:15Z + 7일) 이후 재검증·병합. #75 는 #89 로 대체돼 Dependabot 이 12-28 자동 종료. radix 4종은 #89 에 없음 — 그때 별도 확인, canvas 제외 ·
 > ② ✅ 12-28 완료(§0-63) — 인쇄 흐름(대기→접수→인쇄 완료→발송 차단·해제)을 `e2e:auth` 에 추가 · ③ CJ·로젠 업로드 양식 수령 뒤 송장 Excel 택배사별 양식 ·
 > ④ 법무 검토 뒤 이용약관 99행 · ⑤ O2 뒤 canvas 1.2 · ⑥ 사양 확정 시 `lib/print/spec.ts`. 아래 표 13번(인쇄소 자동 발주)은 사내 인쇄 결정(12-25)으로 §0-56~§0-61 작업 지시 대기열이 대신한다.
 
@@ -1750,7 +1750,8 @@ E2E 스모크 (Playwright):  desktop+mobile chromium 12/12 통과 (운영 URL)
 PDF 회귀(페이지수+해시): pnpm test:pdf — 5 케이스(photo-downscale 추가, 2026-10-05) / 약 500ms
                           darwin-arm64·linux-x64 해시 모두 baseline 등재(CI 실제 비교)
 PDF 런타임 검증:          pnpm verify:pdf — 1페이지 스모크
-인증 골든 플로우:         pnpm e2e:auth — 5 passed (운영 URL 실측, 1.8m)
+인증 골든 플로우:         pnpm e2e:auth — 6 passed (운영 URL 실측, 1.8m, 2026-12-28 §0-63 — 인쇄 흐름 추가)
+                          (그 전 기준 5 passed)
                           골든 플로우 2 + 편집 무결성 회귀 3(QA-1/QA-4/QA-2)
                           bacadc1 · 34a5897 · 4346c0b · 0032 적용 후(09-28) · 10-12(2360f3c, 5aed177) · 12-07(2c25303) 배포본에서 통과
 빌드:                     pnpm build 성공 (Turbopack, 라우트 121개 렌더링 모드 변경 0)
