@@ -164,10 +164,10 @@ function CardMenu({ projectId, projectTitle, hasCover, onDeleted }: CardMenuProp
             disabled={deleting}
             className={cn(
               "absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-full md:size-8",
-              "bg-black/40 text-white backdrop-blur-sm transition-opacity",
+              "bg-black/40 text-white backdrop-blur-xs transition-opacity",
               /* 터치 기기(모바일)에는 hover 가 없으므로 상시 노출, md 이상에서만 hover 노출 */
               "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             )}
           >
             <MoreVertical className="size-4" aria-hidden />
@@ -274,7 +274,7 @@ function ProjectCard({ project, onDeleted }: ProjectCardProps) {
       <button
         type="button"
         aria-label={isEmptyDraft ? `${title} 사진 올리기` : `${title} 편집하기`}
-        className="relative aspect-square w-full overflow-hidden bg-soft-cloud focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="relative aspect-square w-full overflow-hidden bg-soft-cloud focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         onClick={() =>
           router.push(
             isEmptyDraft ? `/upload?projectId=${project.id}` : `/editor/${project.id}`,

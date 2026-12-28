@@ -980,7 +980,7 @@ export default function CoverEditor({
     <div className="flex min-h-dvh flex-col">
       {/* 상단 헤더 — 모바일(md 미만)은 2줄로 고정: ① 뒤로 + 단계 ② 제목 + [더보기·저장·다음].
           예전엔 버튼 4개가 줄바꿈되며 3줄 이상으로 늘어 캔버스 높이를 잡아먹었다. */}
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur md:px-6">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur-sm md:px-6">
         <Button
           variant="ghost"
           size="sm"
@@ -1011,7 +1011,7 @@ export default function CoverEditor({
           maxLength={80}
           disabled={titleSaving || readOnly}
           aria-label="포토북 제목"
-          className="ml-1 min-w-0 max-w-[12rem] flex-1 truncate bg-transparent text-sm font-semibold outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md md:text-base"
+          className="ml-1 min-w-0 max-w-48 flex-1 truncate bg-transparent text-sm font-semibold outline-hidden placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md md:text-base"
         />
 
         {/* flex-wrap + min-w-0 — 375px 에서 버튼 4개(443px)가 한 줄로 고정돼 레이아웃 뷰포트가
@@ -1326,7 +1326,7 @@ export default function CoverEditor({
       {readOnly ? null : (
         <div
           ref={mobileToolbarRef}
-          className="sticky bottom-0 z-20 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+          className="sticky bottom-0 z-20 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
         >
           <Toolbar
             mobile
@@ -1584,7 +1584,7 @@ export default function CoverEditor({
               </div>
             ) : null}
 
-            <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-coral-50/40 via-amber-50/30 to-sky-50/40 dark:from-coral-950/20 dark:via-amber-950/20 dark:to-sky-950/20">
+            <div className="flex min-h-[360px] items-center justify-center overflow-hidden rounded-lg bg-linear-to-br/srgb from-coral-50/40 via-amber-50/30 to-sky-50/40 dark:from-coral-950/20 dark:via-amber-950/20 dark:to-sky-950/20">
               {previewLoading ? (
                 <div className="text-sm text-muted-foreground" role="status">
                   미리보기를 그리는 중…

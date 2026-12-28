@@ -98,7 +98,7 @@ export default function Dropzone({ onFiles, disabled = false, hint }: DropzonePr
         onDrop={handleDrop}
         className={cn(
           "relative flex min-h-[280px] cursor-pointer flex-col items-center justify-center gap-4 border-2 border-dashed p-10 text-center transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           isOver
             ? "border-coral bg-coral-50"
             : "border-hairline bg-soft-cloud hover:border-coral hover:bg-coral-50/50",

@@ -146,7 +146,7 @@ export default function RefundRequestPanel({ orderId, eligibility, requests }: P
                   {REFUND_REQUEST_STATUS_LABEL[r.status]}
                 </span>
               </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{r.reason}</p>
+              <p className="mt-1 whitespace-pre-wrap wrap-break-word text-muted-foreground">{r.reason}</p>
               <p className="mt-1 text-xs tabular-nums text-muted-foreground">
                 신청 {DT.format(new Date(r.created_at))}
                 {r.resolved_at ? ` · 처리 ${DT.format(new Date(r.resolved_at))}` : ""}
@@ -157,7 +157,7 @@ export default function RefundRequestPanel({ orderId, eligibility, requests }: P
                 </p>
               ) : null}
               {r.admin_note ? (
-                <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-muted px-3 py-2 text-foreground">
+                <p className="mt-2 whitespace-pre-wrap wrap-break-word rounded-lg bg-muted px-3 py-2 text-foreground">
                   <span className="font-medium">답변</span> {r.admin_note}
                 </p>
               ) : null}
@@ -190,7 +190,7 @@ export default function RefundRequestPanel({ orderId, eligibility, requests }: P
               {(eligibility.kind === "none" ? [] : eligibility.categories).map((c) => (
                 <label
                   key={c}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm has-[:checked]:border-coral has-[:checked]:bg-coral/5"
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm has-checked:border-coral has-checked:bg-coral/5"
                 >
                   <input
                     type="radio"
@@ -223,7 +223,7 @@ export default function RefundRequestPanel({ orderId, eligibility, requests }: P
                   ? "예: 12~13쪽 사진에 잉크가 번져 있어요."
                   : "예: 사진을 다시 골라 새로 주문하고 싶어요."
               }
-              className="mt-2 w-full rounded-xl border border-input bg-card px-4 py-3 text-base placeholder:text-muted-foreground focus-visible:border-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/30 disabled:opacity-50 md:text-sm"
+              className="mt-2 w-full rounded-xl border border-input bg-card px-4 py-3 text-base placeholder:text-muted-foreground focus-visible:border-coral focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-coral/30 disabled:opacity-50 md:text-sm"
             />
             <p className="mt-1 text-right text-xs tabular-nums text-muted-foreground">
               {reason.length}/{REFUND_REASON_MAX}

@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <main className="flex flex-1 items-center justify-center bg-canvas px-4 py-16">
       <div className="max-w-md text-center">
-        <p className="font-display-num text-[96px] leading-[0.9] text-hairline">
+        <p className="font-display-num text-[96px] leading-none text-hairline">
           404
         </p>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

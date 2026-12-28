@@ -116,7 +116,7 @@ export default function TopBar({
           disabled={titleField.disabled}
           title={titleField.lockMessage ?? undefined}
           aria-label="포토북 제목"
-          className="mt-1 w-full max-w-xl bg-transparent font-display text-2xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-3xl"
+          className="mt-1 w-full max-w-xl bg-transparent font-display text-2xl font-semibold tracking-tight outline-hidden placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-3xl"
         />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span>사진 {photoCount}장</span>

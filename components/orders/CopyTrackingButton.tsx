@@ -34,7 +34,7 @@ export default function CopyTrackingButton({ trackingNo }: { trackingNo: string 
       type="button"
       onClick={() => void handleCopy()}
       aria-label="송장번호 복사"
-      className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       {copied ? (
         <Check className="h-4 w-4 text-emerald-600" aria-hidden />

@@ -150,7 +150,7 @@ export default function PagePreviewDialog({
             "fixed left-1/2 top-1/2 z-50 w-[min(96vw,820px)] -translate-x-1/2 -translate-y-1/2",
             "max-h-[92vh] overflow-hidden rounded-xl border bg-background shadow-soft-lg",
             "flex flex-col",
-            "focus:outline-none",
+            "focus:outline-hidden",
           )}
         >
           {/* 헤더 */}
@@ -170,7 +170,7 @@ export default function PagePreviewDialog({
                 "-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md",
                 "[@media(hover:hover)]:m-0 [@media(hover:hover)]:size-auto [@media(hover:hover)]:p-1",
                 "text-muted-foreground transition-colors hover:bg-accent",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               )}
             >
               <X className="size-4" />
@@ -178,7 +178,7 @@ export default function PagePreviewDialog({
           </div>
 
           {/* 본문 */}
-          <div className="relative flex flex-1 items-center justify-center overflow-auto bg-[#f6f5f2] p-6 dark:bg-white/[0.02]">
+          <div className="relative flex flex-1 items-center justify-center overflow-auto bg-[#f6f5f2] p-6 dark:bg-white/2">
             {loading ? (
               <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
                 <Loader2 className="size-6 animate-spin" aria-hidden />

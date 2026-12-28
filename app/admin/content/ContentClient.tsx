@@ -266,7 +266,7 @@ function HeroEditor({
           value={value.sub}
           onChange={(e) => set("sub", e.target.value)}
           rows={2}
-          className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
         />
       </Field>
 
@@ -532,7 +532,7 @@ function FeaturesEditor({
               value={f.desc}
               onChange={(e) => setItem(i, "desc", e.target.value)}
               rows={2}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
             />
           </Field>
           <ImageField
@@ -845,7 +845,7 @@ function ReviewsEditor({
               value={r.text}
               onChange={(e) => setItem(i, "text", e.target.value)}
               rows={2}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
             />
           </Field>
         </div>
@@ -898,7 +898,7 @@ function CtaEditor({
           value={value.sub}
           onChange={(e) => set("sub", e.target.value)}
           rows={2}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
         />
       </Field>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -981,7 +981,7 @@ function FooterEditor({
           value={value.tagline}
           onChange={(e) => set("tagline", e.target.value)}
           rows={2}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
         />
       </Field>
       <Field label="저작권 텍스트">

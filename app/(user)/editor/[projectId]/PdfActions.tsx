@@ -87,7 +87,7 @@ export default function PdfActions({ projectId, pageCount }: PdfActionsProps) {
       <summary
         className={cn(
           "flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:px-5",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "[&::-webkit-details-marker]:hidden",
         )}
       >

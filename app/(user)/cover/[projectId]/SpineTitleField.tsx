@@ -40,7 +40,7 @@ export default function SpineTitleField({
         disabled={disabled || missing}
         aria-describedby={hintId}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       />
       <p id={hintId} className="text-[11px] leading-snug text-muted-foreground">
         {missing

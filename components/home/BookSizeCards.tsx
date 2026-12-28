@@ -83,7 +83,7 @@ export default function BookSizeCards({ items }: { items?: SizeItem[] }) {
 
               {/* 본문 */}
               <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white">
-                <h3 className="font-display text-2xl font-bold leading-none md:text-3xl">
+                <h3 className="font-display text-2xl font-bold leading-none md:text-3xl md:leading-9">
                   {b.name}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-white/75">

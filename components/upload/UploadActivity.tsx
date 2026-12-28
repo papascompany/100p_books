@@ -96,7 +96,7 @@ export default function UploadActivity() {
         "fixed left-1/2 z-50 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2",
         // 모바일은 하단 도구막대·결제바 위로, 데스크톱은 화면 아래 가까이.
         "bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:bottom-6",
-        "rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur",
+        "rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur-sm",
         active ? "border-coral-300" : summary.failed > 0 ? "border-amber-300" : "border-emerald-300",
       )}
     >
@@ -143,7 +143,7 @@ export default function UploadActivity() {
       {active ? (
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-coral-500 to-coral-300 transition-[width] duration-300"
+            className="h-full rounded-full bg-linear-to-r/srgb from-coral-500 to-coral-300 transition-[width] duration-300"
             style={{ width: `${summary.pct}%` }}
           />
         </div>

@@ -191,7 +191,7 @@ export default function GalleryClient({
             aria-selected={sort === s}
             onClick={() => setSort(s)}
             className={
-              "relative px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+              "relative px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
               "after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-coral after:transition-opacity " +
               (sort === s
                 ? "text-ink after:opacity-100"
@@ -335,7 +335,7 @@ function ReviewCard(props: {
             disabled={isPending}
             aria-label={isLiked ? `좋아요 취소 (${likesCount})` : `좋아요 (${likesCount})`}
             aria-pressed={isLiked}
-            className="-my-2.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="-my-2.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
             <Heart
               className={

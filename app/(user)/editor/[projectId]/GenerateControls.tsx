@@ -169,7 +169,7 @@ export default function GenerateControls({
                   "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
                   selected
                     ? "border-coral-400 bg-coral-50/60 ring-1 ring-coral-300 dark:border-coral-500/60 dark:bg-coral-500/10 dark:ring-coral-500/40"
-                    : "border-input hover:border-coral-200 hover:bg-coral-50/20 dark:hover:border-coral-500/40 dark:hover:bg-coral-500/[0.06]",
+                    : "border-input hover:border-coral-200 hover:bg-coral-50/20 dark:hover:border-coral-500/40 dark:hover:bg-coral-500/6",
                 )}
               >
                 <input
@@ -210,7 +210,7 @@ export default function GenerateControls({
                   "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
                   selected
                     ? "border-coral-400 bg-coral-50/60 ring-1 ring-coral-300 dark:border-coral-500/60 dark:bg-coral-500/10 dark:ring-coral-500/40"
-                    : "border-input hover:border-coral-200 hover:bg-coral-50/20 dark:hover:border-coral-500/40 dark:hover:bg-coral-500/[0.06]",
+                    : "border-input hover:border-coral-200 hover:bg-coral-50/20 dark:hover:border-coral-500/40 dark:hover:bg-coral-500/6",
                 )}
               >
                 <input
@@ -304,7 +304,7 @@ export default function GenerateControls({
             사진이 없어요. 업로드부터 시작해 주세요.
             <Link
               href={`/upload?projectId=${projectId}`}
-              className="inline-flex min-h-[44px] items-center font-medium text-coral underline underline-offset-4 hover:text-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center font-medium text-coral underline underline-offset-4 hover:text-coral-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               사진 업로드하러 가기
             </Link>
@@ -338,7 +338,7 @@ export default function GenerateControls({
               className={cn(
                 "fixed left-1/2 top-1/2 z-50 w-[min(92vw,448px)] -translate-x-1/2 -translate-y-1/2",
                 "rounded-xl border bg-card p-5 shadow-soft-lg",
-                "focus:outline-none",
+                "focus:outline-hidden",
               )}
             >
               <DialogPrimitive.Title className="font-display text-lg font-semibold tracking-tight">
@@ -379,12 +379,12 @@ export default function GenerateControls({
     return (
       <details
         aria-label="다시 구성하기"
-        className="group rounded-xl border bg-white/70 shadow-soft dark:bg-white/[0.03]"
+        className="group rounded-xl border bg-white/70 shadow-soft dark:bg-white/3"
       >
         <summary
           className={cn(
             "flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-3",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "[&::-webkit-details-marker]:hidden",
           )}
         >
@@ -409,7 +409,7 @@ export default function GenerateControls({
   return (
     <section
       aria-labelledby="generate-heading"
-      className="rounded-xl border bg-white/70 p-5 shadow-soft dark:bg-white/[0.03]"
+      className="rounded-xl border bg-white/70 p-5 shadow-soft dark:bg-white/3"
     >
       {/* 390px 에서 설명문과 한 줄에 놓이면 제목이 "자동 편/집"으로 끊겼다 — 모바일은 설명을 아래로. */}
       <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">

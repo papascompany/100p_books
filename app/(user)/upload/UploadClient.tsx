@@ -370,7 +370,7 @@ export default function UploadClient({
                 disabled={bookSizeSaving || locked}
                 className={cn(
                   "rounded-xl border p-4 text-left transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   selected
                     ? "border-coral-400 bg-coral-50/60 ring-1 ring-coral-300"
                     : "border-input bg-background hover:border-coral-200 hover:bg-coral-50/30",

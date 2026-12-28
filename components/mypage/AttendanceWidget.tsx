@@ -401,7 +401,7 @@ export default function AttendanceWidget() {
           "w-full h-11 rounded-lg text-sm font-semibold transition-all",
           todayChecked
             ? "bg-muted text-muted-foreground cursor-default"
-            : "bg-coral hover:bg-coral-600 active:scale-[0.98] text-night shadow-sm",
+            : "bg-coral hover:bg-coral-600 active:scale-[0.98] text-night shadow-xs",
         ]
           .filter(Boolean)
           .join(" ")}

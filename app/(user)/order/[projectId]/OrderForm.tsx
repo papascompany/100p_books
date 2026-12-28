@@ -555,7 +555,7 @@ export default function OrderForm(props: OrderFormProps) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[1fr,360px]">
+    <div className="grid gap-6 md:grid-cols-[1fr_360px]">
       {/* 좌측 — 입력 폼 (min-w-0: 미리보기 가로 스크롤 띠가 그리드 열을 밀어내지 않게) */}
       <div className="min-w-0 space-y-6">
         <header>
@@ -589,7 +589,7 @@ export default function OrderForm(props: OrderFormProps) {
               <Minus />
             </Button>
             <span
-              className="min-w-[2.5rem] text-center font-display text-xl font-semibold"
+              className="min-w-10 text-center font-display text-xl font-semibold"
               aria-live="polite"
             >
               {qty}
@@ -763,7 +763,7 @@ export default function OrderForm(props: OrderFormProps) {
                 type="button"
                 onClick={removeDiscountCode}
                 aria-label="할인 코드 제거"
-                className="ml-2 shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ml-2 shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XCircle className="h-4 w-4" aria-hidden />
               </button>
@@ -1021,7 +1021,7 @@ export default function OrderForm(props: OrderFormProps) {
       {/* 모바일 하단 고정 결제바 — 긴 폼 중간에서도 최종 금액과 결제 상태를 보여준다.
           md 이상에서는 숨김(display:none 이라 접근성 트리·e2e 의 결제 버튼 조회에도 잡히지 않는다). */}
       {inlinePayBelow ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-sm md:hidden">
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted-foreground">최종 결제 금액</p>

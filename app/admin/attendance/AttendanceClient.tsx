@@ -324,7 +324,7 @@ function FillDialog({ row, list, onClose, onDone }: FillDialogProps) {
             maxLength={REASON_MAX + 20}
             placeholder="예: 출석 버튼 장애(11/3)로 출석 누락 — CS 문의 #123"
             aria-invalid={reasonError ? true : undefined}
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
           />
           <span className="mt-1 flex justify-between text-xs text-muted-foreground">
             <span className={reasonError ? "text-destructive" : undefined}>

@@ -118,7 +118,7 @@ export default function InstallPrompt() {
   return (
     <div
       className={[
-        "fixed bottom-0 left-0 right-0 z-[200] px-4 pb-[env(safe-area-inset-bottom)]",
+        "fixed bottom-0 left-0 right-0 z-200 px-4 pb-[env(safe-area-inset-bottom)]",
         "transition-all duration-300 ease-out",
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
       ].join(" ")}

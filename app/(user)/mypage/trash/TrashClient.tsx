@@ -201,7 +201,7 @@ export default function TrashClient({ items, purgeAfterDays }: Props) {
                   aria-pressed={isSelected}
                   className={cn(
                     "group relative block w-full overflow-hidden rounded-lg border bg-card text-left shadow-soft transition-all",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isSelected
                       ? "border-rose-500 ring-2 ring-rose-400"
                       : "hover:border-foreground/30",
@@ -222,7 +222,7 @@ export default function TrashClient({ items, purgeAfterDays }: Props) {
                       </div>
                     )}
                     {isSelected ? (
-                      <span className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-rose-500 text-xs font-semibold text-white shadow">
+                      <span className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-rose-500 text-xs font-semibold text-white shadow-sm">
                         ✓
                       </span>
                     ) : null}

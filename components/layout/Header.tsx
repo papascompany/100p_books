@@ -6,7 +6,7 @@ import HeaderClient from "./HeaderClient";
 
 /**
  * Modern Casual primary navigation — 코랄 포인트 디자인 시스템.
- * 56px height · white/80 backdrop-blur · 1px hairline bottom
+ * 56px height · white/80 backdrop-blur-sm · 1px hairline bottom
  *
  * ⚡ 성능: cookies() 등 동적 API 를 쓰지 않아 이 헤더(및 layout)가 정적/ISR
  *   가능. 로그인 여부는 HeaderClient 가 클라이언트 세션으로 판단한다.

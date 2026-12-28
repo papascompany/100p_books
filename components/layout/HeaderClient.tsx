@@ -147,7 +147,7 @@ export default function HeaderClient({ nav }: { nav?: NavItem[] }) {
         {isAuthed ? (
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-soft-cloud text-ink transition-colors hover:bg-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-soft-cloud text-ink transition-colors hover:bg-hairline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="내 계정 메뉴"
             >
               <UserRound className="size-4" />
@@ -200,12 +200,12 @@ export default function HeaderClient({ nav }: { nav?: NavItem[] }) {
       {open ? (
         <>
           {/* 스크림 — 헤더 아래 전체를 덮고, 탭하면 드로어 닫힘.
-              (헤더의 backdrop-blur 가 fixed 의 containing block 을 만들므로
+              (헤더의 backdrop-blur-sm 가 fixed 의 containing block 을 만들므로
               헤더 기준 absolute + top-full 로 뷰포트 아래 영역을 덮는다.) */}
           <div
             aria-hidden
             onClick={() => setOpen(false)}
-            className="absolute inset-x-0 top-full z-40 h-[100dvh] bg-black/40 animate-fade-in md:hidden"
+            className="absolute inset-x-0 top-full z-40 h-dvh bg-black/40 animate-fade-in md:hidden"
           />
           <div
             id="mobile-nav"

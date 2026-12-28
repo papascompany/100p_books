@@ -83,13 +83,13 @@ function RequestItem({ r }: { r: AdminRefundRequestView }) {
         </span>
         <span className="text-xs font-medium">{REFUND_REQUEST_STATUS_LABEL[r.status]}</span>
       </div>
-      <p className="mt-1 whitespace-pre-wrap break-words">{r.reason}</p>
+      <p className="mt-1 whitespace-pre-wrap wrap-break-word">{r.reason}</p>
       <p className="mt-1 text-xs tabular-nums text-muted-foreground">
         신청 {DT.format(new Date(r.created_at))}
         {r.resolved_at ? ` · 처리 ${DT.format(new Date(r.resolved_at))}` : ""}
       </p>
       {r.admin_note ? (
-        <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-muted px-3 py-2">
+        <p className="mt-2 whitespace-pre-wrap wrap-break-word rounded-lg bg-muted px-3 py-2">
           <span className="font-medium">답변</span> {r.admin_note}
         </p>
       ) : null}
@@ -112,7 +112,7 @@ function RequestItem({ r }: { r: AdminRefundRequestView }) {
             rows={2}
             disabled={busy !== null}
             placeholder="고객에게 보일 답변 (처리 불가는 필수)"
-            className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           />
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void resolve("approve")}>

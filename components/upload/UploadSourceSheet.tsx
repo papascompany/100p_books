@@ -61,7 +61,7 @@ export default function UploadSourceSheet({
             "flex w-full items-center gap-4 rounded-xl border border-hairline bg-background px-5 py-4",
             "text-left transition-colors shadow-soft",
             "hover:border-coral-300 hover:bg-coral-50/40",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "active:scale-[0.98]",
             disabled && "cursor-not-allowed opacity-60",
           )}
@@ -87,7 +87,7 @@ export default function UploadSourceSheet({
             "flex w-full items-center gap-4 rounded-xl border border-hairline bg-background px-5 py-4",
             "text-left transition-colors shadow-soft",
             "hover:border-coral-200 hover:bg-coral-50/30",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "active:scale-[0.98]",
             disabled && "cursor-not-allowed opacity-60",
           )}

@@ -29,7 +29,7 @@ export default function StatCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-gradient-to-br p-5 shadow-soft",
+        "rounded-2xl border bg-linear-to-br/srgb p-5 shadow-soft",
         TONE[tone],
       )}
     >

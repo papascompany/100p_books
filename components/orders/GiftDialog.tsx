@@ -22,7 +22,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm",
+      "fixed inset-0 z-50 bg-black/50 backdrop-blur-xs",
       "data-[state=open]:animate-in data-[state=open]:fade-in-0",
       "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
       className,
@@ -47,7 +47,7 @@ const DialogContent = React.forwardRef<
         "rounded-2xl border bg-card p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-        "focus:outline-none",
+        "focus:outline-hidden",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ const DialogContent = React.forwardRef<
         className={cn(
           "absolute right-4 top-4 rounded-md p-1 text-muted-foreground",
           "transition-colors hover:text-foreground",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         )}
         aria-label="닫기"
       >
@@ -206,7 +206,7 @@ export function GiftDialog({ orderId, children }: GiftDialogProps) {
         {/* 헤더 */}
         <div className="flex items-center gap-3 mb-5">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br/srgb from-rose-100 to-amber-100 dark:from-rose-900/30 dark:to-amber-900/30"
             aria-hidden="true"
           >
             <Gift className="h-5 w-5 text-rose-500" />
@@ -250,7 +250,7 @@ export function GiftDialog({ orderId, children }: GiftDialogProps) {
                 <input
                   readOnly
                   value={shareUrl}
-                  className="h-10 flex-1 rounded-lg border border-input bg-muted/50 px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+                  className="h-10 flex-1 rounded-lg border border-input bg-muted/50 px-3 text-xs text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
                   aria-label="사본 받기 링크"
                   onFocus={(e) => e.target.select()}
                 />
@@ -348,7 +348,7 @@ export function GiftDialog({ orderId, children }: GiftDialogProps) {
                   "flex w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm",
                   "placeholder:text-muted-foreground resize-none",
                   "transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   "disabled:cursor-not-allowed disabled:opacity-50",
                 )}
               />
