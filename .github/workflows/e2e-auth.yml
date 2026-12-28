@@ -49,6 +49,8 @@ jobs:
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       PLAYWRIGHT_BASE_URL: http://localhost:3000
       NEXT_TELEMETRY_DISABLED: "1"
+      # 사내 인쇄 작업 지시(0035, 운영 적용 12-27) — print-flow.spec.ts 가 자동 생성을 검증한다.
+      PRINT_JOBS_ENABLED: "1"
     steps:
       - name: Check secrets
         id: secrets
