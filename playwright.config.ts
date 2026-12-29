@@ -17,6 +17,7 @@ const AUTH_ONLY_SPECS = [
   /auth\.setup\.ts$/,
   /golden-flow\.spec\.ts$/,
   /editor-integrity\.spec\.ts$/,
+  /print-flow\.spec\.ts$/,
 ];
 
 export default defineConfig({
@@ -63,7 +64,7 @@ export default defineConfig({
       // 로그인 상태가 필요한 spec 만. 모바일 뷰포트는 제외 — 업로드 input 이
       // 바텀시트 안으로 들어가 주입 경로가 달라진다(golden-flow.spec.ts 주석 참조).
       name: "authenticated-desktop",
-      testMatch: [/golden-flow\.spec\.ts$/, /editor-integrity\.spec\.ts$/],
+      testMatch: [/golden-flow\.spec\.ts$/, /editor-integrity\.spec\.ts$/, /print-flow\.spec\.ts$/],
       use: { ...devices["Desktop Chrome"], storageState: AUTH_STATE_PATH },
       dependencies: ["setup"],
     },
