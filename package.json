@@ -92,10 +92,13 @@
       "@tootallnate/once@2": "^2.0.1",
       "fabric>canvas": "-",
       "fabric>jsdom": "-",
-      "ws": "^8.23.0",
+      "ws": "8.23.4",
       "cross-spawn@7": "^7.1.1",
       "jsdom>canvas": "-",
-      "@vercel/cli-config>zod": "^4.6.6"
+      "@vercel/cli-config>zod": "^4.6.6",
+      "js-yaml@4": "4.3.3",
+      "minimatch@11": "11.0.23",
+      "@isaacs/nonrecursive-glob-match@1": "1.1.11"
     }
   }
 }
